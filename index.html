@@ -34,7 +34,8 @@ body:before{
  linear-gradient(135deg,#ffffff04,transparent 45%,#ffffff05);
  background-size:37px 37px,53px 53px,100% 100%;
 }
-button,input{font:inherit}button{cursor:pointer;color:inherit}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
 .page{display:none}.page.active{display:block}
 .container{max-width:440px;margin:auto;padding:25px 20px}
 .logo{
@@ -61,8 +62,11 @@ input,select{
  color:white;outline:none;
  box-shadow:inset 0 2px 8px #0003;
 }
-input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 17%,transparent),inset 0 2px 8px #0003}
-input::placeholder{color:#8996ad}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--accent);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 17%,transparent),inset 0 2px 8px #0003
+}
+input::placeholder,textarea::placeholder{color:#8996ad}
 .primary{
  width:100%;padding:15px;margin-top:13px;border:1px solid #ffffff30;
  border-radius:15px;background:linear-gradient(120deg,var(--accent2),var(--accent));
@@ -79,7 +83,11 @@ a{color:var(--accent);cursor:pointer}
 .home{max-width:520px;margin:auto;padding:18px 18px 115px}
 .header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 20px}
 .profile,.add{width:44px;height:44px;border-radius:16px;color:white}
-.profile{border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:bold}
+.profile{
+ border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));
+ font-weight:bold;overflow:hidden;display:grid;place-items:center;padding:0;
+ background-position:center;background-size:cover;
+}
 .homeLogo{font-size:27px;font-weight:800;letter-spacing:2px;text-shadow:0 0 12px var(--accent),0 0 25px var(--accent2)}
 .add{font-size:27px;background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--border);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 20%,transparent)}
 #chatSearch{margin:0 0 17px}
@@ -101,7 +109,16 @@ a{color:var(--accent);cursor:pointer}
 }
 .contact:active{transform:scale(.985)}
 .contact.selected{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--accent) 20%,transparent)}
-.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 1px 0 #ffffff70}
+.avatar{
+ width:44px;height:44px;border-radius:50%;
+ background:linear-gradient(135deg,var(--accent2),var(--accent));
+ display:flex;align-items:center;justify-content:center;
+ font-weight:bold;flex-shrink:0;overflow:hidden;
+ box-shadow:0 0 18px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 1px 0 #ffffff70
+}
+.avatar img,.profile img{
+ width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;
+}
 .contactInfo{flex:1;min-width:0}
 .username{font-size:13px;color:var(--muted);margin-top:4px}
 .status{font-size:11px;margin-top:5px;color:#929db0}
@@ -185,6 +202,49 @@ a{color:var(--accent);cursor:pointer}
 .themeChoice{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:white;text-align:left}
 .themeChoice.active{border:2px solid var(--accent);box-shadow:0 0 15px color-mix(in srgb,var(--accent) 25%,transparent)}
 .themeDot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}
+
+/* Profile editor */
+.profileEditor{
+ display:none;position:fixed;inset:0;z-index:40;
+ overflow-y:auto;padding:20px 20px calc(35px + env(safe-area-inset-bottom));
+ background:
+ radial-gradient(ellipse at top,color-mix(in srgb,var(--accent2) 25%,transparent),transparent 55%),
+ var(--bg);
+}
+.profileEditor.open{display:block}
+.profileEditorInner{max-width:440px;margin:auto}
+.profileTop{display:flex;align-items:center;justify-content:space-between;margin:8px 0 25px}
+.profileTop h2{font-size:21px;margin:0}
+.profileBack{
+ width:43px;height:43px;border:1px solid var(--border);
+ border-radius:14px;background:var(--surface2);font-size:27px;
+}
+.profilePhotoArea{text-align:center;margin:25px auto 30px}
+.profilePhotoLabel{
+ width:120px;height:120px;margin:auto;display:flex;
+ align-items:center;justify-content:center;position:relative;
+ border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));
+ border:3px solid #ffffff45;
+ box-shadow:0 0 30px color-mix(in srgb,var(--accent) 35%,transparent);
+ overflow:hidden;font-size:42px;font-weight:bold;cursor:pointer;
+}
+#profilePreview{display:none;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.photoEdit{
+ position:absolute;right:0;bottom:0;background:var(--accent);
+ border:2px solid var(--bg);border-radius:50%;width:35px;height:35px;
+ display:grid;place-items:center;font-size:20px;
+}
+.profilePhotoArea p{font-size:12px;margin:12px 0}
+.profileLabel{display:block;margin:20px 0 7px;font-size:13px;color:var(--muted)}
+.profileEditor input[type=text],.profileEditor textarea{
+ width:100%;padding:15px;margin:0;border-radius:15px;
+ border:1px solid var(--border);
+ background:linear-gradient(135deg,#101a2bdc,#080d19e8);
+ color:white;outline:none;box-shadow:inset 0 2px 8px #0003;
+}
+.profileEditor textarea{min-height:110px;resize:vertical;line-height:1.5}
+.bioCounter{text-align:right;color:var(--muted);font-size:11px;margin-top:6px}
+.profileEditor .primary{margin-top:23px}
 @media(prefers-reduced-motion:no-preference){
  .contact,.featureCard,.viewPanel,.primary,.send{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
  .featureCard:active{transform:scale(.99)}
@@ -345,6 +405,37 @@ a{color:var(--accent);cursor:pointer}
  </div>
 </section>
 
+<!-- Profile editor -->
+<div id="profileEditor" class="profileEditor">
+ <div class="profileEditorInner">
+  <div class="profileTop">
+   <button class="profileBack" id="closeProfile">‹</button>
+   <h2>Edit Profile</h2>
+   <span style="width:43px"></span>
+  </div>
+
+  <div class="profilePhotoArea">
+   <label for="profilePhotoInput" class="profilePhotoLabel">
+    <img id="profilePreview" alt="Profile picture">
+    <span id="profileInitial">G</span>
+    <span class="photoEdit">＋</span>
+   </label>
+   <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+   <p>Tap your picture to change it</p>
+  </div>
+
+  <label class="profileLabel" for="editUsername">Username</label>
+  <input type="text" id="editUsername" maxlength="20" minlength="3" placeholder="Your username" autocomplete="off">
+
+  <label class="profileLabel" for="editBio">Bio</label>
+  <textarea id="editBio" maxlength="160" placeholder="Tell people a little about yourself"></textarea>
+  <div class="bioCounter"><span id="bioCount">0</span>/160</div>
+
+  <button class="primary" id="saveProfile">Save Profile</button>
+  <div id="profileMessage" class="message"></div>
+ </div>
+</div>
+
 <nav id="bottomNav" class="bottomNav" style="display:none">
  <button class="navButton active" data-view="chatsView"><span class="navIcon">▤</span>Chats</button>
  <button class="navButton" data-view="statusView"><span class="navIcon">◷</span>Status</button>
@@ -389,6 +480,8 @@ let presenceChannel=null,readSubscription=null;
 let onlineUsers=new Set(),settings={};
 let menuItem=null,longPressTimer=null,longPressTriggered=false;
 let currentChatTab='private',currentMainView='chatsView';
+let myProfile={username:'',bio:'',avatar_url:''};
+let selectedProfilePhoto=null;
 
 function say(id,text,type=''){ $(id).textContent=text;$(id).className='message '+type; }
 function busy(id,on,label){$(id).disabled=on;$(id).textContent=on?'Please wait...':label}
@@ -401,6 +494,21 @@ function go(id){
 function validUsername(v){return /^[a-zA-Z0-9_]{3,20}$/.test(v)}
 function ms(v){return v?new Date(v).getTime():0}
 function setting(cid){return settings[cid]||{is_deleted:false,is_blocked:false,is_favorite:false,is_selected:false}}
+
+function paintAvatar(element,profile,fallback='?'){
+ if(!element)return;
+ element.innerHTML='';
+ element.style.backgroundImage='';
+ if(profile?.avatar_url){
+  const img=document.createElement('img');
+  img.src=profile.avatar_url;
+  img.alt='';
+  img.onerror=()=>{element.innerHTML='';element.textContent=(profile?.username||fallback||'?')[0].toUpperCase()};
+  element.appendChild(img);
+ }else{
+  element.textContent=(profile?.username||fallback||'?')[0].toUpperCase();
+ }
+}
 
 const themes={
  blue:{bg:'#090d19',accent:'#438cff',accent2:'#805dff',bubble:'#192943',mine:'#244d83'},
@@ -489,15 +597,147 @@ $('loginForm').onsubmit=async e=>{
  finally{busy('loginButton',false,'Log In')}
 };
 
+async function loadMyProfile(){
+ const {data,error}=await supabase.from('profiles')
+  .select('id,username,bio,avatar_url')
+  .eq('id',currentUser.id).maybeSingle();
+ if(error)throw error;
+
+ myProfile={
+  username:data?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0]||'GUAN User',
+  bio:data?.bio||'',
+  avatar_url:data?.avatar_url||''
+ };
+
+ $('editUsername').value=myProfile.username;
+ $('editBio').value=myProfile.bio;
+ $('bioCount').textContent=myProfile.bio.length;
+ paintAvatar($('profileButton'),myProfile,'G');
+ paintAvatar($('profilePreview'),myProfile,'G');
+ if(myProfile.avatar_url){
+  $('profilePreview').style.display='block';
+  $('profileInitial').style.display='none';
+ }else{
+  $('profilePreview').style.display='none';
+  $('profileInitial').style.display='block';
+ }
+}
+
+function openProfileEditor(){
+ if(!currentUser)return;
+ selectedProfilePhoto=null;
+ $('profilePhotoInput').value='';
+ $('profileEditor').classList.add('open');
+ say('profileMessage','');
+ loadMyProfile().catch(err=>say('profileMessage','Could not load profile: '+err.message,'error'));
+}
+$('profileButton').onclick=openProfileEditor;
+$('closeProfile').onclick=()=>{
+ $('profileEditor').classList.remove('open');
+ selectedProfilePhoto=null;
+};
+
+$('profilePhotoInput').onchange=e=>{
+ const file=e.target.files?.[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){
+  say('profileMessage','Please choose an image file.','error');
+  e.target.value='';
+  return;
+ }
+ if(file.size>5*1024*1024){
+  say('profileMessage','Your picture must be smaller than 5MB.','error');
+  e.target.value='';
+  return;
+ }
+ selectedProfilePhoto=file;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  $('profilePreview').src=reader.result;
+  $('profilePreview').style.display='block';
+  $('profileInitial').style.display='none';
+ };
+ reader.onerror=()=>say('profileMessage','Could not preview this picture.','error');
+ reader.readAsDataURL(file);
+};
+
+$('editBio').oninput=()=>{$('bioCount').textContent=$('editBio').value.length};
+
+async function saveProfile(){
+ const username=$('editUsername').value.trim();
+ const bio=$('editBio').value.trim();
+
+ say('profileMessage','');
+ if(!validUsername(username)){
+  say('profileMessage','Username must be 3–20 characters and use only letters, numbers or underscores.','error');
+  return;
+ }
+ if(bio.length>160){
+  say('profileMessage','Your bio must be 160 characters or less.','error');
+  return;
+ }
+
+ busy('saveProfile',true,'Save Profile');
+ try{
+  if(username.toLowerCase()!==String(myProfile.username||'').toLowerCase()){
+   const {data:existing,error:checkError}=await supabase
+    .from('profiles').select('id')
+    .ilike('username',username)
+    .neq('id',currentUser.id)
+    .limit(1);
+   if(checkError)throw checkError;
+   if(existing?.length){
+    say('profileMessage','That username is already taken. Please choose another.','error');
+    return;
+   }
+  }
+
+  let avatarUrl=myProfile.avatar_url||null;
+
+  if(selectedProfilePhoto){
+   const extension=(selectedProfilePhoto.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const path=currentUser.id+'/'+Date.now()+'.'+(extension||'jpg');
+   const {error:uploadError}=await supabase.storage
+    .from('guan-profile-photos')
+    .upload(path,selectedProfilePhoto,{upsert:true,contentType:selectedProfilePhoto.type});
+   if(uploadError)throw uploadError;
+
+   const {data:urlData}=supabase.storage
+    .from('guan-profile-photos').getPublicUrl(path);
+   avatarUrl=urlData.publicUrl;
+  }
+
+  const {error:updateError}=await supabase.from('profiles')
+   .update({username,bio,avatar_url:avatarUrl})
+   .eq('id',currentUser.id);
+  if(updateError)throw updateError;
+
+  myProfile={username,bio,avatar_url:avatarUrl||''};
+  selectedProfilePhoto=null;
+  paintAvatar($('profileButton'),myProfile,'G');
+  $('profileEditor').classList.remove('open');
+  say('appMessage','Your profile has been updated successfully.','success');
+
+  await loadContacts();
+  await loadInbox();
+  if(activePerson&&activePerson.id===currentUser.id)activePerson={...activePerson,...myProfile};
+
+ }catch(err){
+  say('profileMessage','Could not save profile: '+err.message,'error');
+ }finally{
+  busy('saveProfile',false,'Save Profile');
+ }
+}
+$('saveProfile').onclick=saveProfile;
+
 async function showAccount(session){
  currentUser=session.user;
  $('accountEmail').textContent=currentUser.email||'Your account';
  $('settingsEmail').textContent=currentUser.email||'Your account';
- $('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
  go('homePage');
  switchMainView('chatsView');
 
- // Load each area separately so one failed request does not stop the chat list.
+ try{await loadMyProfile()}catch(err){console.error('Profile:',err)}
  try{await startPresence()}catch(err){console.error('Presence:',err)}
  try{await loadContacts()}catch(err){console.error('Contacts:',err)}
  try{await loadSettings()}catch(err){console.error('Settings:',err);settings={}}
@@ -529,7 +769,9 @@ async function startPresence(){
 }
 
 async function loadContacts(){
- const {data,error}=await supabase.from('contacts').select('id,contact_id,profiles!contacts_contact_id_fkey(id,username)').eq('user_id',currentUser.id);
+ const {data,error}=await supabase.from('contacts')
+  .select('id,contact_id,profiles!contacts_contact_id_fkey(id,username,bio,avatar_url)')
+  .eq('user_id',currentUser.id);
  if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}
  contacts=data||[];
 }
@@ -580,7 +822,7 @@ async function loadInbox(){
   const ids=[...new Set(rows.map(c=>c.user_one===currentUser.id?c.user_two:c.user_one))];
   let people={};
   if(ids.length){
-   const result=await supabase.from('profiles').select('id,username').in('id',ids);
+   const result=await supabase.from('profiles').select('id,username,bio,avatar_url').in('id',ids);
    if(result.error)throw result.error;
    (result.data||[]).forEach(p=>people[p.id]=p);
   }
@@ -613,7 +855,6 @@ async function loadInbox(){
   renderInbox();
  }catch(err){
   say('appMessage','Could not load messages: '+err.message,'error');
-  // Keep contact-only entries visible even if conversations cannot load.
   inbox=[];
   renderInbox();
  }
@@ -662,7 +903,7 @@ function renderInbox(){
   row.className='contact'+(s.is_selected?' selected':'');
   const avatar=document.createElement('div');
   avatar.className='avatar';
-  avatar.textContent=(p.username||'?')[0].toUpperCase();
+  paintAvatar(avatar,p);
   const info=document.createElement('div');
   info.className='contactInfo';
   const name=document.createElement('div');
@@ -831,7 +1072,7 @@ $('addContactForm').onsubmit=async e=>{
  if(!validUsername(username)){say('contactMessage','Enter a valid username.','error');return}
  busy('findButton',true,'Find account');
  try{
-  const {data:p,error}=await supabase.from('profiles').select('id,username').ilike('username',username).maybeSingle();
+  const {data:p,error}=await supabase.from('profiles').select('id,username,bio,avatar_url').ilike('username',username).maybeSingle();
   if(error)throw error;
   if(!p){say('contactMessage','No GUAN account found.','error');return}
   if(p.id===currentUser.id){say('contactMessage',"You can't add your own account.",'error');return}
@@ -857,7 +1098,7 @@ async function openChat(person,existingId=null){
  activePerson=person;
  $('chatName').textContent=person.username;
  $('chatUsername').textContent=person.username;
- $('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();
+ paintAvatar($('chatAvatar'),person);
  $('chatMessages').innerHTML='';
  say('chatError','');
  $('chatScreen').classList.add('open');
@@ -981,7 +1222,6 @@ $('addButton').onclick=()=>{
  $('accountPanel').style.display='none';
 };
 $('closeAddButton').onclick=()=>$('addPanel').style.display='none';
-$('profileButton').onclick=()=>switchMainView('settingsView');
 
 async function logout(){
  for(const channel of [presenceChannel,inboxSubscription,messageSubscription,readSubscription]){
@@ -993,8 +1233,11 @@ async function logout(){
  readSubscription=null;
  await supabase.auth.signOut();
  currentUser=null;contacts=[];inbox=[];settings={};onlineUsers=new Set();
+ myProfile={username:'',bio:'',avatar_url:''};
+ selectedProfilePhoto=null;
  activeConversation=null;activePerson=null;
  $('chatScreen').classList.remove('open');
+ $('profileEditor').classList.remove('open');
  $('accountPanel').style.display='none';
  go('welcome');
 }
