@@ -31,7 +31,8 @@ a{color:#c99bff;cursor:pointer}
 .message{font-size:13px;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}
 .error{color:#ff9eae}
 .success{color:#a9edc2}
-.home{max-width:520px;margin:auto;padding:18px}
+.home{max-width:520px;margin:auto;padding:18px 18px 105px;display:flex;flex-direction:column}
+.home.active{display:flex}
 .header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}
 .profile,.add{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff25;background:#ffffff12;color:white}
 .profile{border-radius:50%;background:#59368a;font-weight:bold}
@@ -64,7 +65,7 @@ a{color:#c99bff;cursor:pointer}
 .compose{display:flex;gap:9px;padding:12px;background:#160e24;border-top:1px solid #ffffff15}
 .compose input{flex:1;min-width:0;margin:0}
 .send{width:52px;border:0;border-radius:13px;background:#8248c4;color:white;font-size:20px}
-.statusLink{width:100%;padding:15px;margin:14px 0 4px;border:1px solid #ffffff25;border-radius:16px;background:linear-gradient(120deg,#253c69aa,#6743a455);color:#fff;text-align:left;font-weight:700}
+.statusLink{display:none!important}
 .statusScreen{display:none;position:fixed;inset:0;z-index:8;background:#10091f;overflow:auto;padding:18px;max-width:560px;margin:auto}
 .statusScreen.open{display:block}
 .statusTop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -79,18 +80,44 @@ a{color:#c99bff;cursor:pointer}
 .statusEmpty{padding:22px;text-align:center;color:#b9aacd;border:1px dashed #ffffff25;border-radius:16px}
 .statusViewer{font-size:12px;color:#d5c8e5;padding:7px 0;border-top:1px solid #ffffff12}
 .addPanelTop{position:relative;margin:0 0 16px!important;order:0}
-.home{display:flex;flex-direction:column}
-.home.active{display:flex}
 .home .header{order:0}
 .home #addPanel{order:1}
 .home #chatSearch{order:2}
-.home #openStatusButton{order:3}
-.home .section,.home #contactList,.home #emptyState{order:4}
-.home #accountPanel{order:5}
-.statusScreen input{margin-top:8px}
+.home .section,.home #contactList,.home #emptyState{order:3}
+.home #accountPanel{order:4}
+.bottomNav{
+ position:fixed;
+ bottom:0;
+ left:50%;
+ transform:translateX(-50%);
+ width:100%;
+ max-width:520px;
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:5px;
+ padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+ background:rgba(20,12,36,.97);
+ border-top:1px solid #ffffff25;
+ backdrop-filter:blur(18px);
+ z-index:4;
+}
+.navButton{
+ border:0;
+ border-radius:14px;
+ background:transparent;
+ color:#bbaacb;
+ padding:9px 3px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ font-size:12px;
+}
+.navButton span{font-size:21px}
+.navButton.active{color:white;background:#7445a733}
 @media(prefers-reduced-motion:no-preference){
-.statusCard,.smallBtn,.statusLink{transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
-.smallBtn:active,.statusLink:active{transform:scale(.98)}
+.statusCard,.smallBtn{transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+.smallBtn:active{transform:scale(.98)}
 }
 </style>
 </head>
@@ -161,7 +188,7 @@ a{color:#c99bff;cursor:pointer}
 
  <input id="chatSearch" type="search" placeholder="Search conversations and contacts">
 
- <button type="button" class="statusLink" id="openStatusButton">◉ &nbsp; Status — View updates and share yours</button>
+ <button type="button" class="statusLink" id="openStatusButton">Status</button>
 
  <div class="section">Messages</div>
  <div id="contactList" class="contactList"></div>
@@ -175,6 +202,21 @@ a{color:#c99bff;cursor:pointer}
   <button type="button" class="primary secondary" id="logoutButton">Log Out</button>
   <div id="appMessage" class="message"></div>
  </div>
+
+ <nav class="bottomNav">
+  <button type="button" class="navButton active" id="navChats">
+   <span>▤</span>Chats
+  </button>
+  <button type="button" class="navButton" id="navStatus">
+   <span>◷</span>Status
+  </button>
+  <button type="button" class="navButton" id="navConnect">
+   <span>⌁</span>Connect
+  </button>
+  <button type="button" class="navButton" id="navSettings">
+   <span>⚙</span>Settings
+  </button>
+ </nav>
 </section>
 
 <div id="statusScreen" class="statusScreen">
@@ -310,6 +352,7 @@ async function showAccount(session){
  $('accountEmail').textContent=currentUser.email||'Your account';
  $('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
  go('homePage');
+ setNav('navChats');
  await startPresence();
  await loadContacts();
  await loadInbox();
@@ -759,15 +802,57 @@ $('backToHome').onclick=()=>{
 $('addButton').onclick=()=>{
  $('addPanel').style.display='block';
  $('accountPanel').style.display='none';
+ setNav('navConnect');
  $('addPanel').scrollIntoView({behavior:'smooth',block:'start'});
  setTimeout(()=>$('contactUsername').focus(),150);
 };
 
-$('closeAddButton').onclick=()=>$('addPanel').style.display='none';
+$('closeAddButton').onclick=()=>{
+ $('addPanel').style.display='none';
+ setNav('navChats');
+};
 
 $('profileButton').onclick=()=>{
  $('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';
  $('addPanel').style.display='none';
+ setNav($('accountPanel').style.display==='block'?'navSettings':'navChats');
+};
+
+/* BOTTOM NAVIGATION */
+
+function setNav(active){
+ ['navChats','navStatus','navConnect','navSettings'].forEach(id=>{
+  $(id).classList.toggle('active',id===active);
+ });
+}
+
+$('navChats').onclick=()=>{
+ $('statusScreen').classList.remove('open');
+ $('addPanel').style.display='none';
+ $('accountPanel').style.display='none';
+ setNav('navChats');
+};
+
+$('navStatus').onclick=()=>{
+ $('addPanel').style.display='none';
+ $('accountPanel').style.display='none';
+ setNav('navStatus');
+ openStatus();
+};
+
+$('navConnect').onclick=()=>{
+ $('statusScreen').classList.remove('open');
+ $('accountPanel').style.display='none';
+ $('addPanel').style.display='block';
+ setNav('navConnect');
+ $('addPanel').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+$('navSettings').onclick=()=>{
+ $('statusScreen').classList.remove('open');
+ $('addPanel').style.display='none';
+ $('accountPanel').style.display='block';
+ setNav('navSettings');
 };
 
 /* GUAN STATUS */
@@ -800,8 +885,10 @@ async function openStatus(){
  await loadStatusFeed();
 }
 
-$('openStatusButton').onclick=openStatus;
-$('closeStatus').onclick=()=>$('statusScreen').classList.remove('open');
+$('closeStatus').onclick=()=>{
+ $('statusScreen').classList.remove('open');
+ setNav('navChats');
+};
 
 async function loadStatusFeed(){
  if(!currentUser)return;
@@ -945,7 +1032,7 @@ async function renderStatusCard(st,username,isMine){
   save.onclick=()=>saveStatus(st.id);
   actions.append(save);
  }else{
-  let like=document.createElement('button');
+  let like= document.createElement('button');
   like.className='smallBtn';
   like.textContent='♡ Like';
   like.onclick=()=>likeStatus(st.id,like);
@@ -1135,7 +1222,7 @@ function subscribeToStatuses(){
    if($('statusScreen').classList.contains('open'))await loadStatusFeed();
   })
   .subscribe();
-}
+};
 
 /* LOG OUT */
 
