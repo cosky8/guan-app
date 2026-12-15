@@ -79,40 +79,30 @@ a{color:#c99bff;cursor:pointer}
 .statusCompose textarea{width:100%;min-height:100px;resize:vertical;padding:14px;border-radius:14px;border:1px solid #ffffff24;background:#0e0918;color:white;font:inherit}
 .statusEmpty{padding:22px;text-align:center;color:#b9aacd;border:1px dashed #ffffff25;border-radius:16px}
 .statusViewer{font-size:12px;color:#d5c8e5;padding:7px 0;border-top:1px solid #ffffff12}
+.statusMenu{display:none;margin-top:10px;padding:10px;border-radius:13px;background:#211431;border:1px solid #ffffff25;gap:7px;flex-wrap:wrap}
+.statusMenu.open{display:flex}
+.statusMenu button{flex:1;min-width:105px}
+.statusCard.selected{border:2px solid #a66cff;background:#7547a52b}
+.selectionBar{display:none;position:sticky;bottom:10px;z-index:3;padding:12px;border:1px solid #ffffff30;border-radius:16px;background:#211431;box-shadow:0 10px 30px #0008;gap:8px;flex-wrap:wrap}
+.selectionBar.open{display:flex}
+.selectionBar button{flex:1;min-width:100px}
+.statusCheck{width:22px;height:22px;accent-color:#a66cff}
+.requestBar{display:none;padding:14px;background:#241535;border-top:1px solid #ffffff20}
+.requestBar.open{display:block}
+.requestBar p{margin:0 0 10px}
+.requestActions{display:flex;gap:9px}
+.requestActions button{flex:1;padding:12px;border-radius:12px;border:1px solid #ffffff25;color:white}
+.acceptButton{background:#63389b}
+.blockButton{background:#542632}
+.requestInfo{font-size:12px;color:#c5b6d8;padding:12px 15px;display:none}
 .addPanelTop{position:relative;margin:0 0 16px!important;order:0}
 .home .header{order:0}
 .home #addPanel{order:1}
 .home #chatSearch{order:2}
 .home .section,.home #contactList,.home #emptyState{order:3}
 .home #accountPanel{order:4}
-.bottomNav{
- position:fixed;
- bottom:0;
- left:50%;
- transform:translateX(-50%);
- width:100%;
- max-width:520px;
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:5px;
- padding:10px 12px calc(10px + env(safe-area-inset-bottom));
- background:rgba(20,12,36,.97);
- border-top:1px solid #ffffff25;
- backdrop-filter:blur(18px);
- z-index:4;
-}
-.navButton{
- border:0;
- border-radius:14px;
- background:transparent;
- color:#bbaacb;
- padding:9px 3px;
- display:flex;
- flex-direction:column;
- align-items:center;
- gap:5px;
- font-size:12px;
-}
+.bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(20,12,36,.97);border-top:1px solid #ffffff25;backdrop-filter:blur(18px);z-index:4}
+.navButton{border:0;border-radius:14px;background:transparent;color:#bbaacb;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px}
 .navButton span{font-size:21px}
 .navButton.active{color:white;background:#7445a733}
 @media(prefers-reduced-motion:no-preference){
@@ -186,7 +176,7 @@ a{color:#c99bff;cursor:pointer}
   <button type="button" class="primary secondary" id="closeAddButton">Close</button>
  </div>
 
- <input id="chatSearch" type="search" placeholder="Search conversations and contacts">
+ <input id="chatSearch" type="search" placeholder="Search conversations">
 
  <button type="button" class="statusLink" id="openStatusButton">Status</button>
 
@@ -204,18 +194,10 @@ a{color:#c99bff;cursor:pointer}
  </div>
 
  <nav class="bottomNav">
-  <button type="button" class="navButton active" id="navChats">
-   <span>▤</span>Chats
-  </button>
-  <button type="button" class="navButton" id="navStatus">
-   <span>◷</span>Status
-  </button>
-  <button type="button" class="navButton" id="navConnect">
-   <span>⌁</span>Connect
-  </button>
-  <button type="button" class="navButton" id="navSettings">
-   <span>⚙</span>Settings
-  </button>
+  <button type="button" class="navButton active" id="navChats"><span>▤</span>Chats</button>
+  <button type="button" class="navButton" id="navStatus"><span>◷</span>Status</button>
+  <button type="button" class="navButton" id="navConnect"><span>⌁</span>Connect</button>
+  <button type="button" class="navButton" id="navSettings"><span>⚙</span>Settings</button>
  </nav>
 </section>
 
@@ -223,7 +205,12 @@ a{color:#c99bff;cursor:pointer}
  <div class="statusTop">
   <button type="button" class="back" id="closeStatus">‹</button>
   <h2>GUAN Status</h2>
-  <button type="button" class="smallBtn" id="savedStatusesButton">Saved</button>
+  <button type="button" class="smallBtn" id="statusMenuButton" aria-label="Status options">⋮</button>
+ </div>
+
+ <div id="statusGlobalMenu" class="statusMenu">
+  <button type="button" class="smallBtn" id="startSelectionButton">Select statuses</button>
+  <button type="button" class="smallBtn" id="savedStatusesButton">Saved posts</button>
  </div>
 
  <div class="statusCard statusCompose">
@@ -238,8 +225,15 @@ a{color:#c99bff;cursor:pointer}
  <div class="section">Recent updates</div>
  <div id="statusFeed"></div>
 
+ <div id="selectionBar" class="selectionBar">
+  <button type="button" class="smallBtn" id="saveSelectedButton">Save selected</button>
+  <button type="button" class="smallBtn" id="deleteSelectedButton">Delete selected</button>
+  <button type="button" class="smallBtn" id="cancelSelectionButton">Cancel</button>
+ </div>
+
  <div id="savedStatusArea" style="display:none">
   <div class="section">Your saved posts</div>
+  <button type="button" class="smallBtn" id="backToFeedButton">Back to updates</button>
   <div id="savedStatusList"></div>
  </div>
  <div id="statusDetail" style="display:none"></div>
@@ -256,6 +250,14 @@ a{color:#c99bff;cursor:pointer}
  </header>
  <div id="chatMessages" class="chatMessages"></div>
  <div id="chatError" class="message" style="padding:0 15px"></div>
+ <div id="requestBar" class="requestBar">
+  <p id="requestText">This person wants to message you.</p>
+  <div class="requestActions">
+   <button type="button" class="acceptButton" id="acceptRequestButton">Accept</button>
+   <button type="button" class="blockButton" id="blockRequestButton">Block</button>
+  </div>
+ </div>
+ <div id="requestInfo" class="requestInfo"></div>
  <form id="sendForm" class="compose">
   <input id="messageInput" placeholder="Write a message..." autocomplete="off" required>
   <button type="submit" class="send" id="sendButton" aria-label="Send">➤</button>
@@ -271,7 +273,9 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 let currentUser=null,contacts=[],inbox=[],activeConversation=null,activePerson=null;
+let activeRequestStatus='accepted',activeRequestedBy=null;
 let messageSubscription=null,inboxSubscription=null,presenceChannel=null,readSubscription=null,onlineUsers=new Set();
+let statusSubscription=null,selectionMode=false,selectedStatuses=new Set();
 
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -363,18 +367,13 @@ async function showAccount(session){
 
 async function startPresence(){
  if(presenceChannel)await supabase.removeChannel(presenceChannel);
- presenceChannel=supabase.channel('guan-online-users',{
-  config:{presence:{key:currentUser.id}}
- });
+ presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}}});
  presenceChannel.on('presence',{event:'sync'},()=>{
   onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));
   renderInbox();
  }).subscribe(async s=>{
   if(s==='SUBSCRIBED'){
-   await presenceChannel.track({
-    user_id:currentUser.id,
-    online_at:new Date().toISOString()
-   });
+   await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
   }
  });
 }
@@ -393,9 +392,7 @@ async function loadContacts(){
 async function getReadRow(cid,uid){
  let {data,error}=await supabase.from('conversation_reads')
   .select('last_read_at,last_delivered_at')
-  .eq('conversation_id',cid)
-  .eq('user_id',uid)
-  .maybeSingle();
+  .eq('conversation_id',cid).eq('user_id',uid).maybeSingle();
  if(error)throw error;
  return data||null;
 }
@@ -422,7 +419,7 @@ async function loadInbox(){
  say('appMessage','');
  try{
   let {data:cs,error}=await supabase.from('conversations')
-   .select('id,user_one,user_two')
+   .select('id,user_one,user_two,requested_by,request_status')
    .or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);
   if(error)throw error;
 
@@ -445,38 +442,36 @@ async function loadInbox(){
    let r=await supabase.from('messages')
     .select('id,content,created_at,sender_id')
     .eq('conversation_id',c.id)
-    .order('created_at',{ascending:false})
-    .limit(1);
+    .order('created_at',{ascending:false}).limit(1);
    if(r.error)throw r.error;
 
-   let last=r.data?.[0]||null,own=null,otherRead=null,unread=0;
+   let last=r.data?.[0]||null;
+
+   // Empty conversations do not appear in the chat list.
+   if(!last)continue;
+
+   let own=null,otherRead=null,unread=0;
    try{
     own=await getReadRow(c.id,currentUser.id);
     otherRead=await getReadRow(c.id,other);
 
-    if(last&&last.sender_id!==currentUser.id){
+    if(last.sender_id!==currentUser.id){
      await markDelivered(c.id,last.created_at);
      own=await getReadRow(c.id,currentUser.id);
     }
 
     let q=supabase.from('messages').select('id',{count:'exact',head:true})
-     .eq('conversation_id',c.id)
-     .neq('sender_id',currentUser.id);
+     .eq('conversation_id',c.id).neq('sender_id',currentUser.id);
     if(own?.last_read_at)q=q.gt('created_at',own.last_read_at);
-
     let cr=await q;
     if(cr.error)throw cr.error;
     unread=cr.count||0;
-   }catch(err){
-    console.error('Read status:',err);
-   }
+   }catch(err){console.error('Read status:',err)}
 
    next.push({
-    conversationId:c.id,
-    person:p,
-    latest:last,
-    unread,
-    otherRead
+    conversationId:c.id,person:p,latest:last,unread,otherRead,
+    requestStatus:c.request_status||'accepted',
+    requestedBy:c.requested_by
    });
   }
 
@@ -490,13 +485,7 @@ async function loadInbox(){
 
 function renderInbox(){
  let query=$('chatSearch').value.trim().toLowerCase();
- let ids=new Set(inbox.map(x=>x.person.id));
- let all=[
-  ...inbox,
-  ...contacts.filter(c=>c.profiles&&!ids.has(c.profiles.id))
-   .map(c=>({conversationId:null,person:c.profiles,latest:null,unread:0}))
- ];
- let shown=all.filter(x=>(x.person.username||'').toLowerCase().includes(query));
+ let shown=inbox.filter(x=>(x.person.username||'').toLowerCase().includes(query));
  $('contactList').innerHTML='';
  $('emptyState').style.display=shown.length?'none':'block';
 
@@ -524,9 +513,9 @@ function renderInbox(){
 
   let prev=document.createElement('div');
   prev.className='preview';
-  prev.textContent=item.latest?
-   (item.latest.sender_id===currentUser.id?'You: ':'')+item.latest.content:
-   'Start a conversation';
+  prev.textContent=item.requestStatus==='pending'&&item.requestedBy!==currentUser.id
+   ?'New message request'
+   :(item.latest.sender_id===currentUser.id?'You: ':'')+item.latest.content;
 
   info.append(name,handle,st,prev);
   row.append(av,info);
@@ -548,23 +537,24 @@ $('chatSearch').addEventListener('input',renderInbox);
 function subscribeToInboxChanges(){
  if(inboxSubscription)supabase.removeChannel(inboxSubscription);
  inboxSubscription=supabase.channel('guan-inbox-'+currentUser.id)
-  .on('postgres_changes',{
-   event:'INSERT',schema:'public',table:'messages'
-  },async payload=>{
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
    await loadInbox();
    if(activeConversation===payload.new.conversation_id&&payload.new.sender_id!==currentUser.id){
     await markRead(activeConversation,payload.new.created_at);
     await refreshMessageStatuses();
    }
-  }).subscribe();
+  })
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversations'},async()=>{
+   await loadInbox();
+   if(activeConversation)await refreshActiveConversation();
+  })
+  .subscribe();
 }
 
 function subscribeToReadChanges(){
  if(readSubscription)supabase.removeChannel(readSubscription);
  readSubscription=supabase.channel('guan-read-'+currentUser.id)
-  .on('postgres_changes',{
-   event:'*',schema:'public',table:'conversation_reads'
-  },async()=>{
+  .on('postgres_changes',{event:'*',schema:'public',table:'conversation_reads'},async()=>{
    await loadInbox();
    await refreshMessageStatuses();
   }).subscribe();
@@ -583,10 +573,7 @@ $('addContactForm').addEventListener('submit',async e=>{
  busy('findButton',true,'Find account');
  try{
   let {data:p,error}=await supabase.from('profiles')
-   .select('id,username')
-   .ilike('username',username)
-   .maybeSingle();
-
+   .select('id,username').ilike('username',username).maybeSingle();
   if(error)throw error;
   if(!p){
    say('contactMessage','No GUAN account found with that username.','error');
@@ -601,18 +588,18 @@ $('addContactForm').addEventListener('submit',async e=>{
    user_id:currentUser.id,contact_id:p.id
   });
 
-  if(ae){
-   if(ae.code==='23505'){
-    say('contactMessage','This person is already in your contacts.','error');
-    return;
-   }
-   throw ae;
-  }
+  if(ae&&ae.code!=='23505')throw ae;
 
-  say('contactMessage','Contact added successfully.','success');
+  say('contactMessage',ae?'This person is already in your contacts.':'Contact added. You can now start a conversation.','success');
   $('contactUsername').value='';
   await loadContacts();
-  renderInbox();
+
+  let messageButton=document.createElement('button');
+  messageButton.type='button';
+  messageButton.className='primary';
+  messageButton.textContent='Open chat with @'+p.username;
+  messageButton.onclick=()=>openChat(p,null);
+  $('contactMessage').append(document.createElement('br'),messageButton);
  }catch(err){
   say('contactMessage',err.message,'error');
  }finally{
@@ -620,86 +607,180 @@ $('addContactForm').addEventListener('submit',async e=>{
  }
 });
 
+async function findConversation(person){
+ let first=currentUser.id<person.id?currentUser.id:person.id;
+ let second=currentUser.id<person.id?person.id:currentUser.id;
+ let {data,error}=await supabase.from('conversations')
+  .select('id,requested_by,request_status')
+  .eq('user_one',first).eq('user_two',second).maybeSingle();
+ if(error)throw error;
+ return data;
+}
+
 async function openChat(person,existingId=null){
  if(!person||!currentUser)return;
 
  activePerson=person;
+ activeConversation=null;
+ activeRequestStatus='accepted';
+ activeRequestedBy=null;
  $('chatName').textContent=person.username;
  $('chatUsername').textContent=person.username;
  $('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();
  $('chatMessages').innerHTML='';
  say('chatError','');
  $('chatScreen').classList.add('open');
+ $('requestBar').classList.remove('open');
+ $('requestInfo').style.display='none';
+ $('sendForm').style.display='flex';
 
  try{
+  let c=existingId?null:await findConversation(person);
+
   if(existingId){
-   activeConversation=existingId;
-  }else{
-   let first=currentUser.id<person.id?currentUser.id:person.id;
-   let second=currentUser.id<person.id?person.id:currentUser.id;
-
-   let r=await supabase.from('conversations')
-    .select('id')
-    .eq('user_one',first)
-    .eq('user_two',second)
-    .maybeSingle();
-
-   if(r.error)throw r.error;
-   let c=r.data;
-
-   if(!c){
-    let made=await supabase.from('conversations')
-     .insert({user_one:first,user_two:second})
-     .select('id')
-     .single();
-    if(made.error)throw made.error;
-    c=made.data;
-   }
-   activeConversation=c.id;
+   let {data,error}=await supabase.from('conversations')
+    .select('id,requested_by,request_status').eq('id',existingId).single();
+   if(error)throw error;
+   c=data;
   }
 
-  await loadMessages();
-  subscribeToMessages();
+  if(c){
+   activeConversation=c.id;
+   activeRequestStatus=c.request_status||'accepted';
+   activeRequestedBy=c.requested_by;
+   await loadMessages();
+   subscribeToMessages();
+  }else{
+   // No conversation is created until the first message is sent.
+   $('chatMessages').innerHTML='<div class="statusEmpty">You can send the first message to start this conversation.</div>';
+   updateRequestUI();
+  }
  }catch(err){
   say('chatError','Could not open conversation: '+err.message,'error');
  }
 }
 
+function updateRequestUI(){
+ $('requestBar').classList.remove('open');
+ $('requestInfo').style.display='none';
+ $('sendForm').style.display='flex';
+
+ if(!activeConversation){
+  $('requestInfo').textContent='This conversation will begin when you send your first message.';
+  $('requestInfo').style.display='block';
+  return;
+ }
+
+ if(activeRequestStatus==='blocked'){
+  $('sendForm').style.display='none';
+  $('requestInfo').textContent='This conversation is blocked. Messages cannot be sent.';
+  $('requestInfo').style.display='block';
+  return;
+ }
+
+ if(activeRequestStatus==='pending'){
+  if(activeRequestedBy===currentUser.id){
+   $('requestInfo').textContent='Message request sent. Waiting for '+activePerson.username+' to accept.';
+   $('requestInfo').style.display='block';
+  }else{
+   $('requestBar').classList.add('open');
+   $('requestText').textContent='@'+activePerson.username+' wants to start a conversation with you.';
+   $('sendForm').style.display='none';
+  }
+  return;
+ }
+}
+
+async function refreshActiveConversation(){
+ if(!activeConversation)return;
+ let {data,error}=await supabase.from('conversations')
+  .select('request_status,requested_by').eq('id',activeConversation).single();
+ if(error)return;
+ activeRequestStatus=data.request_status||'accepted';
+ activeRequestedBy=data.requested_by;
+ updateRequestUI();
+}
+
+async function acceptRequest(){
+ if(!activeConversation)return;
+ $('acceptRequestButton').disabled=true;
+ try{
+  let {data,error}=await supabase.from('conversations')
+   .update({request_status:'accepted'})
+   .eq('id',activeConversation)
+   .eq('request_status','pending')
+   .select('id,request_status,requested_by').maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error('Could not accept this request. Please refresh and try again.');
+  activeRequestStatus='accepted';
+  activeRequestedBy=data.requested_by;
+  updateRequestUI();
+  await loadMessages();
+  subscribeToMessages();
+  await loadInbox();
+  await loadStatusFeed();
+ }catch(err){
+  say('chatError','Could not accept request: '+err.message,'error');
+ }finally{
+  $('acceptRequestButton').disabled=false;
+ }
+}
+
+async function blockRequest(){
+ if(!activeConversation)return;
+ if(!confirm('Block this person? They will no longer be able to message you or see your status.'))return;
+ $('blockRequestButton').disabled=true;
+ try{
+  let {data,error}=await supabase.from('conversations')
+   .update({request_status:'blocked'})
+   .eq('id',activeConversation)
+   .eq('request_status','pending')
+   .select('id,request_status').maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error('Could not block this request. Please refresh and try again.');
+  activeRequestStatus='blocked';
+  updateRequestUI();
+  await loadInbox();
+  await loadStatusFeed();
+ }catch(err){
+  say('chatError','Could not block request: '+err.message,'error');
+ }finally{
+  $('blockRequestButton').disabled=false;
+ }
+}
+
+$('acceptRequestButton').onclick=acceptRequest;
+$('blockRequestButton').onclick=blockRequest;
+
 async function loadMessages(){
+ if(!activeConversation)return;
  let {data,error}=await supabase.from('messages')
   .select('id,sender_id,content,created_at')
   .eq('conversation_id',activeConversation)
   .order('created_at',{ascending:true});
-
  if(error)throw error;
  $('chatMessages').innerHTML='';
  (data||[]).forEach(addMessageBubble);
 
  let incoming=(data||[]).filter(m=>m.sender_id!==currentUser.id);
- if(incoming.length){
+ if(incoming.length&&activeRequestStatus==='accepted'){
   await markRead(activeConversation,incoming[incoming.length-1].created_at);
  }
-
  await refreshMessageStatuses();
+ updateRequestUI();
  scrollMessages();
 }
 
 function addMessageBubble(m){
  if($('chatMessages').querySelector('[data-message-id="'+m.id+'"]'))return;
-
  let b=document.createElement('div');
  b.className='bubble '+(m.sender_id===currentUser.id?'mine':'');
  b.dataset.messageId=m.id;
-
  let content=document.createElement('div');
  content.textContent=m.content;
-
  let t=document.createElement('div');
  t.className='time';
- t.textContent=new Date(m.created_at).toLocaleTimeString([],{
-  hour:'2-digit',minute:'2-digit'
- });
-
+ t.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  b.append(content,t);
  $('chatMessages').append(b);
  scrollMessages();
@@ -707,37 +788,27 @@ function addMessageBubble(m){
 
 async function refreshMessageStatuses(){
  if(!activeConversation||!activePerson)return;
-
  try{
   let read=await getReadRow(activeConversation,activePerson.id);
-  let r=await supabase.from('messages')
-   .select('id,created_at')
-   .eq('conversation_id',activeConversation)
-   .eq('sender_id',currentUser.id);
-
+  let r=await supabase.from('messages').select('id,created_at')
+   .eq('conversation_id',activeConversation).eq('sender_id',currentUser.id);
   if(r.error)throw r.error;
-
   (r.data||[]).forEach(m=>{
    let b=$('chatMessages').querySelector('[data-message-id="'+m.id+'"]');
    if(!b)return;
-
    let t=b.querySelector('.tick');
    if(!t){
     t=document.createElement('span');
     t.className='tick';
     b.querySelector('.time').append(t);
    }
-
    let seen=ms(read?.last_read_at)>=ms(m.created_at);
    let delivered=ms(read?.last_delivered_at)>=ms(m.created_at);
-
    t.className='tick '+(seen?'seen':'');
    t.textContent=seen?'✓✓':delivered?'✓✓':'✓';
    t.title=seen?'Seen':delivered?'Delivered':'Sent';
   });
- }catch(err){
-  console.error('Tick status:',err);
- }
+ }catch(err){console.error('Tick status:',err)}
 }
 
 function scrollMessages(){
@@ -746,16 +817,15 @@ function scrollMessages(){
 
 function subscribeToMessages(){
  if(messageSubscription)supabase.removeChannel(messageSubscription);
+ if(!activeConversation)return;
  messageSubscription=supabase.channel('chat-'+activeConversation)
   .on('postgres_changes',{
-   event:'INSERT',
-   schema:'public',
-   table:'messages',
+   event:'INSERT',schema:'public',table:'messages',
    filter:'conversation_id=eq.'+activeConversation
   },async payload=>{
    if(payload.new.conversation_id!==activeConversation)return;
    addMessageBubble(payload.new);
-   if(payload.new.sender_id!==currentUser.id){
+   if(payload.new.sender_id!==currentUser.id&&activeRequestStatus==='accepted'){
     await markRead(activeConversation,payload.new.created_at);
    }
    await loadInbox();
@@ -766,10 +836,31 @@ function subscribeToMessages(){
 $('sendForm').addEventListener('submit',async e=>{
  e.preventDefault();
  let content=$('messageInput').value.trim();
- if(!content||!activeConversation||!currentUser)return;
+ if(!content||!activePerson||!currentUser)return;
+ if(activeRequestStatus==='blocked')return;
 
  busy('sendButton',true,'➤');
  try{
+  // Create the conversation only when the first message is actually sent.
+  if(!activeConversation){
+   let first=currentUser.id<activePerson.id?currentUser.id:activePerson.id;
+   let second=currentUser.id<activePerson.id?activePerson.id:currentUser.id;
+
+   let made=await supabase.from('conversations')
+    .insert({
+     user_one:first,
+     user_two:second,
+     requested_by:currentUser.id,
+     request_status:'pending'
+    })
+    .select('id,requested_by,request_status').single();
+
+   if(made.error)throw made.error;
+   activeConversation=made.data.id;
+   activeRequestedBy=made.data.requested_by;
+   activeRequestStatus=made.data.request_status;
+  }
+
   let {data,error}=await supabase.from('messages').insert({
    conversation_id:activeConversation,
    sender_id:currentUser.id,
@@ -778,7 +869,10 @@ $('sendForm').addEventListener('submit',async e=>{
 
   if(error)throw error;
   $('messageInput').value='';
+  $('chatMessages').querySelector('.statusEmpty')?.remove();
   addMessageBubble(data);
+  updateRequestUI();
+  subscribeToMessages();
   await loadInbox();
   await refreshMessageStatuses();
  }catch(err){
@@ -857,11 +951,7 @@ $('navSettings').onclick=()=>{
 
 /* GUAN STATUS */
 
-let statusSubscription=null;
-
-function statusError(msg){
- say('statusMessage',msg,'error');
-}
+function statusError(msg){say('statusMessage',msg,'error')}
 
 function statusAge(ts){
  let n=Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/60000));
@@ -880,8 +970,10 @@ async function openStatus(){
  $('savedStatusArea').style.display='none';
  $('statusDetail').style.display='none';
  $('statusFeed').style.display='block';
+ $('statusGlobalMenu').classList.remove('open');
  $('statusForm').reset();
  say('statusMessage','');
+ exitSelectionMode();
  await loadStatusFeed();
 }
 
@@ -890,20 +982,43 @@ $('closeStatus').onclick=()=>{
  setNav('navChats');
 };
 
+$('statusMenuButton').onclick=()=>{
+ $('statusGlobalMenu').classList.toggle('open');
+};
+
+$('startSelectionButton').onclick=()=>{
+ $('statusGlobalMenu').classList.remove('open');
+ enterSelectionMode();
+};
+
+$('backToFeedButton').onclick=()=>{
+ $('savedStatusArea').style.display='none';
+ $('statusFeed').style.display='block';
+};
+
 async function loadStatusFeed(){
  if(!currentUser)return;
 
- let friendIds=contacts.map(c=>c.contact_id);
- let allowed=[currentUser.id,...friendIds];
- let cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
-
  try{
+  // Existing contacts plus accepted conversations share statuses mutually.
+  let friendIds=contacts.map(c=>c.contact_id);
+  let {data:acceptedChats,error:chatErr}=await supabase.from('conversations')
+   .select('user_one,user_two')
+   .eq('request_status','accepted')
+   .or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);
+  if(chatErr)throw chatErr;
+
+  let conversationFriends=(acceptedChats||[]).map(c=>
+   c.user_one===currentUser.id?c.user_two:c.user_one
+  );
+  let allowed=[...new Set([currentUser.id,...friendIds,...conversationFriends])];
+  let cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+
   let {data,error}=await supabase.from('statuses')
    .select('id,user_id,content,created_at')
    .in('user_id',allowed)
    .gt('created_at',cutoff)
    .order('created_at',{ascending:false});
-
   if(error)throw error;
 
   let rows=data||[];
@@ -911,17 +1026,13 @@ async function loadStatusFeed(){
   let names={};
 
   if(ids.length){
-   let pr=await supabase.from('profiles')
-    .select('id,username')
-    .in('id',ids);
+   let pr=await supabase.from('profiles').select('id,username').in('id',ids);
    if(pr.error)throw pr.error;
    (pr.data||[]).forEach(x=>names[x.id]=x.username);
   }
 
   let hidden=await supabase.from('status_hides')
-   .select('status_id')
-   .eq('user_id',currentUser.id);
-
+   .select('status_id').eq('user_id',currentUser.id);
   if(hidden.error)throw hidden.error;
 
   let hiddenIds=new Set((hidden.data||[]).map(x=>x.status_id));
@@ -929,7 +1040,6 @@ async function loadStatusFeed(){
 
   let mine=rows.filter(x=>x.user_id===currentUser.id);
   let friends=rows.filter(x=>x.user_id!==currentUser.id);
-
   $('statusFeed').innerHTML='';
 
   if(!rows.length){
@@ -941,18 +1051,14 @@ async function loadStatusFeed(){
    let h=document.createElement('h3');
    h.textContent='My updates';
    $('statusFeed').append(h);
-   for(let x of mine){
-    await renderStatusCard(x,names[x.user_id]||'You',true);
-   }
+   for(let x of mine)await renderStatusCard(x,names[x.user_id]||'You',true);
   }
 
   if(friends.length){
    let h=document.createElement('h3');
    h.textContent='Friends';
    $('statusFeed').append(h);
-   for(let x of friends){
-    await renderStatusCard(x,names[x.user_id]||'Friend',false);
-   }
+   for(let x of friends)await renderStatusCard(x,names[x.user_id]||'Friend',false);
   }
  }catch(e){
   $('statusFeed').innerHTML='<div class="statusEmpty">Could not load statuses: '+escapeText(e.message)+'</div>';
@@ -962,8 +1068,7 @@ async function loadStatusFeed(){
 async function renderStatusCard(st,username,isMine){
  if(!isMine){
   let viewed=await supabase.from('status_views').upsert({
-   status_id:st.id,
-   viewer_id:currentUser.id
+   status_id:st.id,viewer_id:currentUser.id
   },{onConflict:'status_id,viewer_id'});
   if(viewed.error)throw viewed.error;
  }
@@ -979,21 +1084,14 @@ async function renderStatusCard(st,username,isMine){
    supabase.from('status_views').select('viewer_id,created_at').eq('status_id',st.id),
    supabase.from('status_likes').select('user_id').eq('status_id',st.id)
   ]);
-
   if(v.error)throw v.error;
   if(l.error)throw l.error;
 
-  let viewers=v.data||[],likes=l.data||[];
-  let viewerNames={};
-  let personIds=[...new Set([
-   ...viewers.map(x=>x.viewer_id),
-   ...likes.map(x=>x.user_id)
-  ])];
+  let viewers=v.data||[],likes=l.data||[],viewerNames={};
+  let personIds=[...new Set([...viewers.map(x=>x.viewer_id),...likes.map(x=>x.user_id)])];
 
   if(personIds.length){
-   let pr=await supabase.from('profiles')
-    .select('id,username')
-    .in('id',personIds);
+   let pr=await supabase.from('profiles').select('id,username').in('id',personIds);
    if(pr.error)throw pr.error;
    (pr.data||[]).forEach(p=>viewerNames[p.id]=p.username);
   }
@@ -1015,24 +1113,21 @@ async function renderStatusCard(st,username,isMine){
   '</div>'+
   '<div class="statusText">'+escapeText(st.content)+'</div>'+
   metrics+
-  '<div class="statusActions"></div>';
+  '<div class="statusActions"></div>'+
+  '<div class="statusMenu"></div>';
 
  let actions=card.querySelector('.statusActions');
+ let menu=card.querySelector('.statusMenu');
 
- if(isMine){
-  let del=document.createElement('button');
-  del.className='smallBtn';
-  del.textContent='Delete';
-  del.onclick=()=>deleteStatus(st.id);
-  actions.append(del);
+ let more=document.createElement('button');
+ more.className='smallBtn';
+ more.textContent='⋮';
+ more.setAttribute('aria-label','Status options');
+ more.onclick=()=>menu.classList.toggle('open');
+ actions.append(more);
 
-  let save=document.createElement('button');
-  save.className='smallBtn';
-  save.textContent='Save';
-  save.onclick=()=>saveStatus(st.id);
-  actions.append(save);
- }else{
-  let like= document.createElement('button');
+ if(!isMine){
+  let like=document.createElement('button');
   like.className='smallBtn';
   like.textContent='♡ Like';
   like.onclick=()=>likeStatus(st.id,like);
@@ -1048,35 +1143,145 @@ async function renderStatusCard(st,username,isMine){
   card.addEventListener('touchstart',()=>{
    timer=setTimeout(()=>hideStatus(st.id),650);
   },{passive:true});
-
   ['touchend','touchmove','touchcancel'].forEach(ev=>
    card.addEventListener(ev,()=>clearTimeout(timer),{passive:true})
   );
-
   card.addEventListener('contextmenu',e=>{
    e.preventDefault();
    hideStatus(st.id);
   });
  }
 
+ let save=document.createElement('button');
+ save.className='smallBtn';
+ save.textContent='Save post';
+ save.onclick=()=>saveStatus(st.id);
+ menu.append(save);
+
+ if(isMine){
+  let del=document.createElement('button');
+  del.className='smallBtn';
+  del.textContent='Delete status';
+  del.onclick=()=>deleteStatus(st.id);
+  menu.append(del);
+ }else{
+  let hide=document.createElement('button');
+  hide.className='smallBtn';
+  hide.textContent='Hide status';
+  hide.onclick=()=>hideStatus(st.id);
+  menu.append(hide);
+ }
+
+ let select=document.createElement('button');
+ select.className='smallBtn';
+ select.textContent='Select';
+ select.onclick=()=>{
+  if(!selectionMode)enterSelectionMode();
+  toggleSelectedStatus(st.id,card);
+  menu.classList.remove('open');
+ };
+ menu.append(select);
+
+ if(selectionMode)addSelectionControl(card,st.id);
  $('statusFeed').append(card);
 }
+
+function enterSelectionMode(){
+ selectionMode=true;
+ selectedStatuses.clear();
+ $('selectionBar').classList.add('open');
+ document.querySelectorAll('#statusFeed .statusCard[data-status-id]').forEach(card=>{
+  addSelectionControl(card,card.dataset.statusId);
+ });
+}
+
+function addSelectionControl(card,id){
+ if(card.querySelector('.statusCheck'))return;
+ let check=document.createElement('input');
+ check.type='checkbox';
+ check.className='statusCheck';
+ check.checked=selectedStatuses.has(id);
+ check.setAttribute('aria-label','Select status');
+ check.onchange=()=>{
+  if(check.checked)selectedStatuses.add(id);
+  else selectedStatuses.delete(id);
+  card.classList.toggle('selected',check.checked);
+ };
+ card.querySelector('.statusRow').prepend(check);
+}
+
+function toggleSelectedStatus(id,card){
+ if(selectedStatuses.has(id))selectedStatuses.delete(id);
+ else selectedStatuses.add(id);
+ let check=card.querySelector('.statusCheck');
+ if(check)check.checked=selectedStatuses.has(id);
+ card.classList.toggle('selected',selectedStatuses.has(id));
+}
+
+function exitSelectionMode(){
+ selectionMode=false;
+ selectedStatuses.clear();
+ $('selectionBar').classList.remove('open');
+ document.querySelectorAll('.statusCheck').forEach(x=>x.remove());
+ document.querySelectorAll('.statusCard.selected').forEach(x=>x.classList.remove('selected'));
+}
+
+$('cancelSelectionButton').onclick=exitSelectionMode;
+
+$('saveSelectedButton').onclick=async()=>{
+ if(!selectedStatuses.size){
+  statusError('Select at least one status first.');
+  return;
+ }
+ for(let id of selectedStatuses){
+  let {error}=await supabase.from('status_saves').upsert({
+   user_id:currentUser.id,status_id:id
+  },{onConflict:'user_id,status_id'});
+  if(error){
+   statusError(error.message);
+   return;
+  }
+ }
+ say('statusMessage','Selected posts saved to your archive.','success');
+ exitSelectionMode();
+};
+
+$('deleteSelectedButton').onclick=async()=>{
+ if(!selectedStatuses.size){
+  statusError('Select at least one status first.');
+  return;
+ }
+ let ownIds=[...selectedStatuses].filter(id=>
+  $('statusFeed').querySelector('[data-status-id="'+id+'"]')?.querySelector('.statusMenu button:nth-child(2)')?.textContent==='Delete status'
+ );
+ if(!ownIds.length){
+  statusError('You can only delete your own statuses.');
+  return;
+ }
+ if(!confirm('Delete '+ownIds.length+' of your selected status post(s)?'))return;
+
+ for(let id of ownIds){
+  let {error}=await supabase.from('statuses').delete()
+   .eq('id',id).eq('user_id',currentUser.id);
+  if(error){
+   statusError(error.message);
+   return;
+  }
+ }
+ exitSelectionMode();
+ await loadStatusFeed();
+};
 
 $('statusForm').addEventListener('submit',async e=>{
  e.preventDefault();
  let content=$('statusContent').value.trim();
  if(!content)return;
-
  busy('postStatusButton',true,'Post status');
-
  try{
   let {error}=await supabase.from('statuses').insert({
-   user_id:currentUser.id,
-   content
+   user_id:currentUser.id,content
   });
-
   if(error)throw error;
-
   $('statusContent').value='';
   say('statusMessage','Your status is live for 24 hours.','success');
   await loadStatusFeed();
@@ -1090,9 +1295,7 @@ $('statusForm').addEventListener('submit',async e=>{
 async function deleteStatus(id){
  if(!confirm('Delete this status?'))return;
  let {error}=await supabase.from('statuses').delete()
-  .eq('id',id)
-  .eq('user_id',currentUser.id);
-
+  .eq('id',id).eq('user_id',currentUser.id);
  if(error){
   statusError(error.message);
   return;
@@ -1102,10 +1305,8 @@ async function deleteStatus(id){
 
 async function saveStatus(id){
  let {error}=await supabase.from('status_saves').upsert({
-  user_id:currentUser.id,
-  status_id:id
+  user_id:currentUser.id,status_id:id
  },{onConflict:'user_id,status_id'});
-
  if(error){
   statusError(error.message);
   return;
@@ -1115,16 +1316,11 @@ async function saveStatus(id){
 
 async function likeStatus(id,button){
  let {data:existing,error:check}=await supabase.from('status_likes')
-  .select('id')
-  .eq('status_id',id)
-  .eq('user_id',currentUser.id)
-  .maybeSingle();
-
+  .select('id').eq('status_id',id).eq('user_id',currentUser.id).maybeSingle();
  if(check){
   statusError(check.message);
   return;
  }
-
  if(existing){
   let {error}=await supabase.from('status_likes').delete().eq('id',existing.id);
   if(error){
@@ -1134,8 +1330,7 @@ async function likeStatus(id,button){
   button.textContent='♡ Like';
  }else{
   let {error}=await supabase.from('status_likes').insert({
-   status_id:id,
-   user_id:currentUser.id
+   status_id:id,user_id:currentUser.id
   });
   if(error){
    statusError(error.message);
@@ -1147,10 +1342,8 @@ async function likeStatus(id,button){
 
 async function hideStatus(id){
  let {error}=await supabase.from('status_hides').upsert({
-  user_id:currentUser.id,
-  status_id:id
+  user_id:currentUser.id,status_id:id
  },{onConflict:'user_id,status_id'});
-
  if(error){
   statusError(error.message);
   return;
@@ -1160,7 +1353,9 @@ async function hideStatus(id){
 
 $('savedStatusesButton').onclick=async()=>{
  try{
+  $('statusGlobalMenu').classList.remove('open');
   $('statusFeed').style.display='none';
+  $('selectionBar').classList.remove('open');
   $('savedStatusArea').style.display='block';
   $('savedStatusList').innerHTML='';
 
@@ -1168,11 +1363,9 @@ $('savedStatusesButton').onclick=async()=>{
    .select('status_id,statuses(id,user_id,content,created_at)')
    .eq('user_id',currentUser.id)
    .order('created_at',{ascending:false});
-
   if(error)throw error;
 
   let saved=(data||[]).map(x=>x.statuses).filter(Boolean);
-
   if(!saved.length){
    $('savedStatusList').innerHTML='<div class="statusEmpty">No saved posts yet.</div>';
    return;
@@ -1185,16 +1378,12 @@ $('savedStatusesButton').onclick=async()=>{
     '<div class="statusMeta">Saved post · '+statusAge(st.created_at)+'</div>'+
     '<div class="statusText">'+escapeText(st.content)+'</div>'+
     '<button class="smallBtn">Remove from saved</button>';
-
    card.querySelector('button').onclick=async()=>{
     let r=await supabase.from('status_saves').delete()
-     .eq('user_id',currentUser.id)
-     .eq('status_id',st.id);
-
+     .eq('user_id',currentUser.id).eq('status_id',st.id);
     if(r.error)statusError(r.error.message);
     else card.remove();
    };
-
    $('savedStatusList').append(card);
   }
  }catch(e){
@@ -1204,38 +1393,26 @@ $('savedStatusesButton').onclick=async()=>{
 
 function subscribeToStatuses(){
  if(statusSubscription)supabase.removeChannel(statusSubscription);
-
  statusSubscription=supabase.channel('guan-status-'+currentUser.id)
-  .on('postgres_changes',{
-   event:'*',schema:'public',table:'statuses'
-  },async()=>{
-   if($('statusScreen').classList.contains('open'))await loadStatusFeed();
+  .on('postgres_changes',{event:'*',schema:'public',table:'statuses'},async()=>{
+   if($('statusScreen').classList.contains('open')&&$('statusFeed').style.display!=='none')await loadStatusFeed();
   })
-  .on('postgres_changes',{
-   event:'*',schema:'public',table:'status_views'
-  },async()=>{
-   if($('statusScreen').classList.contains('open'))await loadStatusFeed();
+  .on('postgres_changes',{event:'*',schema:'public',table:'status_views'},async()=>{
+   if($('statusScreen').classList.contains('open')&&$('statusFeed').style.display!=='none')await loadStatusFeed();
   })
-  .on('postgres_changes',{
-   event:'*',schema:'public',table:'status_likes'
-  },async()=>{
-   if($('statusScreen').classList.contains('open'))await loadStatusFeed();
+  .on('postgres_changes',{event:'*',schema:'public',table:'status_likes'},async()=>{
+   if($('statusScreen').classList.contains('open')&&$('statusFeed').style.display!=='none')await loadStatusFeed();
   })
   .subscribe();
-};
+}
 
 /* LOG OUT */
 
 $('logoutButton').onclick=async()=>{
- for(let ch of [
-  presenceChannel,inboxSubscription,messageSubscription,
-  readSubscription,statusSubscription
- ]){
+ for(let ch of [presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription]){
   if(ch)await supabase.removeChannel(ch);
  }
-
  presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;
-
  await supabase.auth.signOut();
  currentUser=null;
  contacts=[];
@@ -1243,7 +1420,6 @@ $('logoutButton').onclick=async()=>{
  onlineUsers=new Set();
  activeConversation=null;
  activePerson=null;
-
  $('chatScreen').classList.remove('open');
  $('statusScreen').classList.remove('open');
  $('accountPanel').style.display='none';
