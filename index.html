@@ -6,52 +6,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10091f">
 <title>GUAN</title>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;color:#fff;
  font-family:Arial,Helvetica,sans-serif;
- background:
- radial-gradient(ellipse at 50% 5%,#48206e 0%,transparent 48%),
- radial-gradient(ellipse at 90% 90%,#24103d 0%,transparent 45%),
- #10091f;
- display:flex;align-items:center;justify-content:center;padding:22px;
+ background:radial-gradient(ellipse at 50% 0%,#48206e 0%,transparent 48%),#10091f;
 }
-.container{width:100%;max-width:420px}
+button,input{font:inherit}
+button{cursor:pointer}
+.page{display:none}
+.page.active{display:block}
+.container{width:100%;max-width:440px;margin:auto;padding:25px 20px}
 .logo{
- text-align:center;font-size:48px;font-weight:800;
- letter-spacing:3px;margin-bottom:8px;color:#fff;
+ text-align:center;font-size:45px;font-weight:800;
+ letter-spacing:3px;margin:20px 0 8px;
  text-shadow:0 0 12px #b56cff,0 0 35px #8137d9;
 }
-.tagline{text-align:center;color:#bda9d5;font-size:13px;margin-bottom:34px}
+.tagline{text-align:center;color:#bda9d5;font-size:13px;margin-bottom:30px}
 .panel{
  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
- border:1px solid rgba(255,255,255,.13);border-radius:25px;
- padding:28px 23px;box-shadow:0 20px 60px rgba(0,0,0,.35);
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:24px;padding:25px 22px;
+ box-shadow:0 20px 60px rgba(0,0,0,.3);
  backdrop-filter:blur(18px);
 }
-h1{font-size:27px;margin:0 0 10px}
+h1{font-size:25px;margin:0 0 10px}
 p{color:#c4b5d7;line-height:1.6;font-size:14px}
-button{
- width:100%;border:0;border-radius:14px;padding:16px;color:white;
- font-size:15px;font-weight:700;
- background:linear-gradient(110deg,#793bd1,#a45ce9);
- box-shadow:0 7px 24px rgba(139,75,211,.28);
- cursor:pointer;margin-top:13px;
-}
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);box-shadow:none}
 input{
  width:100%;padding:15px;margin-top:13px;border-radius:12px;
  border:1px solid rgba(255,255,255,.13);
- background:rgba(9,5,19,.55);color:white;outline:none;font-size:14px;
+ background:rgba(9,5,19,.65);color:white;outline:none;
 }
 input:focus{border-color:#a45ce9}
 input::placeholder{color:#9888a9}
-.small{text-align:center;font-size:13px;margin-top:20px}
+button.primary{
+ width:100%;border:0;border-radius:13px;padding:15px;
+ color:white;font-weight:700;
+ background:linear-gradient(110deg,#793bd1,#a45ce9);
+ margin-top:13px;
+}
+button:disabled{opacity:.55}
+.secondary{
+ background:rgba(255,255,255,.08)!important;
+ border:1px solid rgba(255,255,255,.13)!important;
+}
+.small{text-align:center;font-size:13px;margin-top:20px;color:#c4b5d7}
 a{color:#c99bff;text-decoration:none;cursor:pointer}
-.page{display:none}
-.page.active{display:block}
 .message{font-size:13px;line-height:1.5;margin-top:15px;overflow-wrap:anywhere}
 .error{color:#ff9baf}
 .success{color:#b9f5cf}
@@ -62,10 +64,59 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
  background:rgba(174,111,255,.15);
  border:1px solid rgba(205,160,255,.25);font-size:29px;
 }
+
+/* GUAN HOME */
+.home{padding:18px 17px 30px;max-width:520px;margin:auto}
+.home-header{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:12px 2px 22px;
+}
+.profile{
+ width:43px;height:43px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(135deg,#793bd1,#30204f);
+ border:1px solid #a879df;font-weight:bold;font-size:17px;
+}
+.home-logo{
+ font-size:27px;font-weight:800;letter-spacing:2px;
+ text-shadow:0 0 15px #8137d9;
+}
+.add-button{
+ width:43px;height:43px;border-radius:15px;
+ border:1px solid rgba(255,255,255,.17);
+ background:rgba(255,255,255,.09);color:white;
+ font-size:27px;display:flex;align-items:center;justify-content:center;
+}
+.search{
+ width:100%;padding:15px 17px;border-radius:15px;
+ background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.10);
+ color:white;margin:8px 0 28px;
+}
+.section-title{font-size:21px;font-weight:700;margin-bottom:18px}
+.empty{
+ text-align:center;padding:55px 20px;
+ border:1px solid rgba(255,255,255,.10);
+ border-radius:22px;background:rgba(255,255,255,.035);
+}
+.empty-icon{
+ font-size:34px;margin-bottom:14px;
+ color:#c99bff;text-shadow:0 0 18px #8137d9;
+}
+.empty h2{font-size:18px;margin:0 0 8px}
+.empty p{margin:0 auto;max-width:260px}
+.account-panel{
+ display:none;margin-top:15px;padding:18px;
+ border-radius:18px;background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.12);
+}
+.account-panel button{margin-top:12px}
+.add-panel{display:none;margin-top:15px}
 </style>
 </head>
+
 <body>
-<div class="container">
+<div id="authArea" class="container">
  <div class="logo">GUAN</div>
  <div class="tagline">Your space. Your people. Your connection.</div>
 
@@ -73,7 +124,7 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
   <div class="symbol">✦</div>
   <h1>Welcome to GUAN</h1>
   <p>A new space to connect, chat and stay close to the people who matter.</p>
-  <button onclick="showPage('register')">Get Started</button>
+  <button class="primary" onclick="showPage('register')">Get Started</button>
   <div class="small">Already have an account? <a onclick="showPage('login')">Log in</a></div>
  </section>
 
@@ -81,10 +132,10 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
   <h1>Create your account</h1>
   <p>Join GUAN using your email address.</p>
   <form id="registerForm">
-   <input id="regEmail" type="email" placeholder="Email address" autocomplete="email" required>
-   <input id="regUsername" type="text" placeholder="Choose a username" autocomplete="username" minlength="3" maxlength="20" required>
-   <input id="regPassword" type="password" placeholder="Create a password (8 characters minimum)" autocomplete="new-password" minlength="8" required>
-   <button id="registerButton" type="submit">Create Account</button>
+   <input id="regEmail" type="email" placeholder="Email address" required>
+   <input id="regUsername" type="text" placeholder="Choose a username" minlength="3" maxlength="20" required>
+   <input id="regPassword" type="password" placeholder="Create a password (8 characters minimum)" minlength="8" required>
+   <button class="primary" id="registerButton" type="submit">Create Account</button>
   </form>
   <div id="registerMessage" class="message"></div>
   <div class="small"><a onclick="showPage('welcome')">Back</a> · Already registered? <a onclick="showPage('login')">Log in</a></div>
@@ -93,41 +144,61 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
  <section id="confirmation" class="page panel center">
   <div class="symbol">✉</div>
   <h1>Check your email</h1>
-  <p>We've requested a confirmation link for your GUAN account. Open the email and tap the link to confirm your address.</p>
+  <p>Open your confirmation email and tap the link to confirm your address.</p>
   <p id="confirmationEmail"></p>
   <div id="confirmationMessage" class="message"></div>
-  <button class="secondary" onclick="showPage('login')">Go to Login</button>
+  <button class="primary secondary" onclick="showPage('login')">Go to Login</button>
  </section>
 
  <section id="login" class="page panel">
   <h1>Welcome back</h1>
   <p>Log in to continue to GUAN.</p>
   <form id="loginForm">
-   <input id="loginEmail" type="email" placeholder="Email address" autocomplete="email" required>
-   <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required>
-   <button id="loginButton" type="submit">Log In</button>
+   <input id="loginEmail" type="email" placeholder="Email address" required>
+   <input id="loginPassword" type="password" placeholder="Password" required>
+   <button class="primary" id="loginButton" type="submit">Log In</button>
   </form>
   <div id="loginMessage" class="message"></div>
   <div class="small"><a onclick="showPage('welcome')">Back</a> · New to GUAN? <a onclick="showPage('register')">Create account</a></div>
  </section>
-
- <section id="app" class="page panel center">
-  <div class="symbol">✦</div>
-  <h1>You're in GUAN</h1>
-  <p id="accountEmail"></p>
-  <p>Your account is connected. Chat and calling features will be added in the next stages.</p>
-  <button class="secondary" id="logoutButton">Log Out</button>
-  <div id="appMessage" class="message"></div>
- </section>
 </div>
 
+<!-- GUAN HOME SCREEN -->
+<section id="homePage" class="page home">
+ <header class="home-header">
+  <button class="profile" id="profileButton" aria-label="Profile">G</button>
+  <div class="home-logo">GUAN</div>
+  <button class="add-button" id="addButton" aria-label="Add contact">+</button>
+ </header>
+
+ <input class="search" type="search" placeholder="Search chats">
+
+ <div class="section-title">Messages</div>
+
+ <div class="empty">
+  <div class="empty-icon">✦</div>
+  <h2>Your space starts here</h2>
+  <p>Your conversations will appear here when you connect with people on GUAN.</p>
+ </div>
+
+ <div class="account-panel" id="accountPanel">
+  <p id="accountEmail"></p>
+  <button class="primary secondary" id="logoutButton">Log Out</button>
+  <div id="appMessage" class="message"></div>
+ </div>
+
+ <div class="account-panel add-panel" id="addPanel">
+  <h2>Add a contact</h2>
+  <p>Username-based contact adding is coming in the next stage.</p>
+  <button class="primary secondary" id="closeAddButton">Close</button>
+ </div>
+</section>
+
 <script type="module">
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const SUPABASE_URL = 'https://hvroxslxsiuizknevxgt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
-
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 window.showPage = function(page){
@@ -153,56 +224,43 @@ function validUsername(value){
 
 document.getElementById('registerForm').addEventListener('submit',async event=>{
  event.preventDefault();
-
  const email=document.getElementById('regEmail').value.trim();
  const username=document.getElementById('regUsername').value.trim();
  const password=document.getElementById('regPassword').value;
-
  message('registerMessage','');
 
  if(!validUsername(username)){
   message('registerMessage','Username must be 3–20 characters and contain only letters, numbers or underscores.','error');
   return;
  }
-
  if(password.length<8){
   message('registerMessage','Your password must contain at least 8 characters.','error');
   return;
  }
 
  setBusy('registerButton',true,'Create Account');
-
  try{
   const {data:available,error:checkError}=await supabase.rpc(
-   'is_username_available',
-   {input_username:username}
+   'is_username_available',{input_username:username}
   );
-
   if(checkError) throw checkError;
-
   if(available!==true){
    message('registerMessage','That username is already taken. Please choose another.','error');
    return;
   }
 
   const {error}=await supabase.auth.signUp({
-   email,
-   password,
+   email,password,
    options:{
     data:{username},
     emailRedirectTo:window.location.origin+window.location.pathname
    }
   });
-
   if(error) throw error;
 
   document.getElementById('confirmationEmail').textContent=email;
-  message('confirmationMessage',
-   'If the address is eligible, Supabase will send a confirmation email. Check your inbox and spam folder.',
-   'success'
-  );
+  message('confirmationMessage','If the address is eligible, Supabase will send a confirmation email. Check your inbox and spam folder.','success');
   showPage('confirmation');
-
  }catch(error){
   message('registerMessage',error.message||'Registration could not be completed.','error');
  }finally{
@@ -212,17 +270,14 @@ document.getElementById('registerForm').addEventListener('submit',async event=>{
 
 document.getElementById('loginForm').addEventListener('submit',async event=>{
  event.preventDefault();
-
  const email=document.getElementById('loginEmail').value.trim();
  const password=document.getElementById('loginPassword').value;
-
  message('loginMessage','');
  setBusy('loginButton',true,'Log In');
 
  try{
   const {data,error}=await supabase.auth.signInWithPassword({email,password});
   if(error) throw error;
-
   if(data.session) showAccount(data.session);
  }catch(error){
   message('loginMessage',error.message||'Login failed. Please try again.','error');
@@ -232,10 +287,27 @@ document.getElementById('loginForm').addEventListener('submit',async event=>{
 });
 
 function showAccount(session){
- document.getElementById('accountEmail').textContent=
-  session.user.email||'Your account is active.';
- showPage('app');
+ document.getElementById('accountEmail').textContent=session.user.email||'Your account is active.';
+ const initial=(session.user.email||'G').charAt(0).toUpperCase();
+ document.getElementById('profileButton').textContent=initial;
+ showPage('homePage');
 }
+
+document.getElementById('profileButton').addEventListener('click',()=>{
+ const panel=document.getElementById('accountPanel');
+ panel.style.display=panel.style.display==='block'?'none':'block';
+ document.getElementById('addPanel').style.display='none';
+});
+
+document.getElementById('addButton').addEventListener('click',()=>{
+ const panel=document.getElementById('addPanel');
+ panel.style.display=panel.style.display==='block'?'none':'block';
+ document.getElementById('accountPanel').style.display='none';
+});
+
+document.getElementById('closeAddButton').addEventListener('click',()=>{
+ document.getElementById('addPanel').style.display='none';
+});
 
 document.getElementById('logoutButton').addEventListener('click',async()=>{
  const {error}=await supabase.auth.signOut();
@@ -251,7 +323,9 @@ if(session) showAccount(session);
 
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_IN'&&session) showAccount(session);
+ if(event==='SIGNED_OUT') showPage('welcome');
 });
 </script>
 </body>
-</html>
+ </html>
+ 
