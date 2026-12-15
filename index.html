@@ -8,17 +8,19 @@
 <title>GUAN</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#38205a,#10091f 55%);color:white;font-family:Arial,sans-serif;min-height:100vh}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#38205a,#10091f 58%);color:#fff;font-family:Arial,sans-serif}
 button,input{font:inherit}button{cursor:pointer}
 .page{display:none}.page.active{display:block}
 .container{max-width:440px;margin:auto;padding:25px 20px}
 .logo{text-align:center;font-size:44px;font-weight:800;letter-spacing:3px;margin:25px 0 8px;text-shadow:0 0 15px #8c55ff,0 0 35px #5930a8}
 .tag{text-align:center;color:#bba9d0;font-size:13px;margin-bottom:30px}
 .panel{padding:24px 21px;border:1px solid #ffffff20;border-radius:24px;background:#ffffff0c;box-shadow:0 20px 60px #0005;backdrop-filter:blur(16px)}
-h1{font-size:25px;margin:0 0 10px}p{color:#c5b6d8;font-size:14px;line-height:1.6}
+h1{font-size:25px;margin:0 0 10px}
+p{color:#c5b6d8;font-size:14px;line-height:1.6}
 .center{text-align:center}
 input{width:100%;padding:15px;margin:10px 0 0;border-radius:12px;border:1px solid #ffffff20;background:#0e0918;color:white;outline:none}
-input:focus{border-color:#a36aff}input::placeholder{color:#9989aa}
+input:focus{border-color:#a36aff}
+input::placeholder{color:#9989aa}
 .primary{width:100%;padding:15px;margin-top:13px;border:0;border-radius:13px;background:linear-gradient(110deg,#713bc0,#a15bea);color:white;font-weight:bold}
 .secondary{background:#ffffff12;border:1px solid #ffffff20}
 button:disabled{opacity:.5}
@@ -60,6 +62,7 @@ a{color:#c99bff;cursor:pointer}
 </style>
 </head>
 <body>
+
 <div id="authArea" class="container">
  <div class="logo">GUAN</div>
  <div class="tag">Your space. Your people. Your connection.</div>
@@ -68,7 +71,7 @@ a{color:#c99bff;cursor:pointer}
   <h1>Welcome to GUAN</h1>
   <p>A new space to connect and stay close to the people who matter.</p>
   <button type="button" class="primary" id="getStarted">Get Started</button>
-  <div class="small">Already have an account? <a id="goLogin">Log in</a></div>
+  <div class="small">Already have an account? <a href="#" id="goLogin">Log in</a></div>
  </section>
 
  <section id="register" class="page panel">
@@ -78,10 +81,10 @@ a{color:#c99bff;cursor:pointer}
    <input id="regEmail" type="email" placeholder="Email address" required>
    <input id="regUsername" placeholder="Choose a username" minlength="3" maxlength="20" required>
    <input id="regPassword" type="password" placeholder="Create password (8 characters minimum)" minlength="8" required>
-   <button class="primary" id="registerButton">Create Account</button>
+   <button type="submit" class="primary" id="registerButton">Create Account</button>
   </form>
   <div id="registerMessage" class="message"></div>
-  <div class="small"><a id="backWelcome">Back</a> · Already registered? <a id="registerLogin">Log in</a></div>
+  <div class="small"><a href="#" id="backWelcome">Back</a> · Already registered? <a href="#" id="registerLogin">Log in</a></div>
  </section>
 
  <section id="confirmation" class="page panel center">
@@ -89,7 +92,7 @@ a{color:#c99bff;cursor:pointer}
   <p>Open your confirmation email and tap the link to confirm your address.</p>
   <p id="confirmationEmail"></p>
   <div id="confirmationMessage" class="message success"></div>
-  <button class="primary secondary" id="confirmationLogin">Go to Login</button>
+  <button type="button" class="primary secondary" id="confirmationLogin">Go to Login</button>
  </section>
 
  <section id="login" class="page panel">
@@ -98,18 +101,18 @@ a{color:#c99bff;cursor:pointer}
   <form id="loginForm">
    <input id="loginEmail" type="email" placeholder="Email address" required>
    <input id="loginPassword" type="password" placeholder="Password" required>
-   <button class="primary" id="loginButton">Log In</button>
+   <button type="submit" class="primary" id="loginButton">Log In</button>
   </form>
   <div id="loginMessage" class="message"></div>
-  <div class="small"><a id="loginWelcome">Back</a> · New to GUAN? <a id="loginRegister">Create account</a></div>
+  <div class="small"><a href="#" id="loginWelcome">Back</a> · New to GUAN? <a href="#" id="loginRegister">Create account</a></div>
  </section>
 </div>
 
 <section id="homePage" class="page home">
  <header class="header">
-  <button class="profile" id="profileButton">G</button>
+  <button type="button" class="profile" id="profileButton">G</button>
   <div class="homeLogo">GUAN</div>
-  <button class="add" id="addButton">+</button>
+  <button type="button" class="add" id="addButton">+</button>
  </header>
  <input id="chatSearch" type="search" placeholder="Search conversations and contacts">
  <div class="section">Messages</div>
@@ -120,7 +123,7 @@ a{color:#c99bff;cursor:pointer}
  </div>
  <div id="accountPanel" class="panelExtra">
   <p id="accountEmail"></p>
-  <button class="primary secondary" id="logoutButton">Log Out</button>
+  <button type="button" class="primary secondary" id="logoutButton">Log Out</button>
   <div id="appMessage" class="message"></div>
  </div>
  <div id="addPanel" class="panelExtra">
@@ -128,16 +131,16 @@ a{color:#c99bff;cursor:pointer}
   <p>Enter their exact GUAN username.</p>
   <form id="addContactForm">
    <input id="contactUsername" placeholder="Enter username" minlength="3" maxlength="20" required>
-   <button class="primary" id="findButton">Find account</button>
+   <button type="submit" class="primary" id="findButton">Find account</button>
   </form>
   <div id="contactMessage" class="message"></div>
-  <button class="primary secondary" id="closeAddButton">Close</button>
+  <button type="button" class="primary secondary" id="closeAddButton">Close</button>
  </div>
 </section>
 
 <div id="chatScreen" class="chat">
  <header class="chatHeader">
-  <button class="back" id="backToHome">‹</button>
+  <button type="button" class="back" id="backToHome">‹</button>
   <div class="avatar" id="chatAvatar">?</div>
   <div>
    <div class="chatTitle" id="chatName">Contact</div>
@@ -148,12 +151,12 @@ a{color:#c99bff;cursor:pointer}
  <div id="chatError" class="message" style="padding:0 15px"></div>
  <form id="sendForm" class="compose">
   <input id="messageInput" placeholder="Write a message..." autocomplete="off" required>
-  <button class="send" id="sendButton" aria-label="Send">➤</button>
+  <button type="submit" class="send" id="sendButton" aria-label="Send">➤</button>
  </form>
 </div>
 
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL='https://hvroxslxsiuizknevxgt.supabase.co';
 const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
@@ -164,7 +167,6 @@ let currentUser=null;
 let contacts=[];
 let inbox=[];
 let activeConversation=null;
-let activePerson=null;
 let messageSubscription=null;
 let inboxSubscription=null;
 let presenceChannel=null;
@@ -186,14 +188,17 @@ function busy(id,on,label){
 function validUsername(value){
  return /^[a-zA-Z0-9_]{3,20}$/.test(value);
 }
+function go(id){
+ showPage(id);
+}
 
-$('getStarted').onclick=()=>showPage('register');
-$('goLogin').onclick=()=>showPage('login');
-$('backWelcome').onclick=()=>showPage('welcome');
-$('registerLogin').onclick=()=>showPage('login');
-$('confirmationLogin').onclick=()=>showPage('login');
-$('loginWelcome').onclick=()=>showPage('welcome');
-$('loginRegister').onclick=()=>showPage('register');
+$('getStarted').addEventListener('click',()=>go('register'));
+$('goLogin').addEventListener('click',e=>{e.preventDefault();go('login')});
+$('backWelcome').addEventListener('click',e=>{e.preventDefault();go('welcome')});
+$('registerLogin').addEventListener('click',e=>{e.preventDefault();go('login')});
+$('confirmationLogin').addEventListener('click',()=>go('login'));
+$('loginWelcome').addEventListener('click',e=>{e.preventDefault();go('welcome')});
+$('loginRegister').addEventListener('click',e=>{e.preventDefault();go('register')});
 
 $('registerForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -229,7 +234,7 @@ $('registerForm').addEventListener('submit',async e=>{
 
   $('confirmationEmail').textContent=email;
   $('confirmationMessage').textContent='A confirmation link has been sent to your email.';
-  showPage('confirmation');
+  go('confirmation');
  }catch(err){
   say('registerMessage',err.message,'error');
  }finally{
@@ -259,7 +264,7 @@ async function showAccount(session){
  currentUser=session.user;
  $('accountEmail').textContent=currentUser.email||'Your account';
  $('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
- showPage('homePage');
+ go('homePage');
  await startPresence();
  await loadContacts();
  await loadInbox();
@@ -407,13 +412,14 @@ function renderInbox(){
   info.append(name,handle,status,preview);
 
   const open=document.createElement('button');
+  open.type='button';
   open.textContent='Message';
-  open.onclick=()=>openChat(person,item.conversationId);
+  open.addEventListener('click',()=>openChat(person,item.conversationId));
 
   row.append(avatar,info,open);
-  row.onclick=e=>{
+  row.addEventListener('click',e=>{
    if(e.target!==open)openChat(person,item.conversationId);
-  };
+  });
   $('contactList').append(row);
  });
 }
@@ -426,9 +432,7 @@ function subscribeToInboxChanges(){
  inboxSubscription=supabase.channel('guan-inbox-'+currentUser.id)
   .on('postgres_changes',{
    event:'INSERT',schema:'public',table:'messages'
-  },()=>{
-   loadInbox();
-  })
+  },()=>loadInbox())
   .subscribe();
 }
 
@@ -486,7 +490,6 @@ $('addContactForm').addEventListener('submit',async e=>{
 
 async function openChat(person,existingConversationId=null){
  if(!person||!currentUser)return;
- activePerson=person;
  $('chatName').textContent=person.username;
  $('chatUsername').textContent=person.username;
  $('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();
@@ -568,19 +571,4 @@ function subscribeToMessages(){
  messageSubscription=supabase.channel('chat-'+activeConversation)
   .on('postgres_changes',{
    event:'INSERT',
-   schema:'public',
-   table:'messages',
-   filter:'conversation_id=eq.'+activeConversation
-  },payload=>{
-   if(payload.new.conversation_id===activeConversation){
-    addMessageBubble(payload.new);
-    loadInbox();
-   }
-  })
-  .subscribe();
-}
-
-$('sendForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const content=$('messageInput').value.trim();
- if(!content||!active
+   schem
