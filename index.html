@@ -61,7 +61,7 @@ a{color:#c99bff;cursor:pointer}
 .requestActions{display:none;padding:13px;background:#28183b;border-bottom:1px solid #ffffff20;gap:9px}
 .requestActions button{flex:1;padding:12px;border-radius:12px;border:1px solid #ffffff25;color:white;background:#ffffff12}
 .requestActions .accept{background:#673ca0}
-.statusScreen{display:none;position:fixed;inset:0;z-index:8;background:#10091f;overflow:auto;padding:18px 18px 40px;max-width:560px;margin:auto}
+.statusScreen{display:none;position:fixed;inset:0;z-index:8;background:#10091f;overflow:auto;padding:18px 18px 100px;max-width:560px;margin:auto}
 .statusScreen.open{display:block}
 .statusTop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .statusTop h2{margin:0;flex:1}.statusCard{padding:14px;margin:10px 0;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(140deg,#ffffff14,#ffffff06);box-shadow:0 12px 30px #0004}
@@ -73,6 +73,17 @@ a{color:#c99bff;cursor:pointer}
 .statusEmpty{padding:22px;text-align:center;color:#b9aacd;border:1px dashed #ffffff25;border-radius:16px}
 .statusViewer{font-size:12px;color:#d5c8e5;padding:7px 0;border-top:1px solid #ffffff12}
 .statusLink{width:100%;padding:13px 14px;margin:12px 0 4px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(120deg,#253c69aa,#6743a455);color:#fff;text-align:left;font-weight:700}
+.statusFileLabel{display:block;padding:13px;border:1px dashed #a879df;border-radius:13px;text-align:center;margin-top:12px;color:#d9baff;background:#ffffff08}
+.statusFileName{font-size:12px;color:#b9aacd;margin-top:8px;overflow-wrap:anywhere}
+.statusMedia{width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:12px;background:#080610;display:block}
+.statusOpenMedia{cursor:pointer}
+.statusViewerScreen{display:none;position:fixed;inset:0;z-index:20;background:#050409;align-items:center;justify-content:center;flex-direction:column;padding:18px}
+.statusViewerScreen.open{display:flex}
+.statusViewerTop{position:absolute;top:0;left:0;right:0;padding:18px;display:flex;align-items:center;gap:12px;background:linear-gradient(#0009,transparent)}
+.statusViewerTop b{flex:1}
+.statusViewerContent{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+.statusViewerCaption{max-width:560px;width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;color:#fff}
+.statusViewerClose{border:0;background:#ffffff20;color:white;border-radius:50%;width:40px;height:40px;font-size:23px}
 @media(prefers-reduced-motion:no-preference){.statusCard,.smallBtn,.statusLink,.navBtn{transition:transform .18s ease,background .18s ease}.smallBtn:active,.statusLink:active{transform:scale(.98)}}
 </style>
 </head>
@@ -107,9 +118,25 @@ a{color:#c99bff;cursor:pointer}
 <div id="statusScreen" class="statusScreen">
  <div class="statusTop"><button type="button" class="back" id="closeStatus">‹</button><h2>GUAN Status</h2><button type="button" class="smallBtn" id="statusMenuButton">⋮</button></div>
  <div id="statusMenu" class="statusCard" style="display:none"><button class="smallBtn" id="savedStatusesButton">Saved posts</button></div>
- <div class="statusCard"><h3>Your status</h3><form id="statusForm"><textarea id="statusContent" maxlength="700" placeholder="What's happening?" required></textarea><button type="submit" class="primary" id="postStatusButton">Post status</button></form><div id="statusMessage" class="message"></div></div>
+ <div class="statusCard">
+  <h3>Your status</h3>
+  <form id="statusForm">
+   <textarea id="statusContent" maxlength="700" placeholder="What's happening?"></textarea>
+   <label class="statusFileLabel" for="statusFileInput">＋ Add photo or video from your phone</label>
+   <input id="statusFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" style="display:none">
+   <div id="statusFileName" class="statusFileName">No media selected</div>
+   <button type="submit" class="primary" id="postStatusButton">Post status</button>
+  </form>
+  <div id="statusMessage" class="message"></div>
+ </div>
  <div class="section">Recent updates</div><div id="statusFeed"></div>
  <div id="savedStatusArea" style="display:none"><div class="section">Your saved posts</div><div id="savedStatusList"></div></div>
+</div>
+
+<div id="statusViewerScreen" class="statusViewerScreen">
+ <div class="statusViewerTop"><button class="statusViewerClose" id="closeStatusViewer">×</button><b id="statusViewerName">Status</b><span id="statusViewerTime" class="statusMeta"></span></div>
+ <div id="statusViewerMedia"></div>
+ <div id="statusViewerCaption" class="statusViewerCaption"></div>
 </div>
 
 <div id="chatScreen" class="chat">
@@ -356,12 +383,8 @@ async function openChat(person,existingId=null,item=null){
  $('requestActions').style.display=isIncomingRequest?'flex':'none';
  $('sendForm').style.display=isIncomingRequest?'none':'flex';
  try{
-  if(existingId){
-   await loadMessages();
-   subscribeToMessages();
-  }else{
-   $('chatMessages').innerHTML='<div class="statusEmpty">Send your first message to start this conversation.</div>';
-  }
+  if(existingId){await loadMessages();subscribeToMessages()}
+  else{$('chatMessages').innerHTML='<div class="statusEmpty">Send your first message to start this conversation.</div>'}
  }catch(err){say('chatError','Could not open conversation: '+err.message,'error')}
 }
 
@@ -438,18 +461,13 @@ $('sendForm').addEventListener('submit',async e=>{
   if(!activeConversation){
    let first=currentUser.id<activePerson.id?currentUser.id:activePerson.id;
    let second=currentUser.id<activePerson.id?activePerson.id:currentUser.id;
-   let made=await supabase.from('conversations').insert({
-    user_one:first,user_two:second,requested_by:currentUser.id,request_status:'pending'
-   }).select('id,user_one,user_two,requested_by,request_status').single();
+   let made=await supabase.from('conversations').insert({user_one:first,user_two:second,requested_by:currentUser.id,request_status:'pending'}).select('id,user_one,user_two,requested_by,request_status').single();
    if(made.error)throw made.error;
-   activeConversation=made.data.id;
-   activeChatRow={...made.data};
-   subscribeToMessages();
+   activeConversation=made.data.id;activeChatRow={...made.data};subscribeToMessages();
   }
   let {data,error}=await supabase.from('messages').insert({conversation_id:activeConversation,sender_id:currentUser.id,content}).select('id,sender_id,content,created_at').single();
   if(error)throw error;
-  $('messageInput').value='';
-  $('chatMessages').querySelector('.statusEmpty')?.remove();
+  $('messageInput').value='';$('chatMessages').querySelector('.statusEmpty')?.remove();
   addMessageBubble(data);await loadInbox();await refreshMessageStatuses();
  }catch(err){say('chatError','Message not sent: '+err.message,'error')}
  finally{busy('sendButton',false,'➤')}
@@ -487,6 +505,8 @@ function setTab(tab){
 document.querySelectorAll('.navBtn').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 let activeStatus=null;
+let statusViewerUrl=null;
+
 function statusError(msg){say('statusMessage',msg,'error')}
 function statusAge(ts){
  let n=Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/60000));
@@ -495,18 +515,56 @@ function statusAge(ts){
 function escapeText(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function mediaIsVideo(type){return String(type||'').startsWith('video/')}
+async function getStatusMediaUrl(path){
+ if(!path)return null;
+ let {data,error}=await supabase.storage.from('guan-status').createSignedUrl(path,3600);
+ if(error)throw error;
+ return data.signedUrl;
+}
+function openStatusViewer(st,username,url){
+ $('statusViewerName').textContent=username||'Status';
+ $('statusViewerTime').textContent=statusAge(st.created_at);
+ $('statusViewerCaption').textContent=st.content||'';
+ $('statusViewerMedia').innerHTML='';
+ if(url){
+  let el;
+  if(mediaIsVideo(st.media_type)){
+   el=document.createElement('video');el.controls=true;el.autoplay=true;el.playsInline=true;
+  }else{
+   el=document.createElement('img');el.alt='Status photo';
+  }
+  el.src=url;el.className='statusViewerContent';
+  $('statusViewerMedia').append(el);
+ }
+ $('statusViewerScreen').classList.add('open');
+}
+function closeStatusViewer(){
+ $('statusViewerScreen').classList.remove('open');
+ let v=$('statusViewerMedia').querySelector('video');
+ if(v)v.pause();
+ $('statusViewerMedia').innerHTML='';
+}
+$('closeStatusViewer').onclick=closeStatusViewer;
+
 async function openStatus(){
  if(!currentUser)return;
  $('statusScreen').classList.add('open');
  $('savedStatusArea').style.display='none';
  $('statusFeed').style.display='block';
  $('statusMenu').style.display='none';
- $('statusForm').reset();say('statusMessage','');
+ $('statusForm').reset();$('statusFileName').textContent='No media selected';
+ say('statusMessage','');
  await loadStatusFeed();
 }
 $('openStatusButton').onclick=openStatus;
 $('closeStatus').onclick=()=>$('statusScreen').classList.remove('open');
 $('statusMenuButton').onclick=()=>$('statusMenu').style.display=$('statusMenu').style.display==='block'?'none':'block';
+
+$('statusFileInput').addEventListener('change',()=>{
+ let f=$('statusFileInput').files[0];
+ $('statusFileName').textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':'No media selected';
+});
 
 async function loadStatusFeed(){
  if(!currentUser)return;
@@ -517,7 +575,7 @@ async function loadStatusFeed(){
   let friendIds=[...new Set([...contacts.map(c=>c.contact_id),...conversationFriends])];
   let allowed=[currentUser.id,...friendIds];
   let cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
-  let {data,error}=await supabase.from('statuses').select('id,user_id,content,created_at').in('user_id',allowed).gt('created_at',cutoff).order('created_at',{ascending:false});
+  let {data,error}=await supabase.from('statuses').select('id,user_id,content,created_at,media_path,media_type').in('user_id',allowed).gt('created_at',cutoff).order('created_at',{ascending:false});
   if(error)throw error;
   let rows=data||[],ids=[...new Set(rows.map(x=>x.user_id))],names={};
   if(ids.length){
@@ -544,10 +602,10 @@ async function loadStatusFeed(){
 
 async function renderStatusCard(st,username,isMine){
  if(!isMine){
-  // Record the view through the SECURITY DEFINER RPC, not a direct table insert.
   let viewed=await supabase.rpc('guan_record_status_view',{p_status_id:st.id});
   if(viewed.error)throw viewed.error;
  }
+ let mediaUrl=st.media_path?await getStatusMediaUrl(st.media_path):null;
  let card=document.createElement('article');card.className='statusCard';card.dataset.statusId=st.id;
  let metrics='';
  if(isMine){
@@ -566,13 +624,32 @@ async function renderStatusCard(st,username,isMine){
    (viewers.length?'<div class="statusViewer"><b>Viewed by:</b> '+viewers.map(x=>escapeText(viewerNames[x.viewer_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No views yet</div>')+
    (likes.length?'<div class="statusViewer"><b>Liked by:</b> '+likes.map(x=>escapeText(viewerNames[x.user_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No likes yet</div>');
  }
- card.innerHTML='<div class="statusRow"><div class="avatar">'+escapeText((username||'?')[0].toUpperCase())+'</div><div style="flex:1"><b>'+escapeText(isMine?'You':username)+'</b><div class="statusMeta">'+statusAge(st.created_at)+' · disappears after 24 hours</div></div></div><div class="statusText">'+escapeText(st.content)+'</div>'+metrics+'<div class="statusActions"></div>';
+ card.innerHTML='<div class="statusRow"><div class="avatar">'+escapeText((username||'?')[0].toUpperCase())+'</div><div style="flex:1"><b>'+escapeText(isMine?'You':username)+'</b><div class="statusMeta">'+statusAge(st.created_at)+' · disappears after 24 hours</div></div></div>'+
+  (mediaUrl?'<div class="statusMediaWrap"></div>':'')+
+  (st.content?'<div class="statusText">'+escapeText(st.content)+'</div>':'')+metrics+'<div class="statusActions"></div>';
+ if(mediaUrl){
+  let media;
+  if(mediaIsVideo(st.media_type)){media=document.createElement('video');media.muted=true;media.playsInline=true;media.preload='metadata'}
+  else{media=document.createElement('img');media.alt='Status media'}
+  media.src=mediaUrl;media.className='statusMedia statusOpenMedia';
+  media.onclick=()=>openStatusViewer(st,isMine?'You':username,mediaUrl);
+  card.querySelector('.statusMediaWrap').append(media);
+ }
+ if(!mediaUrl&&st.content){
+  let text=card.querySelector('.statusText');
+  text.style.cursor='pointer';
+  text.onclick=()=>openStatusViewer(st,isMine?'You':username,null);
+ }
  let actions=card.querySelector('.statusActions');
  if(isMine){
   let del=document.createElement('button');del.className='smallBtn';del.textContent='Delete';del.onclick=()=>deleteStatus(st.id);actions.append(del);
   let save=document.createElement('button');save.className='smallBtn';save.textContent='Save';save.onclick=()=>saveStatus(st.id);actions.append(save);
  }else{
-  let like=document.createElement('button');like.className='smallBtn';like.textContent='♡ Like';like.onclick=()=>likeStatus(st.id,like);actions.append(like);
+  let {data:existing,error:likeCheck}=await supabase.from('status_likes').select('id').eq('status_id',st.id).eq('user_id',currentUser.id).maybeSingle();
+  if(likeCheck)throw likeCheck;
+  let like=document.createElement('button');like.className='smallBtn';like.textContent=existing?'♥ Liked':'♡ Like';
+  if(existing)like.style.background='#713bc0';
+  like.onclick=()=>likeStatus(st.id,like);actions.append(like);
   let hold=document.createElement('span');hold.className='statusMeta';hold.textContent='Touch and hold to hide';hold.style.margin='auto 0 auto auto';actions.append(hold);
   let timer;
   card.addEventListener('touchstart',()=>{timer=setTimeout(()=>hideStatus(st.id),650)},{passive:true});
@@ -583,21 +660,50 @@ async function renderStatusCard(st,username,isMine){
 }
 
 $('statusForm').addEventListener('submit',async e=>{
- e.preventDefault();let content=$('statusContent').value.trim();if(!content)return;
+ e.preventDefault();
+ let content=$('statusContent').value.trim(),file=$('statusFileInput').files[0];
+ if(!content&&!file){statusError('Write something or choose a photo/video first.');return}
+ if(file){
+  let allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
+  if(!allowed.includes(file.type)){statusError('Choose a JPG, PNG, WEBP, GIF, MP4, WEBM or MOV file.');return}
+  if(file.size>50*1024*1024){statusError('Your file is larger than 50 MB.');return}
+ }
  busy('postStatusButton',true,'Post status');
+ let uploadedPath=null;
  try{
-  let {error}=await supabase.from('statuses').insert({user_id:currentUser.id,content});
+  let media_path=null,media_type=null;
+  if(file){
+   let ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');
+   let path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+   let upload=await supabase.storage.from('guan-status').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+   if(upload.error)throw upload.error;
+   uploadedPath=path;media_path=path;media_type=file.type;
+  }
+  let {error}=await supabase.from('statuses').insert({user_id:currentUser.id,content,media_path,media_type});
   if(error)throw error;
-  $('statusContent').value='';say('statusMessage','Your status is live for 24 hours.','success');
+  $('statusContent').value='';$('statusFileInput').value='';$('statusFileName').textContent='No media selected';
+  say('statusMessage','Your status is live for 24 hours.','success');
   await loadStatusFeed();
- }catch(err){statusError('Could not post: '+err.message)}
- finally{busy('postStatusButton',false,'Post status')}
+ }catch(err){
+  if(uploadedPath)await supabase.storage.from('guan-status').remove([uploadedPath]);
+  statusError('Could not post: '+err.message);
+ }finally{busy('postStatusButton',false,'Post status')}
 });
 
 async function deleteStatus(id){
  if(!confirm('Delete this status?'))return;
- let {error}=await supabase.from('statuses').delete().eq('id',id).eq('user_id',currentUser.id);
- if(error){statusError(error.message);return}await loadStatusFeed();
+ try{
+  let found=await supabase.from('statuses').select('media_path').eq('id',id).eq('user_id',currentUser.id).maybeSingle();
+  if(found.error)throw found.error;
+  if(found.data?.media_path){
+   let removed=await supabase.storage.from('guan-status').remove([found.data.media_path]);
+   if(removed.error)throw removed.error;
+  }
+  let {error}=await supabase.from('statuses').delete().eq('id',id).eq('user_id',currentUser.id);
+  if(error)throw error;
+  await loadStatusFeed();
+  say('statusMessage','Status deleted.','success');
+ }catch(err){statusError('Could not delete status: '+err.message)}
 }
 async function saveStatus(id){
  let {error}=await supabase.from('status_saves').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});
@@ -609,28 +715,38 @@ async function likeStatus(id,button){
  if(check){statusError(check.message);return}
  if(existing){
   let {error}=await supabase.from('status_likes').delete().eq('id',existing.id);
-  if(error){statusError(error.message);return}button.textContent='♡ Like';
+  if(error){statusError(error.message);return}
+  button.textContent='♡ Like';button.style.background='';
  }else{
   let {error}=await supabase.from('status_likes').insert({status_id:id,user_id:currentUser.id});
-  if(error){statusError(error.message);return}button.textContent='♥ Liked';
+  if(error){statusError(error.message);return}
+  button.textContent='♥ Liked';button.style.background='#713bc0';
  }
 }
 async function hideStatus(id){
  let {error}=await supabase.from('status_hides').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});
- if(error){statusError(error.message);return}await loadStatusFeed();
+ if(error){statusError(error.message);return}
+ await loadStatusFeed();
 }
 
 $('savedStatusesButton').onclick=async()=>{
  try{
   $('statusFeed').style.display='none';$('savedStatusArea').style.display='block';$('statusMenu').style.display='none';
   $('savedStatusList').innerHTML='';
-  let {data,error}=await supabase.from('status_saves').select('status_id,statuses(id,user_id,content,created_at)').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+  let {data,error}=await supabase.from('status_saves').select('status_id,statuses(id,user_id,content,created_at,media_path,media_type)').eq('user_id',currentUser.id).order('created_at',{ascending:false});
   if(error)throw error;
   let saved=(data||[]).map(x=>x.statuses).filter(Boolean);
   if(!saved.length){$('savedStatusList').innerHTML='<div class="statusEmpty">No saved posts yet.</div>';return}
   for(let st of saved){
    let card=document.createElement('div');card.className='statusCard';
-   card.innerHTML='<div class="statusMeta">Saved post · '+statusAge(st.created_at)+'</div><div class="statusText">'+escapeText(st.content)+'</div><button class="smallBtn">Remove from saved</button>';
+   card.innerHTML='<div class="statusMeta">Saved post · '+statusAge(st.created_at)+'</div>'+(st.content?'<div class="statusText">'+escapeText(st.content)+'</div>':'')+'<div class="savedMedia"></div><button class="smallBtn">Remove from saved</button>';
+   if(st.media_path){
+    let url=await getStatusMediaUrl(st.media_path);
+    let el;
+    if(mediaIsVideo(st.media_type)){el=document.createElement('video');el.controls=true;el.playsInline=true}
+    else{el=document.createElement('img');el.alt='Saved status'}
+    el.src=url;el.className='statusMedia';card.querySelector('.savedMedia').append(el);
+   }
    card.querySelector('button').onclick=async()=>{
     let r=await supabase.from('status_saves').delete().eq('user_id',currentUser.id).eq('status_id',st.id);
     if(r.error)statusError(r.error.message);else card.remove();
@@ -644,22 +760,29 @@ function subscribeToStatuses(){
  if(statusSubscription)supabase.removeChannel(statusSubscription);
  statusSubscription=supabase.channel('guan-status-'+currentUser.id)
  .on('postgres_changes',{event:'*',schema:'public',table:'statuses'},async()=>{
-  if($('statusScreen').classList.contains('open'))await loadStatusFeed();
+  if($('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')await loadStatusFeed();
  })
  .on('postgres_changes',{event:'*',schema:'public',table:'status_views'},async()=>{
-  if($('statusScreen').classList.contains('open'))await loadStatusFeed();
+  if($('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')await loadStatusFeed();
  })
  .on('postgres_changes',{event:'*',schema:'public',table:'status_likes'},async()=>{
-  if($('statusScreen').classList.contains('open'))await loadStatusFeed();
+  if($('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')await loadStatusFeed();
  }).subscribe();
 }
+
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&currentUser&&$('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')loadStatusFeed();
+});
+window.addEventListener('focus',()=>{
+ if(currentUser&&$('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')loadStatusFeed();
+});
 
 $('logoutButton').onclick=async()=>{
  for(let ch of [presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);
  presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;
  await supabase.auth.signOut();
  currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;
- $('chatScreen').classList.remove('open');$('statusScreen').classList.remove('open');
+ $('chatScreen').classList.remove('open');$('statusScreen').classList.remove('open');closeStatusViewer();
  $('accountPanel').style.display='none';go('welcome');
 };
 
