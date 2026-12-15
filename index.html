@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:white;font-family:Arial,sans-serif;background:radial-gradient(ellipse at 50% 0%,#48206e,transparent 48%),#10091f}
-button,input{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 .page{display:none}
 .page.active{display:block}
@@ -19,9 +19,9 @@ button{cursor:pointer}
 .panel{background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);border-radius:24px;padding:25px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3);backdrop-filter:blur(18px)}
 h1{font-size:25px;margin:0 0 10px}
 p{color:#c4b5d7;line-height:1.6;font-size:14px}
-input{width:100%;padding:15px;margin-top:13px;border-radius:12px;border:1px solid rgba(255,255,255,.13);background:rgba(9,5,19,.65);color:white;outline:none}
-input:focus{border-color:#a45ce9}
-input::placeholder{color:#9888a9}
+input,textarea{width:100%;padding:15px;margin-top:13px;border-radius:12px;border:1px solid rgba(255,255,255,.13);background:rgba(9,5,19,.65);color:white;outline:none}
+input:focus,textarea:focus{border-color:#a45ce9}
+input::placeholder,textarea::placeholder{color:#9888a9}
 button.primary{width:100%;border:0;border-radius:13px;padding:15px;color:white;font-weight:700;background:linear-gradient(110deg,#793bd1,#a45ce9);margin-top:13px}
 button:disabled{opacity:.55}
 .secondary{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.13)!important}
@@ -46,10 +46,24 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
 .account-panel,.add-panel{display:none;margin-top:15px;padding:18px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .contact-list{display:flex;flex-direction:column;gap:10px}
 .contact-item{display:flex;align-items:center;gap:13px;padding:14px;border-radius:17px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09)}
-.avatar{width:43px;height:43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#55317d;font-weight:bold}
+.avatar{width:43px;height:43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#55317d;font-weight:bold;flex-shrink:0}
 .contact-name{font-weight:600}
 .contact-username{font-size:12px;color:#bda9d5;margin-top:4px}
 .contact-item button{margin-left:auto;background:transparent;color:#d7b5ff;border:0;font-size:13px}
+.chat-screen{display:none;position:fixed;inset:0;z-index:5;background:#10091f;max-width:520px;margin:auto;flex-direction:column}
+.chat-screen.open{display:flex}
+.chat-header{padding:16px;display:flex;align-items:center;gap:13px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.1)}
+.back-button{background:transparent;border:0;color:white;font-size:25px;padding:5px}
+.chat-person{font-weight:bold}
+.chat-subtitle{font-size:12px;color:#bda9d5;margin-top:4px}
+.chat-messages{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:82%;padding:11px 14px;border-radius:17px;background:#302044;align-self:flex-start;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
+.bubble.mine{align-self:flex-end;background:linear-gradient(130deg,#7137b6,#513078);border-bottom-right-radius:5px}
+.bubble.theirs{border-bottom-left-radius:5px}
+.bubble-time{font-size:10px;color:#d4c2e7;margin-top:5px;text-align:right}
+.chat-compose{display:flex;gap:9px;padding:12px;background:#160e24;border-top:1px solid rgba(255,255,255,.1)}
+.chat-compose input{margin:0;flex:1;min-width:0}
+.send-button{width:52px;border:0;border-radius:13px;color:white;background:#8248c4;font-size:20px}
 </style>
 </head>
 <body>
@@ -104,7 +118,6 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
   <div class="home-logo">GUAN</div>
   <button class="add-button" id="addButton">+</button>
  </header>
-
  <input class="search" id="chatSearch" type="search" placeholder="Search contacts">
  <div class="section-title">Messages</div>
  <div id="contactList" class="contact-list"></div>
@@ -113,16 +126,13 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
   <h2>Your space starts here</h2>
   <p>Add people on GUAN using their unique usernames.</p>
  </div>
-
  <div class="account-panel" id="accountPanel">
   <p id="accountEmail"></p>
   <button class="primary secondary" id="logoutButton">Log Out</button>
   <div id="appMessage" class="message"></div>
  </div>
-
  <div class="account-panel add-panel" id="addPanel">
-  <h2>Add a contact</h2>
-  <p>Enter their exact GUAN username.</p>
+  <h2>Add a contact</h2><p>Enter their exact GUAN username.</p>
   <form id="addContactForm">
    <input id="contactUsername" type="text" placeholder="Enter username" minlength="3" maxlength="20" required>
    <button class="primary" id="findButton">Find account</button>
@@ -132,40 +142,61 @@ a{color:#c99bff;text-decoration:none;cursor:pointer}
  </div>
 </section>
 
+<div id="chatScreen" class="chat-screen">
+ <header class="chat-header">
+  <button class="back-button" id="backToHome">‹</button>
+  <div class="avatar" id="chatAvatar">?</div>
+  <div>
+   <div class="chat-person" id="chatName">Contact</div>
+   <div class="chat-subtitle">@<span id="chatUsername"></span></div>
+  </div>
+ </header>
+ <div id="chatMessages" class="chat-messages"></div>
+ <form id="sendForm" class="chat-compose">
+  <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off" required>
+  <button class="send-button" id="sendButton" aria-label="Send">➤</button>
+ </form>
+ <div id="chatError" class="message" style="padding:0 15px;margin:0 0 8px"></div>
+</div>
+
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const SUPABASE_URL='https://hvroxslxsiuizknevxgt.supabase.co';
 const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser=null;
 let contacts=[];
+let activeConversation=null;
+let activeContact=null;
+let messageSubscription=null;
+
+const $=id=>document.getElementById(id);
 
 window.showPage=function(page){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(page).classList.add('active');
+ $(page).classList.add('active');
 };
 
 function message(id,text,type=''){
- const el=document.getElementById(id);
- el.textContent=text;
- el.className='message '+type;
+ $(id).textContent=text;
+ $(id).className='message '+type;
 }
 function busy(id,state,label){
- const b=document.getElementById(id);
- b.disabled=state;
- b.textContent=state?'Please wait...':label;
+ $(id).disabled=state;
+ $(id).textContent=state?'Please wait...':label;
 }
 function validUsername(v){return /^[a-zA-Z0-9_]{3,20}$/.test(v)}
 
-document.getElementById('registerForm').addEventListener('submit',async e=>{
+$('registerForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const email=regEmail.value.trim();
- const username=regUsername.value.trim();
- const password=regPassword.value;
+ const email=$('regEmail').value.trim();
+ const username=$('regUsername').value.trim();
+ const password=$('regPassword').value;
  message('registerMessage','');
  if(!validUsername(username)){
-  message('registerMessage','Use 3–20 letters, numbers or underscores for your username.','error');return;
+  message('registerMessage','Use 3–20 letters, numbers or underscores.','error');return;
  }
  busy('registerButton',true,'Create Account');
  try{
@@ -177,20 +208,20 @@ document.getElementById('registerForm').addEventListener('submit',async e=>{
    options:{data:{username},emailRedirectTo:window.location.origin+window.location.pathname}
   });
   if(error)throw error;
-  confirmationEmail.textContent=email;
-  message('confirmationMessage','Check your inbox and spam folder for the confirmation link.','success');
+  $('confirmationEmail').textContent=email;
+  message('confirmationMessage','Check your inbox for the confirmation link.','success');
   showPage('confirmation');
  }catch(err){message('registerMessage',err.message,'error')}
  finally{busy('registerButton',false,'Create Account')}
 });
 
-document.getElementById('loginForm').addEventListener('submit',async e=>{
+$('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  message('loginMessage','');
  busy('loginButton',true,'Log In');
  try{
   const {data,error}=await supabase.auth.signInWithPassword({
-   email:loginEmail.value.trim(),password:loginPassword.value
+   email:$('loginEmail').value.trim(),password:$('loginPassword').value
   });
   if(error)throw error;
   if(data.session)await showAccount(data.session);
@@ -200,37 +231,30 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
 
 async function showAccount(session){
  currentUser=session.user;
- accountEmail.textContent=currentUser.email||'Your account';
- profileButton.textContent=(currentUser.email||'G')[0].toUpperCase();
+ $('accountEmail').textContent=currentUser.email||'Your account';
+ $('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
  showPage('homePage');
  await loadContacts();
 }
 
 async function loadContacts(){
- contactList.innerHTML='';
+ $('contactList').innerHTML='';
  message('appMessage','');
  const {data,error}=await supabase
   .from('contacts')
   .select('id,contact_id,profiles!contacts_contact_id_fkey(id,username)')
   .eq('user_id',currentUser.id)
   .order('created_at',{ascending:false});
-
- if(error){
-  message('appMessage','Could not load contacts: '+error.message,'error');
-  return;
- }
+ if(error){message('appMessage','Could not load contacts: '+error.message,'error');return}
  contacts=data||[];
  renderContacts();
 }
 
 function renderContacts(){
- const query=chatSearch.value.trim().toLowerCase();
- const shown=contacts.filter(c=>{
-  const name=c.profiles?.username||'Unknown user';
-  return name.toLowerCase().includes(query);
- });
- contactList.innerHTML='';
- emptyState.style.display=shown.length?'none':'block';
+ const query=$('chatSearch').value.trim().toLowerCase();
+ const shown=contacts.filter(c=>(c.profiles?.username||'').toLowerCase().includes(query));
+ $('contactList').innerHTML='';
+ $('emptyState').style.display=shown.length?'none':'block';
  shown.forEach(c=>{
   const username=c.profiles?.username||'Unknown user';
   const item=document.createElement('div');
@@ -246,69 +270,175 @@ function renderContacts(){
   handle.className='contact-username';
   handle.textContent='@'+username;
   info.append(name,handle);
-  const status=document.createElement('button');
-  status.textContent='Added';
-  status.disabled=true;
-  item.append(avatar,info,status);
-  contactList.appendChild(item);
+  const open=document.createElement('button');
+  open.textContent='Message';
+  open.addEventListener('click',()=>openChat(c.profiles));
+  item.append(avatar,info,open);
+  item.addEventListener('click',e=>{
+   if(e.target!==open)openChat(c.profiles);
+  });
+  $('contactList').append(item);
  });
 }
-chatSearch.addEventListener('input',renderContacts);
+$('chatSearch').addEventListener('input',renderContacts);
 
-document.getElementById('addContactForm').addEventListener('submit',async e=>{
+$('addContactForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(!currentUser)return;
- const username=contactUsername.value.trim();
+ const username=$('contactUsername').value.trim();
  message('contactMessage','');
  if(!validUsername(username)){
-  message('contactMessage','Enter a valid username (3–20 letters, numbers or underscores).','error');return;
+  message('contactMessage','Enter a valid username.','error');return;
  }
  busy('findButton',true,'Find account');
  try{
-  const {data:person,error:findError}=await supabase
-   .from('profiles')
-   .select('id,username')
-   .ilike('username',username)
-   .maybeSingle();
-  if(findError)throw findError;
-  if(!person){
-   message('contactMessage','No GUAN account found with that username.','error');return;
-  }
-  if(person.id===currentUser.id){
-   message('contactMessage',"You can't add your own account.",'error');return;
-  }
+  const {data:person,error}=await supabase.from('profiles')
+   .select('id,username').ilike('username',username).maybeSingle();
+  if(error)throw error;
+  if(!person){message('contactMessage','No GUAN account found with that username.','error');return}
+  if(person.id===currentUser.id){message('contactMessage',"You can't add your own account.",'error');return}
   const {error:addError}=await supabase.from('contacts').insert({
    user_id:currentUser.id,contact_id:person.id
   });
   if(addError){
-   if(addError.code==='23505'){
-    message('contactMessage','This person is already in your contacts.','error');return;
-   }
+   if(addError.code==='23505'){message('contactMessage','This person is already in your contacts.','error');return}
    throw addError;
   }
   message('contactMessage','Contact added successfully.','success');
-  contactUsername.value='';
+  $('contactUsername').value='';
   await loadContacts();
- }catch(err){
-  message('contactMessage',err.message||'Could not add this contact.','error');
- }finally{busy('findButton',false,'Find account')}
+ }catch(err){message('contactMessage',err.message,'error')}
+ finally{busy('findButton',false,'Find account')}
 });
 
-document.getElementById('profileButton').addEventListener('click',()=>{
- accountPanel.style.display=accountPanel.style.display==='block'?'none':'block';
- addPanel.style.display='none';
+async function openChat(person){
+ if(!person||!currentUser)return;
+ activeContact=person;
+ $('chatName').textContent=person.username;
+ $('chatUsername').textContent=person.username;
+ $('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();
+ $('chatMessages').innerHTML='';
+ message('chatError','');
+ $('chatScreen').classList.add('open');
+
+ try{
+  const first=currentUser.id<person.id?currentUser.id:person.id;
+  const second=currentUser.id<person.id?person.id:currentUser.id;
+
+  let {data:conversation,error}=await supabase
+   .from('conversations')
+   .select('id')
+   .eq('user_one',first)
+   .eq('user_two',second)
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(!conversation){
+   const result=await supabase.from('conversations')
+    .insert({user_one:first,user_two:second})
+    .select('id').single();
+   if(result.error)throw result.error;
+   conversation=result.data;
+  }
+
+  activeConversation=conversation.id;
+  await loadMessages();
+  subscribeToMessages();
+ }catch(err){
+  message('chatError','Could not open conversation: '+err.message,'error');
+ }
+}
+
+async function loadMessages(){
+ const {data,error}=await supabase.from('messages')
+  .select('id,sender_id,content,created_at')
+  .eq('conversation_id',activeConversation)
+  .order('created_at',{ascending:true});
+ if(error)throw error;
+ $('chatMessages').innerHTML='';
+ (data||[]).forEach(addMessageBubble);
+ scrollMessages();
+}
+
+function addMessageBubble(msg){
+ if($('chatMessages').querySelector('[data-message-id="'+msg.id+'"]'))return;
+ const bubble=document.createElement('div');
+ bubble.className='bubble '+(msg.sender_id===currentUser.id?'mine':'theirs');
+ bubble.dataset.messageId=msg.id;
+ const content=document.createElement('div');
+ content.textContent=msg.content;
+ const time=document.createElement('div');
+ time.className='bubble-time';
+ time.textContent=new Date(msg.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ bubble.append(content,time);
+ $('chatMessages').append(bubble);
+ scrollMessages();
+}
+
+function scrollMessages(){
+ $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+}
+
+function subscribeToMessages(){
+ if(messageSubscription){
+  supabase.removeChannel(messageSubscription);
+  messageSubscription=null;
+ }
+ messageSubscription=supabase.channel('chat-'+activeConversation)
+  .on('postgres_changes',{
+   event:'INSERT',schema:'public',table:'messages',
+   filter:'conversation_id=eq.'+activeConversation
+  },payload=>{
+   if(payload.new.conversation_id===activeConversation)addMessageBubble(payload.new);
+  })
+  .subscribe();
+}
+
+$('sendForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!activeConversation||!currentUser)return;
+ const content=$('messageInput').value.trim();
+ if(!content)return;
+ $('sendButton').disabled=true;
+ message('chatError','');
+ try{
+  const {error}=await supabase.from('messages').insert({
+   conversation_id:activeConversation,
+   sender_id:currentUser.id,
+   content
+  });
+  if(error)throw error;
+  $('messageInput').value='';
+ }catch(err){
+  message('chatError','Message could not be sent: '+err.message,'error');
+ }finally{$('sendButton').disabled=false}
 });
-document.getElementById('addButton').addEventListener('click',()=>{
- addPanel.style.display=addPanel.style.display==='block'?'none':'block';
- accountPanel.style.display='none';
+
+$('backToHome').addEventListener('click',()=>{
+ $('chatScreen').classList.remove('open');
+ activeConversation=null;
+ activeContact=null;
+ if(messageSubscription){
+  supabase.removeChannel(messageSubscription);
+  messageSubscription=null;
+ }
 });
-document.getElementById('closeAddButton').addEventListener('click',()=>{
- addPanel.style.display='none';
+
+$('profileButton').addEventListener('click',()=>{
+ $('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';
+ $('addPanel').style.display='none';
 });
-document.getElementById('logoutButton').addEventListener('click',async()=>{
+$('addButton').addEventListener('click',()=>{
+ $('addPanel').style.display=$('addPanel').style.display==='block'?'none':'block';
+ $('accountPanel').style.display='none';
+});
+$('closeAddButton').addEventListener('click',()=>{$('addPanel').style.display='none'});
+
+$('logoutButton').addEventListener('click',async()=>{
  const {error}=await supabase.auth.signOut();
  if(error){message('appMessage',error.message,'error');return}
  currentUser=null;
+ $('chatScreen').classList.remove('open');
  showPage('welcome');
 });
 
