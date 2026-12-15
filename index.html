@@ -84,6 +84,134 @@ a{color:#c99bff;cursor:pointer}
 .statusViewerContent{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
 .statusViewerCaption{max-width:560px;width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;color:#fff}
 .statusViewerClose{border:0;background:#ffffff20;color:white;border-radius:50%;width:40px;height:40px;font-size:23px}
+
+/* Appearance settings */
+.themeChoices{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
+.themeChoice{padding:16px;border-radius:17px;border:1px solid #ffffff30;background:#ffffff12;color:inherit;text-align:left;font-weight:bold;transition:transform .18s ease}
+.themeChoice:active{transform:scale(.98)}
+.themeDescription{font-size:12px;line-height:1.5;margin-top:5px;opacity:.8}
+
+/* Optional White Liquid Glass theme */
+body[data-theme="white-liquid"]{
+ background:radial-gradient(ellipse at top,#fff,#dedee5 75%);
+ color:#171717;
+}
+body[data-theme="white-liquid"] p,
+body[data-theme="white-liquid"] .tag,
+body[data-theme="white-liquid"] .small,
+body[data-theme="white-liquid"] .username,
+body[data-theme="white-liquid"] .preview,
+body[data-theme="white-liquid"] .status,
+body[data-theme="white-liquid"] .statusMeta,
+body[data-theme="white-liquid"] .statusViewer{
+ color:#444;
+}
+body[data-theme="white-liquid"] .logo,
+body[data-theme="white-liquid"] .homeLogo{
+ color:#171717;
+ text-shadow:0 0 8px #0008,0 0 20px #0005;
+}
+body[data-theme="white-liquid"] .panel,
+body[data-theme="white-liquid"] .panelExtra,
+body[data-theme="white-liquid"] .contact,
+body[data-theme="white-liquid"] .empty,
+body[data-theme="white-liquid"] .statusCard,
+body[data-theme="white-liquid"] .statusEmpty{
+ background:linear-gradient(135deg,#ffffffed,#e8e8edbb);
+ color:#171717;
+ border:1px solid #fff;
+ box-shadow:0 0 0 1px #0008,0 0 13px #0008,0 12px 30px #0004;
+ backdrop-filter:blur(22px);
+}
+body[data-theme="white-liquid"] input,
+body[data-theme="white-liquid"] textarea{
+ background:#ffffffd9;
+ color:#171717;
+ border:1px solid #0008;
+ box-shadow:0 0 9px #0005;
+}
+body[data-theme="white-liquid"] input::placeholder,
+body[data-theme="white-liquid"] textarea::placeholder{
+ color:#777;
+}
+body[data-theme="white-liquid"] .profile,
+body[data-theme="white-liquid"] .add,
+body[data-theme="white-liquid"] .smallBtn,
+body[data-theme="white-liquid"] .themeChoice{
+ background:#ffffffc9;
+ color:#171717;
+ border:1px solid #fff;
+ box-shadow:0 0 0 1px #0008,0 0 12px #0008;
+}
+body[data-theme="white-liquid"] .bottomNav{
+ background:#eeeef2ed;
+ border-top:1px solid #0008;
+ box-shadow:0 -5px 20px #0005;
+}
+body[data-theme="white-liquid"] .navBtn{color:#555}
+body[data-theme="white-liquid"] .navBtn.active{color:#111;text-shadow:0 0 9px #0008}
+body[data-theme="white-liquid"] .chat{
+ background:#eeeef2;
+ color:#171717;
+}
+body[data-theme="white-liquid"] .chatHeader,
+body[data-theme="white-liquid"] .compose,
+body[data-theme="white-liquid"] .requestActions{
+ background:#e5e5ebed;
+ border-color:#0005;
+}
+body[data-theme="white-liquid"] .chatTitle,
+body[data-theme="white-liquid"] .back{
+ color:#171717;
+}
+body[data-theme="white-liquid"] .bubble{
+ background:#ffffffd9;
+ color:#171717;
+ border:1px solid #fff;
+ box-shadow:0 0 0 1px #0008,0 0 10px #0006;
+}
+body[data-theme="white-liquid"] .bubble.mine{
+ background:linear-gradient(135deg,#fff,#dedee7);
+ color:#171717;
+}
+body[data-theme="white-liquid"] .time{color:#555}
+body[data-theme="white-liquid"] .statusScreen{
+ background:#eeeef2;
+ color:#171717;
+}
+body[data-theme="white-liquid"] .statusFileLabel{
+ color:#222;
+ background:#ffffffc9;
+ border-color:#555;
+ box-shadow:0 0 10px #0005;
+}
+body[data-theme="white-liquid"] .primary{
+ background:linear-gradient(135deg,#303038,#111);
+ color:#fff;
+ box-shadow:0 0 12px #0008;
+}
+body[data-theme="white-liquid"] .avatar{
+ background:#d5d5df;
+ color:#171717;
+}
+body[data-theme="white-liquid"] .statusLink{
+ background:linear-gradient(135deg,#fff,#dedee7);
+ color:#171717;
+ border:1px solid #fff;
+ box-shadow:0 0 0 1px #0008,0 0 12px #0008;
+}
+body[data-theme="white-liquid"] .requestActions button{
+ color:#171717;
+ border-color:#0005;
+ background:#ffffffc9;
+}
+body[data-theme="white-liquid"] .requestActions .accept{
+ background:#d9d9e2;
+}
+body[data-theme="white-liquid"] .statusText{color:#222}
+body[data-theme="white-liquid"] .statusViewerScreen{background:#050409}
+body[data-theme="white-liquid"] .themeDescription{color:#555}
+
 @media(prefers-reduced-motion:no-preference){.statusCard,.smallBtn,.statusLink,.navBtn{transition:transform .18s ease,background .18s ease}.smallBtn:active,.statusLink:active{transform:scale(.98)}}
 </style>
 </head>
@@ -105,7 +233,25 @@ a{color:#c99bff;cursor:pointer}
  <div id="contactList" class="contactList"></div>
  <div id="emptyState" class="empty"><h3>Your space starts here</h3><p>Your conversations will appear here when someone messages you or you start a chat.</p></div>
  <div id="connectPanel" style="display:none"><div class="section">Your contacts</div><div id="connectList" class="contactList"></div></div>
- <div id="accountPanel" class="panelExtra"><p id="accountEmail"></p><button type="button" class="statusLink" id="openStatusButton">◉ Open GUAN Status</button><button type="button" class="primary secondary" id="logoutButton">Log Out</button><div id="appMessage" class="message"></div></div>
+ <div id="accountPanel" class="panelExtra">
+  <p id="accountEmail"></p>
+  <div class="section">Appearance</div>
+  <p>Choose how GUAN looks on your screen. Your choice is saved for this account on this device.</p>
+  <div class="themeChoices">
+   <button type="button" class="themeChoice" id="darkThemeButton">
+    🌌 Dark Purple
+    <div class="themeDescription">GUAN's original dark purple appearance.</div>
+   </button>
+   <button type="button" class="themeChoice" id="whiteThemeButton">
+    ✨ White Liquid Glass
+    <div class="themeDescription">Glossy white glass surfaces with black glowing edges.</div>
+   </button>
+  </div>
+  <div id="themeMessage" class="message"></div>
+  <button type="button" class="statusLink" id="openStatusButton">◉ Open GUAN Status</button>
+  <button type="button" class="primary secondary" id="logoutButton">Log Out</button>
+  <div id="appMessage" class="message"></div>
+ </div>
 </section>
 
 <nav class="bottomNav" id="bottomNav" style="display:none">
@@ -154,6 +300,22 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let currentUser=null,contacts=[],inbox=[],activeConversation=null,activePerson=null,activeChatRow=null;
 let messageSubscription=null,inboxSubscription=null,presenceChannel=null,readSubscription=null,statusSubscription=null,onlineUsers=new Set();
+
+/* Theme selection: saved separately for each signed-in account on this device. */
+function applyTheme(theme){
+ const selected=theme==='white-liquid'?'white-liquid':'dark';
+ document.body.dataset.theme=selected;
+ if(currentUser){
+  try{localStorage.setItem('guan-theme-'+currentUser.id,selected)}catch(e){console.warn('Theme could not be saved:',e)}
+ }
+ const darkButton=$('darkThemeButton');
+ const whiteButton=$('whiteThemeButton');
+ if(darkButton)darkButton.style.outline=selected==='dark'?'2px solid #a36aff':'none';
+ if(whiteButton)whiteButton.style.outline=selected==='white-liquid'?'2px solid #a36aff':'none';
+ if($('themeMessage'))say('themeMessage',selected==='dark'?'Dark Purple theme selected.':'White Liquid Glass theme selected.','success');
+}
+$('darkThemeButton').onclick=()=>applyTheme('dark');
+$('whiteThemeButton').onclick=()=>applyTheme('white-liquid');
 
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -206,6 +368,9 @@ $('loginForm').addEventListener('submit',async e=>{
 
 async function showAccount(session){
  currentUser=session.user;
+ let savedTheme='dark';
+ try{savedTheme=localStorage.getItem('guan-theme-'+currentUser.id)||'dark'}catch(e){}
+ applyTheme(savedTheme);
  $('accountEmail').textContent=currentUser.email||'Your account';
  $('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
  go('homePage');
@@ -781,7 +946,9 @@ $('logoutButton').onclick=async()=>{
  for(let ch of [presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);
  presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;
  await supabase.auth.signOut();
- currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;
+ currentUser=null;
+ document.body.dataset.theme='dark';
+ contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;
  $('chatScreen').classList.remove('open');$('statusScreen').classList.remove('open');closeStatusViewer();
  $('accountPanel').style.display='none';go('welcome');
 };
@@ -794,7 +961,7 @@ async function startApp(){
  }catch(err){console.error('GUAN session error:',err)}
 }
 supabase.auth.onAuthStateChange(event=>{
- if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}
+ if(event==='SIGNED_OUT'){currentUser=null;document.body.dataset.theme='dark';go('welcome')}
 });
 startApp();
 </script>
