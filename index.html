@@ -1,324 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10091f">
+<title>GUAN</title>
+<style>
+*{box-sizing:border-box}
+:root{--guan-blur:20px;--guan-gloss:.17;--guan-glow:.25;--incoming:#302044;--outgoing:#7137b6;--bubble-round:17px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#38205a,#10091f 58%);color:#fff;font-family:Arial,sans-serif;transition:background .3s,color .3s}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.page{display:none}.page.active{display:block}
+.container{max-width:440px;margin:auto;padding:25px 20px}
+.logo{text-align:center;font-size:44px;font-weight:800;letter-spacing:3px;margin:25px 0 8px;text-shadow:0 0 15px #8c55ff,0 0 35px #5930a8}
+.tag{text-align:center;color:#bba9d0;font-size:13px;margin-bottom:30px}
+.panel{padding:24px 21px;border:1px solid #ffffff20;border-radius:24px;background:#ffffff0c;box-shadow:0 20px 60px #0005;backdrop-filter:blur(16px)}
+h1{font-size:25px;margin:0 0 10px}p{color:#c5b6d8;font-size:14px;line-height:1.6}.center{text-align:center}
+input,textarea,select{width:100%;padding:15px;margin:10px 0 0;border-radius:12px;border:1px solid #ffffff20;background:#0e0918;color:white;outline:none}
+textarea{resize:vertical;min-height:100px}
+input:focus,textarea:focus,select:focus{border-color:#a36aff}
+input::placeholder,textarea::placeholder{color:#9989aa}
+.primary{width:100%;padding:15px;margin-top:13px;border:0;border-radius:13px;background:linear-gradient(110deg,#713bc0,#a15bea);color:white;font-weight:bold}
+.secondary{background:#ffffff12;border:1px solid #ffffff20}
+button:disabled{opacity:.5}
+.small{text-align:center;font-size:13px;color:#c5b6d8;margin-top:18px}
+a{color:#c99bff;cursor:pointer}
+.message{font-size:13px;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}
+.error{color:#ff9eae}.success{color:#a9edc2}
+.home{max-width:520px;margin:auto;padding:18px 18px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}
+.profile,.add{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff25;background:#ffffff12;color:white}
+.profile{border-radius:50%;background:#59368a;font-weight:bold}
+.homeLogo{font-size:27px;font-weight:800;letter-spacing:2px;text-shadow:0 0 15px #8c55ff}
+.add{font-size:27px}
+.section{font-size:21px;font-weight:bold;margin:22px 0 15px}
+.contactList{display:flex;flex-direction:column;gap:10px}
+.contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12}
+.avatar{width:43px;height:43px;border-radius:50%;background:#503276;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.contactInfo{flex:1;min-width:0}.username{font-size:13px;color:#bda9d5;margin-top:4px}
+.status{font-size:11px;margin-top:5px;color:#a99ab8}.status.online{color:#65e6a0}
+.preview{font-size:12px;color:#b8a8c8;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#8b4bd1;color:white;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.empty{text-align:center;padding:42px 20px;border:1px solid #ffffff15;border-radius:20px;background:#ffffff08}
+.empty p{max-width:260px;margin:auto}
+.panelExtra{display:none;margin-top:15px;padding:17px;border-radius:18px;background:#ffffff0c;border:1px solid #ffffff20}
+.bottomNav{position:fixed;z-index:4;bottom:0;left:0;right:0;max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#160e24ed;border-top:1px solid #ffffff20;backdrop-filter:blur(18px)}
+.navBtn{border:0;background:transparent;color:#a99ab8;padding:8px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.navBtn span:first-child{font-size:21px}.navBtn.active{color:#d5aaff;text-shadow:0 0 12px #9a5be8}
+.chat{display:none;position:fixed;inset:0;z-index:7;background:#10091f;max-width:520px;margin:auto;flex-direction:column}
+.chat.open{display:flex}
+.chatHeader{display:flex;align-items:center;gap:12px;padding:15px;background:#ffffff0c;border-bottom:1px solid #ffffff15}
+.back{border:0;background:none;color:white;font-size:28px}
+.chatTitle{font-weight:bold}.chatMessages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative;isolation:isolate}
+.chatMessages:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--chat-wallpaper,none);background-size:cover;background-position:center;filter:var(--wallpaper-filter,none);pointer-events:none}
+.bubble{max-width:82%;padding:11px 14px;border-radius:var(--bubble-round);background:var(--incoming);align-self:flex-start;overflow-wrap:anywhere;font-size:14px;line-height:1.5;border:1px solid #ffffff20;backdrop-filter:blur(var(--bubble-blur,10px));box-shadow:inset 0 1px 1px #ffffff30,0 8px 18px #0003}
+.bubble.mine{align-self:flex-end;background:var(--outgoing);border-bottom-right-radius:5px}
+.time{font-size:10px;color:#d4c2e7;text-align:right;margin-top:5px}
+.tick{font-size:12px;margin-left:5px;letter-spacing:-3px;color:#c4c4c4}.tick.seen{color:#25aaff}
+.compose{display:flex;gap:9px;padding:12px;background:#160e24;border-top:1px solid #ffffff15}
+.compose input{flex:1;min-width:0;margin:0}.send{width:52px;border:0;border-radius:13px;background:#8248c4;color:white;font-size:20px}
+.requestActions{display:none;padding:13px;background:#28183b;border-bottom:1px solid #ffffff20;gap:9px}
+.requestActions button{flex:1;padding:12px;border-radius:12px;border:1px solid #ffffff25;color:white;background:#ffffff12}
+.requestActions .accept{background:#673ca0}
+.statusScreen{display:none;position:fixed;inset:0;z-index:8;background:#10091f;overflow:auto;padding:18px 18px 100px;max-width:560px;margin:auto}
+.statusScreen.open{display:block}
+.statusTop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.statusTop h2{margin:0;flex:1}.statusCard{padding:14px;margin:10px 0;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(140deg,#ffffff14,#ffffff06);box-shadow:0 12px 30px #0004}
+.statusRow{display:flex;align-items:center;gap:11px}
+.statusText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:12px 0}
+.statusMeta{font-size:12px;color:#b9aacd}
+.statusActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.smallBtn{padding:9px 12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff12;color:#fff}
+.statusEmpty{padding:22px;text-align:center;color:#b9aacd;border:1px dashed #ffffff25;border-radius:16px}
+.statusLink{width:100%;padding:13px 14px;margin:12px 0 4px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(120deg,#253c69aa,#6743a455);color:#fff;text-align:left;font-weight:700}
+.statusFileLabel{display:block;padding:13px;border:1px dashed #a879df;border-radius:13px;text-align:center;margin-top:12px;color:#d9baff;background:#ffffff08}
+.statusFileName{font-size:12px;color:#b9aacd;margin-top:8px;overflow-wrap:anywhere}
+.statusMedia{width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:12px;background:#080610;display:block}
+.statusOpenMedia{cursor:pointer}
+.statusViewerScreen{display:none;position:fixed;inset:0;z-index:20;background:#050409;align-items:center;justify-content:center;flex-direction:column;padding:18px}
+.statusViewerScreen.open{display:flex}
+.statusViewerTop{position:absolute;top:0;left:0;right:0;padding:18px;display:flex;align-items:center;gap:12px;background:linear-gradient(#0009,transparent)}
+.statusViewerTop b{flex:1}
+.statusViewerContent{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+.statusViewerCaption{max-width:560px;width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;color:#fff}
+.statusViewerClose{border:0;background:#ffffff20;color:white;border-radius:50%;width:40px;height:40px;font-size:23px}
 
-/* GUAN LIQUID GLASS SETTINGS */
-.settingsPanel,
-.settingsSubpage,
-.settingsCard,
-.settingsRow,
-.themeChoice,
-.wallpaperPreview {
-  position:relative;
-  overflow:hidden;
-  border:1px solid rgba(255,255,255,.22);
-  border-radius:22px;
-  background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.035));
-  backdrop-filter:blur(var(--guan-blur,20px));
-  -webkit-backdrop-filter:blur(var(--guan-blur,20px));
-  box-shadow:
-    0 0 0 1px rgba(255,255,255,.06),
-    0 12px 35px rgba(0,0,0,.28),
-    inset 0 1px 1px rgba(255,255,255,.25);
+/* Liquid Glass settings */
+.settingsPanel,.settingsSubpage,.settingsCard,.settingsRow,.themeChoice,.wallpaperPreview{
+ position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.22);border-radius:22px;
+ background:linear-gradient(135deg,rgba(255,255,255,var(--guan-gloss,.17)),rgba(255,255,255,.035));
+ backdrop-filter:blur(var(--guan-blur,20px));-webkit-backdrop-filter:blur(var(--guan-blur,20px));
+ box-shadow:0 0 0 1px rgba(255,255,255,.06),0 12px 35px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.25);
+}
+.settingsPanel:before,.settingsSubpage:before,.settingsCard:before,.settingsRow:before,.themeChoice:before,.wallpaperPreview:before{
+ content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.17),transparent 35%,transparent 70%,rgba(255,255,255,.07));
+}
+.settingsPanel{padding:18px;margin-top:15px;animation:guanGlassIn .35s ease}
+.settingsTitle{font-size:23px;font-weight:800;margin:8px 0 5px}
+.settingsRow{width:100%;display:flex;align-items:center;gap:13px;padding:16px;margin:10px 0;color:inherit;text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.settingsRow:active,.themeChoice:active{transform:scale(.975)}
+.settingsIcon{width:43px;height:43px;display:grid;place-items:center;flex-shrink:0;border-radius:15px;background:rgba(255,255,255,.13);font-size:21px}
+.settingsRowText{flex:1;min-width:0}.settingsRowText b{display:block;font-size:15px}
+.settingsRowText small{display:block;margin-top:5px;opacity:.7;line-height:1.4}
+.settingsArrow{font-size:23px;opacity:.65}
+.settingsSubpage{display:none;position:fixed;inset:0;z-index:15;max-width:520px;margin:auto;padding:18px 18px 40px;overflow-y:auto;border-radius:0;background:rgba(16,9,31,.97);animation:guanGlassIn .3s ease}
+.settingsSubpage.open{display:block}
+.settingsSubHeader{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.settingsSubHeader h2{flex:1;margin:0;font-size:21px}
+.settingsBack{width:42px;height:42px;border-radius:15px;color:inherit;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:25px}
+.settingsCard{padding:17px;margin:13px 0}
+.settingsCard h3{margin:0 0 9px}
+.settingsLabel{display:block;margin:16px 0 5px;font-size:13px;font-weight:bold}
+.settingsValue{font-size:12px;opacity:.7}
+.settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.themeChoice{min-height:78px;padding:13px;color:inherit;text-align:left;font-weight:bold}
+.themeChoice.selected{outline:2px solid #b88aff;box-shadow:0 0 18px rgba(163,106,255,.4)}
+.settingsSubpage input,.settingsSubpage select{color:inherit}
+.wallpaperPreview{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background-size:cover;background-position:center}
+.wallpaperPreviewMessage{padding:12px 17px;border-radius:18px;background:rgba(0,0,0,.35);color:white;backdrop-filter:blur(12px)}
+.wallpaperPatterns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.wallpaperPattern{min-height:76px;border-radius:15px;border:1px solid #ffffff55;color:white;font-weight:bold;text-shadow:0 1px 5px #000}
+.wallpaperPattern.selected{outline:3px solid #b88aff}
+.settingsAction{width:100%;padding:14px;margin-top:12px;border:1px solid #ffffff25;border-radius:14px;color:inherit;background:rgba(255,255,255,.12);font-weight:bold}
+.settingsRange{width:100%;accent-color:#a36aff}
+.settingsLegal{white-space:pre-wrap;line-height:1.8;font-size:14px}
+.settingsSubpage .settingsCard{position:relative}
+@keyframes guanGlassIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .settingsPanel:after,.settingsSubpage:after{content:"";position:absolute;top:-100%;left:-60%;width:45%;height:300%;pointer-events:none;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.055),transparent);animation:guanGlassShimmer 9s linear infinite}
+ @keyframes guanGlassShimmer{to{left:150%}}
+}
+body[data-theme="blue"]{background:radial-gradient(ellipse at top,#173e70,#07101e 70%)}
+body[data-theme="black"]{background:radial-gradient(ellipse at top,#303039,#050506 70%)}
+body[data-theme="oxblood"]{background:radial-gradient(ellipse at top,#591d32,#160810 70%)}
+body[data-theme="sack-brown"]{background:radial-gradient(ellipse at top,#76502f,#1d120a 70%)}
+body[data-theme="orange"]{background:radial-gradient(ellipse at top,#9a4a18,#211006 70%)}
+body[data-theme="white-liquid"]{background:radial-gradient(ellipse at top,#fff,#dedee5 75%);color:#171717}
+body[data-theme="white-liquid"] p,body[data-theme="white-liquid"] .tag,body[data-theme="white-liquid"] .small,body[data-theme="white-liquid"] .username,body[data-theme="white-liquid"] .preview,body[data-theme="white-liquid"] .status,body[data-theme="white-liquid"] .statusMeta,body[data-theme="white-liquid"] .statusViewer{color:#444}
+body[data-theme="white-liquid"] .logo,body[data-theme="white-liquid"] .homeLogo{color:#171717;text-shadow:0 0 8px #0008,0 0 20px #0005}
+body[data-theme="white-liquid"] .panel,body[data-theme="white-liquid"] .panelExtra,body[data-theme="white-liquid"] .contact,body[data-theme="white-liquid"] .empty,body[data-theme="white-liquid"] .statusCard,body[data-theme="white-liquid"] .statusEmpty,body[data-theme="white-liquid"] .settingsPanel,body[data-theme="white-liquid"] .settingsSubpage,body[data-theme="white-liquid"] .settingsCard,body[data-theme="white-liquid"] .settingsRow,body[data-theme="white-liquid"] .themeChoice,body[data-theme="white-liquid"] .wallpaperPreview{background:linear-gradient(135deg,#ffffffed,#e8e8edbb);color:#171717;border:1px solid #fff;box-shadow:0 0 0 1px #0008,0 0 13px #0008,0 12px 30px #0004;backdrop-filter:blur(22px)}
+body[data-theme="white-liquid"] .settingsSubpage{background:rgba(238,238,243,.98)}
+body[data-theme="white-liquid"] .settingsIcon{background:#00000012}
+body[data-theme="white-liquid"] .settingsRowText small{color:#444}
+body[data-theme="white-liquid"] input,body[data-theme="white-liquid"] textarea,body[data-theme="white-liquid"] select{background:#ffffffd9;color:#171717;border:1px solid #0008;box-shadow:0 0 9px #0005}
+body[data-theme="white-liquid"] input::placeholder,body[data-theme="white-liquid"] textarea::placeholder{color:#777}
+body[data-theme="white-liquid"] .profile,body[data-theme="white-liquid"] .add,body[data-theme="white-liquid"] .smallBtn,body[data-theme="white-liquid"] .themeChoice{background:#ffffffc9;color:#171717;border:1px solid #fff;box-shadow:0 0 0 1px #0008,0 0 12px #0008}
+body[data-theme="white-liquid"] .bottomNav{background:#eeeef2ed;border-top:1px solid #0008;box-shadow:0 -5px 20px #0005}
+body[data-theme="white-liquid"] .navBtn{color:#555}body[data-theme="white-liquid"] .navBtn.active{color:#111;text-shadow:0 0 9px #0008}
+body[data-theme="white-liquid"] .chat{background:#eeeef2;color:#171717}
+body[data-theme="white-liquid"] .chatHeader,body[data-theme="white-liquid"] .compose,body[data-theme="white-liquid"] .requestActions{background:#e5e5ebed;border-color:#0005}
+body[data-theme="white-liquid"] .chatTitle,body[data-theme="white-liquid"] .back{color:#171717}
+body[data-theme="white-liquid"] .bubble{background:#ffffffd9;color:#171717;border:1px solid #fff;box-shadow:0 0 0 1px #0008,0 0 10px #0006}
+body[data-theme="white-liquid"] .bubble.mine{background:linear-gradient(135deg,#fff,#dedee7);color:#171717}
+body[data-theme="white-liquid"] .time{color:#555}
+body[data-theme="white-liquid"] .statusScreen{background:#eeeef2;color:#171717}
+body[data-theme="white-liquid"] .statusFileLabel{color:#222;background:#ffffffc9;border-color:#555;box-shadow:0 0 10px #0005}
+body[data-theme="white-liquid"] .primary{background:linear-gradient(135deg,#303038,#111);color:#fff;box-shadow:0 0 12px #0008}
+body[data-theme="white-liquid"] .avatar{background:#d5d5df;color:#171717}
+body[data-theme="white-liquid"] .statusLink{background:linear-gradient(135deg,#fff,#dedee7);color:#171717;border:1px solid #fff;box-shadow:0 0 0 1px #0008,0 0 12px #0008}
+body[data-theme="white-liquid"] .requestActions button{color:#171717;border-color:#0005;background:#ffffffc9}
+body[data-theme="white-liquid"] .requestActions .accept{background:#d9d9e2}
+body[data-theme="white-liquid"] .statusText{color:#222}
+body[data-theme="white-liquid"] .themeDescription{color:#555}
+</style>
+</head>
+<body>
+<div id="authArea" class="container">
+ <div class="logo">GUAN</div><div class="tag">Your space. Your people. Your connection.</div>
+ <section id="welcome" class="page active panel center"><h1>Welcome to GUAN</h1><p>A new space to connect and stay close to the people who matter.</p><button type="button" class="primary" id="getStarted">Get Started</button><div class="small">Already have an account? <a href="#" id="goLogin">Log in</a></div></section>
+ <section id="register" class="page panel"><h1>Create your account</h1><p>Join GUAN using your email address.</p><form id="registerForm"><input id="regEmail" type="email" placeholder="Email address" required><input id="regUsername" placeholder="Choose a username" minlength="3" maxlength="20" required><input id="regPassword" type="password" placeholder="Create password (8 characters minimum)" minlength="8" required><button type="submit" class="primary" id="registerButton">Create Account</button></form><div id="registerMessage" class="message"></div><div class="small"><a href="#" id="backWelcome">Back</a> · Already registered? <a href="#" id="registerLogin">Log in</a></div></section>
+ <section id="confirmation" class="page panel center"><h1>Check your email</h1><p>Open your confirmation email and tap the link to confirm your address.</p><p id="confirmationEmail"></p><div id="confirmationMessage" class="message success"></div><button type="button" class="primary secondary" id="confirmationLogin">Go to Login</button></section>
+ <section id="login" class="page panel"><h1>Welcome back</h1><p>Log in to continue to GUAN.</p><form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><input id="loginPassword" type="password" placeholder="Password" required><button type="submit" class="primary" id="loginButton">Log In</button></form><div id="loginMessage" class="message"></div><div class="small"><a href="#" id="loginWelcome">Back</a> · New to GUAN? <a href="#" id="loginRegister">Create account</a></div></section>
+</div>
+
+<section id="homePage" class="page home">
+ <header class="header"><button type="button" class="profile" id="profileButton">G</button><div class="homeLogo">GUAN</div><button type="button" class="add" id="addButton">+</button></header>
+ <div id="addPanel" class="panelExtra"><h3>Add a contact</h3><p>Search by their exact GUAN username.</p><form id="addContactForm"><input id="contactUsername" placeholder="Enter username" minlength="3" maxlength="20" required><button type="submit" class="primary" id="findButton">Find account</button></form><div id="contactMessage" class="message"></div><button type="button" class="primary secondary" id="closeAddButton">Close</button></div>
+ <input id="chatSearch" type="search" placeholder="Search conversations and contacts">
+ <div class="section" id="homeHeading">Messages</div><div id="contactList" class="contactList"></div>
+ <div id="emptyState" class="empty"><h3>Your space starts here</h3><p>Your conversations will appear here when someone messages you or you start a chat.</p></div>
+ <div id="connectPanel" style="display:none"><div class="section">Your contacts</div><div id="connectList" class="contactList"></div></div>
+ <div id="accountPanel" class="panelExtra"><p id="accountEmail"></p><button type="button" class="statusLink" id="openStatusButton">◉ Open GUAN Status</button><button type="button" class="primary secondary" id="logoutButton">Log Out</button><div id="appMessage" class="message"></div></div>
+ <div id="settingsPanel" class="settingsPanel" style="display:none">
+  <div class="settingsTitle">Settings</div><p>Make GUAN feel like your own space.</p>
+  <button class="settingsRow" data-setting="customization"><span class="settingsIcon">✦</span><span class="settingsRowText"><b>Customization</b><small>Themes, liquid texture, blur and glow.</small></span><span class="settingsArrow">›</span></button>
+  <button class="settingsRow" data-setting="bubbles"><span class="settingsIcon">▤</span><span class="settingsRowText"><b>Bubbles</b><small>Personalize your message bubbles.</small></span><span class="settingsArrow">›</span></button>
+  <button class="settingsRow" data-setting="wallpaper"><span class="settingsIcon">▧</span><span class="settingsRowText"><b>Chat Wallpaper</b><small>Choose a design or use a photo from your phone.</small></span><span class="settingsArrow">›</span></button>
+  <button class="settingsRow" data-setting="privacy"><span class="settingsIcon">♢</span><span class="settingsRowText"><b>Privacy Policy</b><small>How GUAN handles account and message data.</small></span><span class="settingsArrow">›</span></button>
+  <button class="settingsRow" data-setting="guidelines"><span class="settingsIcon">◎</span><span class="settingsRowText"><b>Community Guidelines</b><small>Keep GUAN respectful and safe.</small></span><span class="settingsArrow">›</span></button>
+  <button class="settingsRow" data-setting="password"><span class="settingsIcon">♙</span><span class="settingsRowText"><b>Password Settings</b><small>Change your account password.</small></span><span class="settingsArrow">›</span></button>
+  <div class="settingsCard"><p id="settingsAccountEmail"></p><button class="statusLink" id="settingsStatusButton">◉ Open GUAN Status</button><button class="settingsAction" id="settingsLogoutButton">Log Out</button><div id="settingsMessage" class="message"></div></div>
+ </div>
+</section>
+
+<nav class="bottomNav" id="bottomNav" style="display:none">
+ <button class="navBtn active" data-tab="chats"><span>▣</span><span>Chats</span></button>
+ <button class="navBtn" data-tab="status"><span>◉</span><span>Status</span></button>
+ <button class="navBtn" data-tab="connect"><span>♧</span><span>Connect</span></button>
+ <button class="navBtn" data-tab="settings"><span>⚙</span><span>Settings</span></button>
+</nav>
+
+<div id="settingsSubpage" class="settingsSubpage">
+ <div class="settingsSubHeader"><button type="button" class="settingsBack" id="settingsBack">‹</button><h2 id="settingsSubTitle">Settings</h2></div>
+ <div id="settingsSubContent"></div>
+</div>
+
+<div id="statusScreen" class="statusScreen">
+ <div class="statusTop"><button type="button" class="back" id="closeStatus">‹</button><h2>GUAN Status</h2><button type="button" class="smallBtn" id="statusMenuButton">⋮</button></div>
+ <div id="statusMenu" class="statusCard" style="display:none"><button class="smallBtn" id="savedStatusesButton">Saved posts</button></div>
+ <div class="statusCard"><h3>Your status</h3><form id="statusForm"><textarea id="statusContent" maxlength="700" placeholder="What's happening?"></textarea><label class="statusFileLabel" for="statusFileInput">＋ Add photo or video from your phone</label><input id="statusFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" style="display:none"><div id="statusFileName" class="statusFileName">No media selected</div><button type="submit" class="primary" id="postStatusButton">Post status</button></form><div id="statusMessage" class="message"></div></div>
+ <div class="section">Recent updates</div><div id="statusFeed"></div><div id="savedStatusArea" style="display:none"><div class="section">Your saved posts</div><div id="savedStatusList"></div></div>
+</div>
+<div id="statusViewerScreen" class="statusViewerScreen"><div class="statusViewerTop"><button class="statusViewerClose" id="closeStatusViewer">×</button><b id="statusViewerName">Status</b><span id="statusViewerTime" class="statusMeta"></span></div><div id="statusViewerMedia"></div><div id="statusViewerCaption" class="statusViewerCaption"></div></div>
+
+<div id="chatScreen" class="chat">
+ <header class="chatHeader"><button type="button" class="back" id="backToHome">‹</button><div class="avatar" id="chatAvatar">?</div><div><div class="chatTitle" id="chatName">Contact</div><div class="username">@<span id="chatUsername"></span></div></div></header>
+ <div id="requestActions" class="requestActions"><button class="accept" id="acceptRequest">Accept</button><button id="blockRequest">Block</button></div>
+ <div id="chatMessages" class="chatMessages"></div><div id="chatError" class="message" style="padding:0 15px"></div>
+ <form id="sendForm" class="compose"><input id="messageInput" placeholder="Write a message..." autocomplete="off" required><button type="submit" class="send" id="sendButton" aria-label="Send">➤</button></form>
+</div>
+
+<script type="module">
+import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://hvroxslxsiuizknevxgt.supabase.co';
+const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,contacts=[],inbox=[],activeConversation=null,activePerson=null,activeChatRow=null;
+let messageSubscription=null,inboxSubscription=null,presenceChannel=null,readSubscription=null,statusSubscription=null,onlineUsers=new Set();
+let activeStatus=null,statusViewerUrl=null,wallpaperDraft=null,wallpaperImageBlob=null;
+
+function say(id,text,type=''){if($(id)){$(id).textContent=text;$(id).className='message '+type}}
+function busy(id,on,label){$(id).disabled=on;$(id).textContent=on?'Please wait...':label}
+function validUsername(v){return/^[a-zA-Z0-9_]{3,20}$/.test(v)}
+function ms(v){return v?new Date(v).getTime():0}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');$('authArea').style.display=id==='homePage'?'none':'block';$('bottomNav').style.display=id==='homePage'?'grid':'none'}
+function go(id){showPage(id)}
+function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn(e)}}
+function readLocal(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function userKey(k){return currentUser?'guan-'+k+'-'+currentUser.id:'guan-'+k}
+function currentTheme(){return readLocal(userKey('theme'),'dark')}
+function applyTheme(theme){
+ const allowed=['dark','blue','black','white-liquid','oxblood','sack-brown','orange'];
+ const selected=allowed.includes(theme)?theme:'dark';
+ document.body.dataset.theme=selected;
+ saveLocal(userKey('theme'),selected);
+ document.querySelectorAll('.themeChoice[data-theme-choice]').forEach(b=>b.classList.toggle('selected',b.dataset.themeChoice===selected));
+}
+function applyGlass(){
+ const s=readLocal(userKey('glass'),{blur:20,gloss:.17,glow:.25,texture:true});
+ document.documentElement.style.setProperty('--guan-blur',s.blur+'px');
+ document.documentElement.style.setProperty('--guan-gloss',s.texture?s.gloss:0);
+ document.documentElement.style.setProperty('--guan-glow',s.glow);
+ document.querySelectorAll('.settingsPanel,.settingsSubpage,.settingsCard,.settingsRow,.themeChoice,.wallpaperPreview').forEach(el=>el.style.boxShadow=`0 0 0 1px rgba(255,255,255,.06),0 12px 35px rgba(0,0,0,.28),0 0 ${Math.round(s.glow*45)}px rgba(130,85,220,${s.glow})`);
+}
+function applyBubbleSettings(){
+ const b=readLocal(userKey('bubbles'),{incoming:'#302044',outgoing:'#7137b6',round:17,blur:10});
+ document.documentElement.style.setProperty('--incoming',b.incoming);
+ document.documentElement.style.setProperty('--outgoing',b.outgoing);
+ document.documentElement.style.setProperty('--bubble-round',b.round+'px');
+ document.documentElement.style.setProperty('--bubble-blur',b.blur+'px');
+}
+function showSettingsSub(name,title,html){
+ $('settingsSubTitle').textContent=title;$('settingsSubContent').innerHTML=html;$('settingsSubpage').classList.add('open');
+ if(name==='customization')bindCustomization();
+ if(name==='bubbles')bindBubbles();
+ if(name==='wallpaper')bindWallpaper();
+ if(name==='password')bindPassword();
+}
+function closeSettingsSub(){$('settingsSubpage').classList.remove('open')}
+$('settingsBack').onclick=closeSettingsSub;
+
+function settingsContent(name){
+ if(name==='customization'){
+  const themes=[['dark','🌌 Dark Purple','Original deep purple GUAN'],['blue','💙 Blue','Deep midnight blue'],['black','⚫ Black','Dark graphite black'],['white-liquid','✨ White Liquid Glass','White glass with black glowing edges'],['oxblood','🍷 Oxblood','Deep wine-red'],['sack-brown','🤎 Sack Brown','Rich earthy brown'],['orange','🟠 Orange','Warm deep orange']];
+  return `<div class="settingsCard"><h3>Choose your theme</h3><p>Your selection changes the actual app background and surfaces.</p><div class="settingsGrid">${themes.map(t=>`<button class="themeChoice" data-theme-choice="${t[0]}">${t[1]}<div class="themeDescription">${t[2]}</div></button>`).join('')}</div></div>
+  <div class="settingsCard"><h3>Liquid Glass texture</h3><p>Adjust the glass appearance across GUAN.</p><label class="settingsLabel">Blur strength <span id="blurValue" class="settingsValue"></span></label><input id="glassBlur" class="settingsRange" type="range" min="0" max="35" value="20"><label class="settingsLabel">Glossiness <span id="glossValue" class="settingsValue"></span></label><input id="glassGloss" class="settingsRange" type="range" min="0" max="40" value="17"><label class="settingsLabel">Edge glow <span id="glowValue" class="settingsValue"></span></label><input id="glassGlow" class="settingsRange" type="range" min="0" max="100" value="25"><label class="settingsLabel"><input id="glassTexture" type="checkbox" checked style="width:auto;margin-right:8px">Enable Liquid Glass reflections</label><button class="settingsAction" id="resetGlass">Reset glass settings</button></div>`;
+ }
+ if(name==='bubbles')return `<div class="settingsCard"><h3>Message bubble style</h3><p>These settings change the actual message bubbles in your chats.</p><div class="wallpaperPreview" id="bubblePreview"><div class="wallpaperPreviewMessage">Preview of your GUAN bubbles</div></div><label class="settingsLabel">Incoming bubble colour</label><input id="incomingColor" type="color" value="#302044"><label class="settingsLabel">Outgoing bubble colour</label><input id="outgoingColor" type="color" value="#7137b6"><label class="settingsLabel">Bubble roundness <span id="roundValue" class="settingsValue"></span></label><input id="bubbleRound" class="settingsRange" type="range" min="5" max="32" value="17"><label class="settingsLabel">Bubble blur <span id="bubbleBlurValue" class="settingsValue"></span></label><input id="bubbleBlur" class="settingsRange" type="range" min="0" max="25" value="10"><button class="settingsAction" id="saveBubbles">Apply bubble settings</button><button class="settingsAction" id="resetBubbles">Reset bubbles</button><div id="bubbleMessage" class="message"></div></div>`;
+ if(name==='wallpaper')return `<div class="settingsCard"><h3>Choose conversation</h3><p>Each contact can have a different wallpaper.</p><select id="wallpaperContact"><option value="">Choose a contact</option></select></div><div class="settingsCard"><h3>Wallpaper preview</h3><div class="wallpaperPreview" id="wallpaperPreview"><div class="wallpaperPreviewMessage">Your chat wallpaper preview</div></div><label class="settingsLabel">Choose a photo from your phone</label><input id="wallpaperFile" type="file" accept="image/*"><div class="settingsLabel">Or choose a design</div><div class="wallpaperPatterns">
+ <button class="wallpaperPattern" data-wall="purple" style="background:linear-gradient(135deg,#25133e,#7844a9)">Purple Glow</button><button class="wallpaperPattern" data-wall="blue" style="background:linear-gradient(135deg,#07172c,#2365a4)">Blue Night</button><button class="wallpaperPattern" data-wall="rose" style="background:linear-gradient(135deg,#40162c,#a64f75)">Rose Glass</button><button class="wallpaperPattern" data-wall="black" style="background:linear-gradient(135deg,#050505,#45454c)">Black Crystal</button><button class="wallpaperPattern" data-wall="gold" style="background:linear-gradient(135deg,#33200b,#a77a36)">Golden Flow</button><button class="wallpaperPattern" data-wall="waves" style="background:repeating-linear-gradient(135deg,#18233c,#18233c 12px,#334e72 13px,#334e72 15px)">Liquid Waves</button></div>
+ <label class="settingsLabel">Brightness <span id="wallBrightValue" class="settingsValue">100%</span></label><input id="wallBright" class="settingsRange" type="range" min="40" max="160" value="100">
+ <label class="settingsLabel">Contrast <span id="wallContrastValue" class="settingsValue">100%</span></label><input id="wallContrast" class="settingsRange" type="range" min="40" max="180" value="100">
+ <label class="settingsLabel">Saturation <span id="wallSatValue" class="settingsValue">100%</span></label><input id="wallSat" class="settingsRange" type="range" min="0" max="200" value="100">
+ <label class="settingsLabel">Blur <span id="wallBlurValue" class="settingsValue">0px</span></label><input id="wallBlur" class="settingsRange" type="range" min="0" max="12" value="0">
+ <button class="settingsAction" id="applyWallpaper">Apply wallpaper</button><button class="settingsAction" id="removeWallpaper">Remove wallpaper</button><div id="wallpaperMessage" class="message"></div></div>`;
+ if(name==='privacy')return `<div class="settingsCard settingsLegal"><h3>GUAN Privacy Policy</h3>
+GUAN respects the privacy of its users.
+
+<b>Account information</b>
+GUAN uses your email address and username to create and manage your account. Your account information is stored using Supabase services.
+
+<b>Messages</b>
+Messages are stored so that conversations can work across your devices and between participants. The founder and app administrators are not provided with a feature to read users' private messages through the GUAN interface. This does not mean messages are end-to-end encrypted.
+
+<b>Contacts and activity</b>
+GUAN processes contact connections, message delivery and read information, online presence, and Status posts to provide app features.
+
+<b>Status posts</b>
+Status posts may be visible to connected users and are designed to expire from the feed after 24 hours. Users can delete their own posts.
+
+<b>Media and storage</b>
+Photos and videos uploaded to GUAN are stored using Supabase storage. GUAN uses this information to display the media you choose to share.
+
+<b>Your choices</b>
+Keep your login credentials private. You can stop using GUAN by logging out. Contact the GUAN team if you need help with your account or data.
+
+<b>Service providers</b>
+GUAN relies on Supabase for authentication, database and storage services. Their handling of data is also subject to their applicable policies.
+
+This policy describes the current beta features and may change as GUAN develops.</div>`;
+ if(name==='guidelines')return `<div class="settingsCard settingsLegal"><h3>GUAN Community Guidelines</h3>
+GUAN is a place to connect. Help keep it respectful and safe.
+
+<b>Respect people</b>
+Do not harass, bully, threaten, intimidate or repeatedly target another person.
+
+<b>No impersonation</b>
+Do not pretend to be another person, mislead users about your identity or misuse another person's account.
+
+<b>No spam</b>
+Do not send repeated unwanted messages, scams, deceptive links or unsolicited promotions.
+
+<b>Respect privacy</b>
+Do not share another person's private information, personal images or conversations without permission.
+
+<b>Respect consent</b>
+Do not share intimate, exploitative or non-consensual images or videos.
+
+<b>No illegal or dangerous activity</b>
+Do not use GUAN to promote illegal activity, violence, exploitation or threats.
+
+<b>Keep your account secure</b>
+Use a strong password and do not share your login details.
+
+By using GUAN, you agree to use the app responsibly and treat other people with respect.</div>`;
+ if(name==='password')return `<div class="settingsCard"><h3>Change password</h3><p>Choose a new password with at least 8 characters.</p><form id="passwordForm"><label class="settingsLabel">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><label class="settingsLabel">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="settingsAction" type="submit" id="passwordButton">Update password</button></form><div id="passwordMessage" class="message"></div></div>`;
+ return '';
 }
 
-.settingsPanel::before,
-.settingsSubpage::before,
-.settingsCard::before,
-.settingsRow::before,
-.themeChoice::before,
-.wallpaperPreview::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  background:linear-gradient(
-    125deg,
-    rgba(255,255,255,.17),
-    transparent 35%,
-    transparent 70%,
-    rgba(255,255,255,.07)
-  );
+function bindCustomization(){
+ const s=readLocal(userKey('glass'),{blur:20,gloss:.17,glow:.25,texture:true});
+ $('glassBlur').value=s.blur;$('glassGloss').value=Math.round(s.gloss*100);$('glassGlow').value=Math.round(s.glow*100);$('glassTexture').checked=s.texture;
+ function update(){const v={blur:+$('glassBlur').value,gloss:+$('glassGloss').value/100,glow:+$('glassGlow').value/100,texture:$('glassTexture').checked};$('blurValue').textContent=v.blur+'px';$('glossValue').textContent=Math.round(v.gloss*100)+'%';$('glowValue').textContent=Math.round(v.glow*100)+'%';saveLocal(userKey('glass'),v);applyGlass()}
+ ['glassBlur','glassGloss','glassGlow','glassTexture'].forEach(id=>$(id).addEventListener('input',update));
+ document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.themeChoice));
+ $('resetGlass').onclick=()=>{saveLocal(userKey('glass'),{blur:20,gloss:.17,glow:.25,texture:true});applyGlass();showSettingsSub('customization','Customization',settingsContent('customization'))};
+ update();applyTheme(currentTheme());
 }
-
-.settingsPanel {
-  padding:18px;
-  margin-top:15px;
-  animation:guanGlassIn .35s ease;
+function bindBubbles(){
+ const b=readLocal(userKey('bubbles'),{incoming:'#302044',outgoing:'#7137b6',round:17,blur:10});
+ $('incomingColor').value=b.incoming;$('outgoingColor').value=b.outgoing;$('bubbleRound').value=b.round;$('bubbleBlur').value=b.blur;
+ function preview(){const r=+$('bubbleRound').value,bl=+$('bubbleBlur').value;$('roundValue').textContent=r+'px';$('bubbleBlurValue').textContent=bl+'px';$('bubblePreview').style.borderRadius=r+'px';$('bubblePreview').style.boxShadow='inset 0 0 25px '+$('incomingColor').value;$('bubblePreview').style.background='linear-gradient(120deg,'+$('incomingColor').value+','+$('outgoingColor').value+')'}
+ ['incomingColor','outgoingColor','bubbleRound','bubbleBlur'].forEach(id=>$(id).addEventListener('input',preview));preview();
+ $('saveBubbles').onclick=()=>{saveLocal(userKey('bubbles'),{incoming:$('incomingColor').value,outgoing:$('outgoingColor').value,round:+$('bubbleRound').value,blur:+$('bubbleBlur').value});applyBubbleSettings();say('bubbleMessage','Your message bubbles have been updated.','success')};
+ $('resetBubbles').onclick=()=>{saveLocal(userKey('bubbles'),{incoming:'#302044',outgoing:'#7137b6',round:17,blur:10});applyBubbleSettings();showSettingsSub('bubbles','Bubbles',settingsContent('bubbles'))};
 }
-
-.settingsTitle {
-  font-size:23px;
-  font-weight:800;
-  margin:8px 0 5px;
+function openWallpaperDB(){
+ return new Promise((resolve,reject)=>{const req=indexedDB.open('guan-customizations',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('wallpapers'))req.result.createObjectStore('wallpapers',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
 }
-
-.settingsRow {
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:16px;
-  margin:10px 0;
-  color:inherit;
-  text-align:left;
-  cursor:pointer;
-  transition:transform .2s,box-shadow .2s;
+async function saveWallpaper(contactId,record){
+ const db=await openWallpaperDB();return new Promise((resolve,reject)=>{const tx=db.transaction('wallpapers','readwrite');tx.objectStore('wallpapers').put({...record,key:currentUser.id+':'+contactId});tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)});
 }
-
-.settingsRow:active,
-.themeChoice:active {
-  transform:scale(.975);
+async function getWallpaper(contactId){
+ if(!currentUser||!contactId)return null;const db=await openWallpaperDB();return new Promise((resolve,reject)=>{const r=db.transaction('wallpapers').objectStore('wallpapers').get(currentUser.id+':'+contactId);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});
 }
-
-.settingsIcon {
-  width:43px;
-  height:43px;
-  display:grid;
-  place-items:center;
-  flex-shrink:0;
-  border-radius:15px;
-  background:rgba(255,255,255,.13);
-  font-size:21px;
+async function removeWallpaper(contactId){
+ const db=await openWallpaperDB();return new Promise((resolve,reject)=>{const tx=db.transaction('wallpapers','readwrite');tx.objectStore('wallpapers').delete(currentUser.id+':'+contactId);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
 }
-
-.settingsRowText {
-  flex:1;
-  min-width:0;
+const wallDesigns={
+ purple:'linear-gradient(135deg,#25133e,#7844a9)',
+ blue:'linear-gradient(135deg,#07172c,#2365a4)',
+ rose:'linear-gradient(135deg,#40162c,#a64f75)',
+ black:'linear-gradient(135deg,#050505,#45454c)',
+ gold:'linear-gradient(135deg,#33200b,#a77a36)',
+ waves:'repeating-linear-gradient(135deg,#18233c,#18233c 12px,#334e72 13px,#334e72 15px)'
+};
+function bindWallpaper(){
+ const select=$('wallpaperContact');select.innerHTML='<option value="">Choose a contact</option>';
+ const people=new Map();contacts.forEach(c=>{if(c.profiles)people.set(c.profiles.id,c.profiles)});inbox.forEach(x=>people.set(x.person.id,x.person));
+ people.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent='@'+p.username;select.append(o)});
+ function updatePreview(){
+  const bright=$('wallBright').value,contrast=$('wallContrast').value,sat=$('wallSat').value,blur=$('wallBlur').value;
+  $('wallBrightValue').textContent=bright+'%';$('wallContrastValue').textContent=contrast+'%';$('wallSatValue').textContent=sat+'%';$('wallBlurValue').textContent=blur+'px';
+  $('wallpaperPreview').style.filter=`brightness(${bright}%) contrast(${contrast}%) saturate(${sat}%) blur(${blur/4}px)`;
+ }
+ ['wallBright','wallContrast','wallSat','wallBlur'].forEach(id=>$(id).addEventListener('input',updatePreview));updatePreview();
+ $('wallpaperFile').onchange=async()=>{
+  const f=$('wallpaperFile').files[0];if(!f)return;
+  if(!f.type.startsWith('image/')){say('wallpaperMessage','Choose an image file.','error');return}
+  try{
+   let bitmap=await createImageBitmap(f),scale=Math.min(1,1440/bitmap.width),canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+   wallpaperImageBlob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.82));
+   wallpaperDraft={kind:'image'};$('wallpaperPreview').style.background=`center/cover no-repeat url("${URL.createObjectURL(wallpaperImageBlob)}")`;
+   $('wallpaperPreview').querySelector('.wallpaperPreviewMessage').textContent='Photo preview';
+  }catch(e){say('wallpaperMessage','Could not load that photo.','error')}
+ };
+ document.querySelectorAll('[data-wall]').forEach(b=>b.onclick=()=>{wallpaperDraft={kind:'design',background:wallDesigns[b.dataset.wall]};wallpaperImageBlob=null;$('wallpaperPreview').style.background=wallDesigns[b.dataset.wall];$('wallpaperPreview').querySelector('.wallpaperPreviewMessage').textContent=b.textContent;document.querySelectorAll('[data-wall]').forEach(x=>x.classList.toggle('selected',x===b))});
+ $('applyWallpaper').onclick=async()=>{
+  const cid=select.value;if(!cid){say('wallpaperMessage','Choose a conversation first.','error');return}
+  if(!wallpaperDraft){say('wallpaperMessage','Choose a photo or a design first.','error');return}
+  try{
+   const record={kind:wallpaperDraft.kind,background:wallpaperDraft.background||'',image:wallpaperImageBlob,filter:`brightness(${$('wallBright').value}%) contrast(${$('wallContrast').value}%) saturate(${$('wallSat').value}%) blur(${$('wallBlur').value/4}px)`};
+   await saveWallpaper(cid,record);say('wallpaperMessage','Wallpaper saved for this contact.','success');
+   if(activePerson?.id===cid)applyChatWallpaper();
+  }catch(e){say('wallpaperMessage','Could not save wallpaper: '+e.message,'error')}
+ };
+ $('removeWallpaper').onclick=async()=>{
+  const cid=select.value;if(!cid){say('wallpaperMessage','Choose a conversation first.','error');return}
+  try{await removeWallpaper(cid);if(activePerson?.id===cid)applyChatWallpaper();say('wallpaperMessage','Wallpaper removed.','success')}catch(e){say('wallpaperMessage',e.message,'error')}
+ };
 }
-
-.settingsRowText b {
-  display:block;
-  font-size:15px;
+async function applyChatWallpaper(){
+ const area=$('chatMessages');area.style.setProperty('--chat-wallpaper','none');area.style.setProperty('--wallpaper-filter','none');
+ if(!activePerson||!currentUser)return;
+ try{
+  const w=await getWallpaper(activePerson.id);if(!w)return;
+  if(w.kind==='image'&&w.image){const url=URL.createObjectURL(w.image);area.style.setProperty('--chat-wallpaper',`url("${url}")`)}
+  else if(w.background)area.style.setProperty('--chat-wallpaper',w.background);
+  area.style.setProperty('--wallpaper-filter',w.filter||'none');
+ }catch(e){console.warn('Wallpaper:',e)}
 }
-
-.settingsRowText small {
-  display:block;
-  margin-top:5px;
-  opacity:.7;
-  line-height:1.4;
+function bindPassword(){
+ $('passwordForm').onsubmit=async e=>{
+  e.preventDefault();const p=$('newPassword').value,c=$('confirmPassword').value;
+  if(p.length<8){say('passwordMessage','Password must have at least 8 characters.','error');return}
+  if(p!==c){say('passwordMessage','The passwords do not match.','error');return}
+  busy('passwordButton',true,'Update password');
+  try{const {error}=await supabase.auth.updateUser({password:p});if(error)throw error;$('passwordForm').reset();say('passwordMessage','Your password has been updated.','success')}
+  catch(err){say('passwordMessage',err.message,'error')}
+  finally{busy('passwordButton',false,'Update password')}
+ };
 }
+document.querySelectorAll('.settingsRow').forEach(b=>b.onclick=()=>{const n=b.dataset.setting;const titles={customization:'Customization',bubbles:'Bubbles',wallpaper:'Chat Wallpaper',privacy:'Privacy Policy',guidelines:'Community Guidelines',password:'Password Settings'};showSettingsSub(n,titles[n],settingsContent(n))});
 
-.settingsArrow {
-  font-size:23px;
-  opacity:.65;
+$('getStarted').onclick=()=>go('register');
+$('goLogin').onclick=e=>{e.preventDefault();go('login')};
+$('backWelcome').onclick=e=>{e.preventDefault();go('welcome')};
+$('registerLogin').onclick=e=>{e.preventDefault();go('login')};
+$('confirmationLogin').onclick=()=>go('login');
+$('loginWelcome').onclick=e=>{e.preventDefault();go('welcome')};
+$('loginRegister').onclick=e=>{e.preventDefault();go('register')};
+
+$('registerForm').addEventListener('submit',async e=>{
+ e.preventDefault();let email=$('regEmail').value.trim(),username=$('regUsername').value.trim(),password=$('regPassword').value;say('registerMessage','');
+ if(!validUsername(username)){say('registerMessage','Use 3–20 letters, numbers or underscores.','error');return}
+ busy('registerButton',true,'Create Account');
+ try{
+  let{data:available,error:ce}=await supabase.rpc('is_username_available',{input_username:username});if(ce)throw ce;
+  if(available!==true){say('registerMessage','That username is already taken.','error');return}
+  let{error}=await supabase.auth.signUp({email,password,options:{data:{username},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+  $('confirmationEmail').textContent=email;$('confirmationMessage').textContent='A confirmation link has been sent to your email.';go('confirmation');
+ }catch(err){say('registerMessage',err.message,'error')}finally{busy('registerButton',false,'Create Account')}
+});
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();say('loginMessage','');busy('loginButton',true,'Log In');
+ try{let{data,error}=await supabase.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;if(data.session)await showAccount(data.session)}
+ catch(err){say('loginMessage',err.message,'error')}finally{busy('loginButton',false,'Log In')}
+});
+async function showAccount(session){
+ currentUser=session.user;applyTheme(currentTheme());applyGlass();applyBubbleSettings();
+ $('accountEmail').textContent=currentUser.email||'Your account';$('settingsAccountEmail').textContent=currentUser.email||'Your account';$('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
+ go('homePage');await startPresence();await loadContacts();await loadInbox();subscribeToInboxChanges();subscribeToReadChanges();subscribeToStatuses();
 }
-
-.settingsSubpage {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:15;
-  max-width:520px;
-  margin:auto;
-  padding:18px 18px 40px;
-  overflow-y:auto;
-  border-radius:0;
-  background:rgba(16,9,31,.96);
-  animation:guanGlassIn .3s ease;
+async function startPresence(){
+ if(presenceChannel)await supabase.removeChannel(presenceChannel);
+ presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}});
+ presenceChannel.on('presence',{event:'sync'},()=>{onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));renderInbox()}).subscribe(async s=>{if(s==='SUBSCRIBED')await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})});
 }
-
-.settingsSubpage.open {
-  display:block;
+async function loadContacts(){
+ let{data,error}=await supabase.from('contacts').select('id,contact_id,profiles!contacts_contact_id_fkey(id,username)').eq('user_id',currentUser.id);
+ if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}contacts=data||[];renderContacts();
 }
-
-.settingsSubHeader {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-bottom:22px;
+function renderContacts(){
+ $('connectList').innerHTML='';
+ if(!contacts.length){$('connectList').innerHTML='<div class="statusEmpty">No contacts yet. Use the + button to find someone by username.</div>';return}
+ contacts.forEach(c=>{if(!c.profiles)return;let p=c.profiles,row=document.createElement('div');row.className='contact';let av=document.createElement('div');av.className='avatar';av.textContent=(p.username||'?')[0].toUpperCase();let info=document.createElement('div');info.className='contactInfo';let name=document.createElement('b');name.textContent=p.username;let sub=document.createElement('div');sub.className='username';sub.textContent='@'+p.username;info.append(name,sub);row.append(av,info);row.onclick=()=>openChat(p,null);$('connectList').append(row)});
 }
-
-.settingsSubHeader h2 {
-  flex:1;
-  margin:0;
-  font-size:21px;
-}
-
-.settingsBack {
-  width:42px;
-  height:42px;
-  border-radius:15px;
-  color:inherit;
-  background:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.2);
-  font-size:25px;
-}
-
-.settingsCard {
-  padding:17px;
-  margin:13px 0;
-}
-
-.settingsCard h3 {
-  margin:0 0 9px;
-}
-
-.settingsLabel {
-  display:block;
-  margin:16px 0 5px;
-  font-size:13px;
-  font-weight:bold;
-}
-
-.settingsValue {
-  font-size:12px;
-  opacity:.7;
-}
-
-.settingsGrid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  margin-top:13px;
-}
-
-.themeChoice {
-  min-height:78px;
-  padding:13px;
-  color:inherit;
-  text-align:left;
-  font-weight:bold;
-}
-
-.themeChoice.selected {
-  outline:2px solid #b88aff;
-  box-shadow:0 0 18px rgba(163,106,255,.4);
-}
-
-.settingsSubpage input,
-.settingsSubpage select {
-  color:inherit;
-}
-
-.wallpaperPreview {
-  min-height:180px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:20px;
-  background-size:cover;
-  background-position:center;
-}
-
-.wallpaperPreviewMessage {
-  padding:12px 17px;
-  border-radius:18px;
-  background:rgba(0,0,0,.35);
-  color:white;
-  backdrop-filter:blur(12px);
-}
-
-.wallpaperPatterns {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  margin-top:12px;
-}
-
-.wallpaperPattern {
-  min-height:76px;
-  border-radius:15px;
-  border:1px solid #ffffff55;
-  color:white;
-  font-weight:bold;
-  text-shadow:0 1px 5px #000;
-}
-
-.wallpaperPattern.selected {
-  outline:3px solid #b88aff;
-}
-
-.settingsAction {
-  width:100%;
-  padding:14px;
-  margin-top:12px;
-  border:1px solid #ffffff25;
-  border-radius:14px;
-  color:inherit;
-  background:rgba(255,255,255,.12);
-  font-weight:bold;
-}
-
-.settingsRange {
-  width:100%;
-  accent-color:#a36aff;
-}
-
-.settingsLegal {
-  white-space:pre-wrap;
-  line-height:1.8;
-  font-size:14px;
-}
-
-@keyframes guanGlassIn {
-  from {opacity:0;transform:translateY(14px) scale(.985)}
-  to {opacity:1;transform:translateY(0) scale(1)}
-}
-
-@media(prefers-reduced-motion:no-preference) {
-  .settingsPanel::after,
-  .settingsSubpage::after {
-    content:"";
-    position:absolute;
-    top:-100%;
-    left:-60%;
-    width:45%;
-    height:300%;
-    pointer-events:none;
-    transform:rotate(25deg);
-    background:linear-gradient(
-      90deg,
-      transparent,
-      rgba(255,255,255,.055),
-      transparent
-    );
-    animation:guanGlassShimmer 9s linear infinite;
+async function getReadRow(cid,uid){let{data,error}=await supabase.from('conversation_reads').select('last_read_at,last_delivered_at').eq('conversation_id',cid).eq('user_id',uid).maybeSingle();if(error)throw error;return data||null}
+async function setReadRow(cid,fields){let{error}=await supabase.from('conversation_reads').upsert({conversation_id:cid,user_id:currentUser.id,...fields},{onConflict:'conversation_id,user_id'});if(error)throw error}
+async function markDelivered(cid,at){let old=await getReadRow(cid,currentUser.id);if(ms(old?.last_delivered_at)>=ms(at))return;await setReadRow(cid,{last_delivered_at:at})}
+async function markRead(cid,at){if(at)await setReadRow(cid,{last_read_at:at,last_delivered_at:at})}
+async function loadInbox(){
+ if(!currentUser)return;say('appMessage','');
+ try{
+  let{data:cs,error}=await supabase.from('conversations').select('id,user_one,user_two,requested_by,request_status').or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);if(error)throw error;
+  let rows=cs||[],ids=[...new Set(rows.map(c=>c.user_one===currentUser.id?c.user_two:c.user_one))],byId={};
+  if(ids.length){let r=await supabase.from('profiles').select('id,username').in('id',ids);if(r.error)throw r.error;(r.data||[]).forEach(p=>byId[p.id]=p)}
+  let next=[];
+  for(let c of rows){
+   if(c.request_status==='blocked')continue;let other=c.user_one===currentUser.id?c.user_two:c.user_one,p=byId[other];if(!p)continue;
+   let r=await supabase.from('messages').select('id,content,created_at,sender_id').eq('conversation_id',c.id).order('created_at',{ascending:false}).limit(1);if(r.error)throw r.error;
+   let last=r.data?.[0]||null;if(!last)continue;let own=null,otherRead=null,unread=0;
+   try{own=await getReadRow(c.id,currentUser.id);otherRead=await getReadRow(c.id,other);if(last.sender_id!==currentUser.id){await markDelivered(c.id,last.created_at);own=await getReadRow(c.id,currentUser.id)}
+    let q=supabase.from('messages').select('id',{count:'exact',head:true}).eq('conversation_id',c.id).neq('sender_id',currentUser.id);if(own?.last_read_at)q=q.gt('created_at',own.last_read_at);let cr=await q;if(cr.error)throw cr.error;unread=cr.count||0;
+   }catch(err){console.error('Read status:',err)}
+   next.push({conversationId:c.id,person:p,latest:last,unread,otherRead,requestStatus:c.request_status||'accepted',requestedBy:c.requested_by});
   }
+  next.sort((a,b)=>ms(b.latest?.created_at)-ms(a.latest?.created_at));inbox=next;renderInbox();
+ }catch(err){say('appMessage','Could not load messages: '+err.message,'error')}
+}
+function renderInbox(){
+ let query=$('chatSearch').value.trim().toLowerCase(),ids=new Set(inbox.map(x=>x.person.id));
+ let all=[...inbox,...contacts.filter(c=>c.profiles&&!ids.has(c.profiles.id)).map(c=>({conversationId:null,person:c.profiles,latest:null,unread:0}))];
+ let shown=all.filter(x=>(x.person.username||'').toLowerCase().includes(query));$('contactList').innerHTML='';$('emptyState').style.display=shown.length?'none':'block';
+ shown.forEach(item=>{let p=item.person,row=document.createElement('div');row.className='contact';let av=document.createElement('div');av.className='avatar';av.textContent=(p.username||'?')[0].toUpperCase();let info=document.createElement('div');info.className='contactInfo';let name=document.createElement('div');name.textContent=p.username;let handle=document.createElement('div');handle.className='username';handle.textContent='@'+p.username;let st=document.createElement('div');st.className='status '+(onlineUsers.has(p.id)?'online':'');st.textContent=onlineUsers.has(p.id)?'● Online':'○ Offline';let prev=document.createElement('div');prev.className='preview';prev.textContent=item.latest?(item.latest.sender_id===currentUser.id?'You: ':'')+item.latest.content:'Contact · Send a message to start';if(item.requestStatus==='pending'&&item.requestedBy!==currentUser.id)prev.textContent='New message request · Tap to review';info.append(name,handle,st,prev);row.append(av,info);if(item.unread){let badge=document.createElement('div');badge.className='unread';badge.textContent=item.unread>99?'99+':item.unread;row.append(badge)}row.onclick=()=>openChat(p,item.conversationId,item);$('contactList').append(row)});
+}
+$('chatSearch').addEventListener('input',renderInbox);
+function subscribeToInboxChanges(){
+ if(inboxSubscription)supabase.removeChannel(inboxSubscription);
+ inboxSubscription=supabase.channel('guan-inbox-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{await loadInbox();if(activeConversation===payload.new.conversation_id&&payload.new.sender_id!==currentUser.id){await markRead(activeConversation,payload.new.created_at);await refreshMessageStatuses()}}).subscribe();
+}
+function subscribeToReadChanges(){
+ if(readSubscription)supabase.removeChannel(readSubscription);
+ readSubscription=supabase.channel('guan-read-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'conversation_reads'},async()=>{await loadInbox();await refreshMessageStatuses()}).subscribe();
+}
+$('addContactForm').addEventListener('submit',async e=>{
+ e.preventDefault();let username=$('contactUsername').value.trim();say('contactMessage','');if(!validUsername(username)){say('contactMessage','Enter a valid username.','error');return}busy('findButton',true,'Find account');
+ try{let{data:p,error}=await supabase.from('profiles').select('id,username').ilike('username',username).maybeSingle();if(error)throw error;if(!p){say('contactMessage','No GUAN account found with that username.','error');return}if(p.id===currentUser.id){say('contactMessage',"You can't add your own account.",'error');return}
+ let{error:ae}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:p.id});if(ae){if(ae.code==='23505'){say('contactMessage','This person is already in your contacts.','error');return}throw ae}
+ say('contactMessage','Contact added successfully. You can now message them.','success');$('contactUsername').value='';await loadContacts();renderInbox();
+ }catch(err){say('contactMessage',err.message,'error')}finally{busy('findButton',false,'Find account')}
+});
+async function openChat(person,existingId=null,item=null){
+ if(!person||!currentUser)return;activePerson=person;activeChatRow=item;activeConversation=existingId;
+ $('chatName').textContent=person.username;$('chatUsername').textContent=person.username;$('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();$('chatMessages').innerHTML='';say('chatError','');$('chatScreen').classList.add('open');
+ await applyChatWallpaper();
+ let incoming=item?.requestStatus==='pending'&&item?.requestedBy!==currentUser.id;$('requestActions').style.display=incoming?'flex':'none';$('sendForm').style.display=incoming?'none':'flex';
+ try{if(existingId){await loadMessages();subscribeToMessages()}else{$('chatMessages').innerHTML='<div class="statusEmpty">Send your first message to start this conversation.</div>'}}catch(err){say('chatError','Could not open conversation: '+err.message,'error')}
+}
+async function acceptRequest(){if(!activeConversation)return;let{error}=await supabase.from('conversations').update({request_status:'accepted'}).eq('id',activeConversation);if(error){say('chatError','Could not accept request: '+error.message,'error');return}$('requestActions').style.display='none';$('sendForm').style.display='flex';await loadInbox();await loadMessages();subscribeToMessages()}
+async function blockRequest(){if(!activeConversation)return;if(!confirm('Block this message request?'))return;let{error}=await supabase.from('conversations').update({request_status:'blocked'}).eq('id',activeConversation);if(error){say('chatError','Could not block request: '+error.message,'error');return}$('chatScreen').classList.remove('open');activeConversation=null;activePerson=null;await loadInbox()}
+$('acceptRequest').onclick=acceptRequest;$('blockRequest').onclick=blockRequest;
+async function loadMessages(){
+ if(!activeConversation)return;let{data,error}=await supabase.from('messages').select('id,sender_id,content,created_at').eq('conversation_id',activeConversation).order('created_at',{ascending:true});if(error)throw error;$('chatMessages').innerHTML='';(data||[]).forEach(addMessageBubble);let incoming=(data||[]).filter(m=>m.sender_id!==currentUser.id);if(incoming.length)await markRead(activeConversation,incoming[incoming.length-1].created_at);await refreshMessageStatuses();scrollMessages();
+}
+function addMessageBubble(m){
+ if($('chatMessages').querySelector('[data-message-id="'+m.id+'"]'))return;let b=document.createElement('div');b.className='bubble '+(m.sender_id===currentUser.id?'mine':'');b.dataset.messageId=m.id;let content=document.createElement('div');content.textContent=m.content;let t=document.createElement('div');t.className='time';t.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});b.append(content,t);$('chatMessages').append(b);scrollMessages();
+}
+async function refreshMessageStatuses(){
+ if(!activeConversation||!activePerson)return;try{let read=await getReadRow(activeConversation,activePerson.id);let r=await supabase.from('messages').select('id,created_at').eq('conversation_id',activeConversation).eq('sender_id',currentUser.id);if(r.error)throw r.error;(r.data||[]).forEach(m=>{let b=$('chatMessages').querySelector('[data-message-id="'+m.id+'"]');if(!b)return;let t=b.querySelector('.tick');if(!t){t=document.createElement('span');t.className='tick';b.querySelector('.time').append(t)}let seen=ms(read?.last_read_at)>=ms(m.created_at),delivered=ms(read?.last_delivered_at)>=ms(m.created_at);t.className='tick '+(seen?'seen':'');t.textContent=seen?'✓✓':delivered?'✓✓':'✓';t.title=seen?'Seen':delivered?'Delivered':'Sent'})}catch(err){console.error('Tick status:',err)}
+}
+function scrollMessages(){$('chatMessages').scrollTop=$('chatMessages').scrollHeight}
+function subscribeToMessages(){
+ if(messageSubscription)supabase.removeChannel(messageSubscription);
+ messageSubscription=supabase.channel('chat-'+activeConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+activeConversation},async payload=>{if(payload.new.conversation_id!==activeConversation)return;addMessageBubble(payload.new);if(payload.new.sender_id!==currentUser.id)await markRead(activeConversation,payload.new.created_at);await loadInbox();await refreshMessageStatuses()}).subscribe();
+}
+$('sendForm').addEventListener('submit',async e=>{
+ e.preventDefault();let content=$('messageInput').value.trim();if(!content||!activePerson||!currentUser)return;busy('sendButton',true,'➤');
+ try{
+  if(!activeConversation){let first=currentUser.id<activePerson.id?currentUser.id:activePerson.id,second=currentUser.id<activePerson.id?activePerson.id:currentUser.id;let made=await supabase.from('conversations').insert({user_one:first,user_two:second,requested_by:currentUser.id,request_status:'pending'}).select('id,user_one,user_two,requested_by,request_status').single();if(made.error)throw made.error;activeConversation=made.data.id;activeChatRow={...made.data};subscribeToMessages()}
+  let{data,error}=await supabase.from('messages').insert({conversation_id:activeConversation,sender_id:currentUser.id,content}).select('id,sender_id,content,created_at').single();if(error)throw error;$('messageInput').value='';$('chatMessages').querySelector('.statusEmpty')?.remove();addMessageBubble(data);await loadInbox();await refreshMessageStatuses();
+ }catch(err){say('chatError','Message not sent: '+err.message,'error')}finally{busy('sendButton',false,'➤')}
+});
+$('backToHome').onclick=()=>{$('chatScreen').classList.remove('open');activeConversation=null;activePerson=null;activeChatRow=null;if(messageSubscription){supabase.removeChannel(messageSubscription);messageSubscription=null}loadInbox()};
+$('addButton').onclick=()=>{$('addPanel').style.display='block';$('accountPanel').style.display='none';$('settingsPanel').style.display='none';$('addPanel').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('contactUsername').focus(),150)};
+$('closeAddButton').onclick=()=>$('addPanel').style.display='none';
+$('profileButton').onclick=()=>{$('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';$('addPanel').style.display='none';$('settingsPanel').style.display='none'};
+function setTab(tab){
+ document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ $('contactList').style.display=tab==='chats'?'flex':'none';$('emptyState').style.display=tab==='chats'&&inbox.length===0&&contacts.length===0?'block':'none';$('chatSearch').style.display=tab==='chats'||tab==='connect'?'block':'none';$('connectPanel').style.display=tab==='connect'?'block':'none';$('homeHeading').textContent=tab==='chats'?'Messages':'';$('accountPanel').style.display='none';$('settingsPanel').style.display=tab==='settings'?'block':'none';$('addPanel').style.display='none';closeSettingsSub();if(tab==='status')openStatus();if(tab==='connect')renderContacts();
+}
+document.querySelectorAll('.navBtn').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('settingsStatusButton').onclick=openStatus;
+$('settingsLogoutButton').onclick=()=>logout();
+$('logoutButton').onclick=()=>logout();
 
-  @keyframes guanGlassShimmer {
-    to {left:150%}
+/* Status features */
+function statusError(msg){say('statusMessage',msg,'error')}
+function statusAge(ts){let n=Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/60000));return n<60?n+'m ago':n<1440?Math.floor(n/60)+'h ago':'Expired'}
+function escapeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mediaIsVideo(type){return String(type||'').startsWith('video/')}
+async function getStatusMediaUrl(path){if(!path)return null;let{data,error}=await supabase.storage.from('guan-status').createSignedUrl(path,3600);if(error)throw error;return data.signedUrl}
+function openStatusViewer(st,username,url){
+ $('statusViewerName').textContent=username||'Status';$('statusViewerTime').textContent=statusAge(st.created_at);$('statusViewerCaption').textContent=st.content||'';$('statusViewerMedia').innerHTML='';
+ if(url){let el;if(mediaIsVideo(st.media_type)){el=document.createElement('video');el.controls=true;el.autoplay=true;el.playsInline=true}else{el=document.createElement('img');el.alt='Status photo'}el.src=url;el.className='statusViewerContent';$('statusViewerMedia').append(el)}
+ $('statusViewerScreen').classList.add('open');
+}
+function closeStatusViewer(){$('statusViewerScreen').classList.remove('open');let v=$('statusViewerMedia').querySelector('video');if(v)v.pause();$('statusViewerMedia').innerHTML=''}
+$('closeStatusViewer').onclick=closeStatusViewer;
+async function openStatus(){if(!currentUser)return;$('statusScreen').classList.add('open');$('savedStatusArea').style.display='none';$('statusFeed').style.display='block';$('statusMenu').style.display='none';$('statusForm').reset();$('statusFileName').textContent='No media selected';say('statusMessage','');await loadStatusFeed()}
+$('openStatusButton').onclick=openStatus;$('closeStatus').onclick=()=>$('statusScreen').classList.remove('open');$('statusMenuButton').onclick=()=>$('statusMenu').style.display=$('statusMenu').style.display==='block'?'none':'block';
+$('statusFileInput').addEventListener('change',()=>{let f=$('statusFileInput').files[0];$('statusFileName').textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':'No media selected'});
+async function loadStatusFeed(){
+ if(!currentUser)return;
+ try{
+  let{data:acceptedChats,error:chatErr}=await supabase.from('conversations').select('user_one,user_two').eq('request_status','accepted').or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);if(chatErr)throw chatErr;
+  let conversationFriends=(acceptedChats||[]).map(c=>c.user_one===currentUser.id?c.user_two:c.user_one),friendIds=[...new Set([...contacts.map(c=>c.contact_id),...conversationFriends])],allowed=[currentUser.id,...friendIds],cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+  let{data,error}=await supabase.from('statuses').select('id,user_id,content,created_at,media_path,media_type').in('user_id',allowed).gt('created_at',cutoff).order('created_at',{ascending:false});if(error)throw error;
+  let rows=data||[],ids=[...new Set(rows.map(x=>x.user_id))],names={};if(ids.length){let pr=await supabase.from('profiles').select('id,username').in('id',ids);if(pr.error)throw pr.error;(pr.data||[]).forEach(x=>names[x.id]=x.username)}
+  let hidden=await supabase.from('status_hides').select('status_id').eq('user_id',currentUser.id);if(hidden.error)throw hidden.error;let hiddenIds=new Set((hidden.data||[]).map(x=>x.status_id));rows=rows.filter(x=>x.user_id===currentUser.id||!hiddenIds.has(x.id));
+  let mine=rows.filter(x=>x.user_id===currentUser.id),friends=rows.filter(x=>x.user_id!==currentUser.id);$('statusFeed').innerHTML='';
+  if(!rows.length){$('statusFeed').innerHTML='<div class="statusEmpty">No recent statuses yet. Post yours or check back when your friends share updates.</div>';return}
+  if(mine.length){let h=document.createElement('h3');h.textContent='My updates';$('statusFeed').append(h);for(let x of mine)await renderStatusCard(x,names[x.user_id]||'You',true)}
+  if(friends.length){let h=document.createElement('h3');h.textContent='Friends';$('statusFeed').append(h);for(let x of friends)await renderStatusCard(x,names[x.user_id]||'Friend',false)}
+ }catch(e){$('statusFeed').innerHTML='<div class="statusEmpty">Could not load statuses: '+escapeText(e.message)+'</div>'}
+}
+async function renderStatusCard(st,username,isMine){
+ if(!isMine){let viewed=await supabase.rpc('guan_record_status_view',{p_status_id:st.id});if(viewed.error)throw viewed.error}
+ let mediaUrl=st.media_path?await getStatusMediaUrl(st.media_path):null,card=document.createElement('article');card.className='statusCard';card.dataset.statusId=st.id;let metrics='';
+ if(isMine){
+  let[v,l]=await Promise.all([supabase.from('status_views').select('viewer_id,created_at').eq('status_id',st.id),supabase.from('status_likes').select('user_id').eq('status_id',st.id)]);
+  if(v.error)throw v.error;if(l.error)throw l.error;let viewers=v.data||[],likes=l.data||[],viewerNames={},personIds=[...new Set([...viewers.map(x=>x.viewer_id),...likes.map(x=>x.user_id)])];
+  if(personIds.length){let pr=await supabase.from('profiles').select('id,username').in('id',personIds);if(pr.error)throw pr.error;(pr.data||[]).forEach(p=>viewerNames[p.id]=p.username)}
+  metrics='<div class="statusMeta">'+viewers.length+' views · '+likes.length+' likes</div>'+(viewers.length?'<div class="statusViewer"><b>Viewed by:</b> '+viewers.map(x=>escapeText(viewerNames[x.viewer_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No views yet</div>')+(likes.length?'<div class="statusViewer"><b>Liked by:</b> '+likes.map(x=>escapeText(viewerNames[x.user_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No likes yet</div>');
+ }
+ card.innerHTML='<div class="statusRow"><div class="avatar">'+escapeText((username||'?')[0].toUpperCase())+'</div><div style="flex:1"><b>'+escapeText(isMine?'You':username)+'</b><div class="statusMeta">'+statusAge(st.created_at)+' · disappears after 24 hours</div></div></div>'+(mediaUrl?'<div class="statusMediaWrap"></div>':'')+(st.content?'<div class="statusText">'+escapeText(st.content)+'</div>':'')+metrics+'<div class="statusActions"></div>';
+ if(mediaUrl){let media;if(mediaIsVideo(st.media_type)){media=document.createElement('video');media.muted=true;media.playsInline=true;media.preload='metadata'}else{media=document.createElement('img');media.alt='Status media'}media.src=mediaUrl;media.className='statusMedia statusOpenMedia';media.onclick=()=>openStatusViewer(st,isMine?'You':username,mediaUrl);card.querySelector('.statusMediaWrap').append(media)}
+ if(!mediaUrl&&st.content){let text=card.querySelector('.statusText');text.style.cursor='pointer';text.onclick=()=>openStatusViewer(st,isMine?'You':username,null)}
+ let actions=card.querySelector('.statusActions');
+ if(isMine){let del=document.createElement('button');del.className='smallBtn';del.textContent='Delete';del.onclick=()=>deleteStatus(st.id);actions.append(del);let save=document.createElement('button');save.className='smallBtn';save.textContent='Save';save.onclick=()=>saveStatus(st.id);actions.append(save)}
+ else{
+  let{data:existing,error:likeCheck}=await supabase.from('status_likes').select('id').eq('status_id',st.id).eq('user_id',currentUser.id).maybeSingle();if(likeCheck)throw likeCheck;
+  let like=document.createElement('button');like.className='smallBtn';like.textContent=existing?'♥ Liked':'♡ Like';if(existing)like.style.background='#713bc0';like.onclick=()=>likeStatus(st.id,like);actions.append(like);
+  let hold=document.createElement('span');hold.className='statusMeta';hold.textContent='Touch and hold to hide';hold.style.margin='auto 0 auto auto';actions.append(hold);let timer;
+  card.addEventListener('touchstart',()=>{timer=setTimeout(()=>hideStatus(st.id),650)},{passive:true});['touchend','touchmove','touchcancel'].forEach(ev=>card.addEventListener(ev,()=>clearTimeout(timer),{passive:true}));card.addEventListener('contextmenu',e=>{e.preventDefault();hideStatus(st.id)});
+ }
+ $('statusFeed').append(card);
+}
+$('statusForm').addEventListener('submit',async e=>{
+ e.preventDefault();let content=$('statusContent').value.trim(),file=$('statusFileInput').files[0];if(!content&&!file){statusError('Write something or choose a photo/video first.');return}
+ if(file){let allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];if(!allowed.includes(file.type)){statusError('Choose a JPG, PNG, WEBP, GIF, MP4, WEBM or MOV file.');return}if(file.size>50*1024*1024){statusError('Your file is larger than 50 MB.');return}}
+ busy('postStatusButton',true,'Post status');let uploadedPath=null;
+ try{
+  let media_path=null,media_type=null;if(file){let ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,''),path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;let upload=await supabase.storage.from('guan-status').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(upload.error)throw upload.error;uploadedPath=path;media_path=path;media_type=file.type}
+  let{error}=await supabase.from('statuses').insert({user_id:currentUser.id,content,media_path,media_type});if(error)throw error;$('statusContent').value='';$('statusFileInput').value='';$('statusFileName').textContent='No media selected';say('statusMessage','Your status is live for 24 hours.','success');await loadStatusFeed();
+ }catch(err){if(uploadedPath)await supabase.storage.from('guan-status').remove([uploadedPath]);statusError('Could not post: '+err.message)}finally{busy('postStatusButton',false,'Post status')}
+});
+async function deleteStatus(id){
+ if(!confirm('Delete this status?'))return;try{let found=await supabase.from('statuses').select('media_path').eq('id',id).eq('user_id',currentUser.id).maybeSingle();if(found.error)throw found.error;if(found.data?.media_path){let removed=await supabase.storage.from('guan-status').remove([found.data.media_path]);if(removed.error)throw removed.error}let{error}=await supabase.from('statuses').delete().eq('id',id).eq('user_id',currentUser.id);if(error)throw error;await loadStatusFeed();say('statusMessage','Status deleted.','success')}catch(err){statusError('Could not delete status: '+err.message)}
+}
+async function saveStatus(id){let{error}=await supabase.from('status_saves').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});if(error){statusError(error.message);return}say('statusMessage','Saved to your status archive.','success')}
+async function likeStatus(id,button){
+ let{data:existing,error:check}=await supabase.from('status_likes').select('id').eq('status_id',id).eq('user_id',currentUser.id).maybeSingle();if(check){statusError(check.message);return}
+ if(existing){let{error}=await supabase.from('status_likes').delete().eq('id',existing.id);if(error){statusError(error.message);return}button.textContent='♡ Like';button.style.background=''}
+ else{let{error}=await supabase.from('status_likes').insert({status_id:id,user_id:currentUser.id});if(error){statusError(error.message);return}button.textContent='♥ Liked';button.style.background='#713bc0'}
+}
+async function hideStatus(id){let{error}=await supabase.from('status_hides').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});if(error){statusError(error.message);return}await loadStatusFeed()}
+$('savedStatusesButton').onclick=async()=>{
+ try{
+  $('statusFeed').style.display='none';$('savedStatusArea').style.display='block';$('statusMenu').style.display='none';$('savedStatusList').innerHTML='';
+  let{data,error}=await supabase.from('status_saves').select('status_id,statuses(id,user_id,content,created_at,media_path,media_type)').eq('user_id',currentUser.id).order('created_at',{ascending:false});if(error)throw error;
+  let saved=(data||[]).map(x=>x.statuses).filter(Boolean);if(!saved.length){$('savedStatusList').innerHTML='<div class="statusEmpty">No saved posts yet.</div>';return}
+  for(let st of saved){let card=document.createElement('div');card.className='statusCard';card.innerHTML='<div class="statusMeta">Saved post · '+statusAge(st.created_at)+'</div>'+(st.content?'<div class="statusText">'+escapeText(st.content)+'</div>':'')+'<div class="savedMedia"></div><button class="smallBtn">Remove from saved</button>';
+   if(st.media_path){let url=await getStatusMediaUrl(st.media_path),el;if(mediaIsVideo(st.media_type)){el=document.createElement('video');el.controls=true;el.playsInline=true}else{el=document.createElement('img');el.alt='Saved status'}el.src=url;el.className='statusMedia';card.querySelector('.savedMedia').append(el)}
+   card.querySelector('button').onclick=async()=>{let r=await supabase.from('status_saves').delete().eq('user_id',currentUser.id).eq('status_id',st.id);if(r.error)statusError(r.error.message);else card.remove()};$('savedStatusList').append(card);
   }
+ }catch(e){$('savedStatusList').textContent='Could not load saved posts: '+e.message}
+};
+function subscribeToStatuses(){
+ if(statusSubscription)supabase.removeChannel(statusSubscription);
+ statusSubscription=supabase.channel('guan-status-'+currentUser.id)
+ .on('postgres_changes',{event:'*',schema:'public',table:'statuses'},async()=>{if($('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')await loadStatusFeed()})
+ .on('postgres_changes',{event:'*',schema:'public',table:'status_views'},async()=>{if($('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')await loadStatusFeed()})
+ .on('postgres_changes',{event:'*',schema:'public',table:'status_likes'},async()=>{if($('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')await loadStatusFeed()}).subscribe();
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser&&$('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')loadStatusFeed()});
+window.addEventListener('focus',()=>{if(currentUser&&$('statusScreen').classList.contains('open')&&$('savedStatusArea').style.display==='none')loadStatusFeed()});
 
-body[data-theme="blue"] {
-  background:radial-gradient(ellipse at top,#173e70,#07101e 70%);
+async function logout(){
+ for(let ch of [presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);
+ presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;await supabase.auth.signOut();currentUser=null;document.body.dataset.theme='dark';contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;
+ $('chatScreen').classList.remove('open');$('statusScreen').classList.remove('open');closeStatusViewer();closeSettingsSub();$('accountPanel').style.display='none';$('settingsPanel').style.display='none';go('welcome');
 }
-body[data-theme="black"] {
-  background:radial-gradient(ellipse at top,#303039,#050506 70%);
+async function startApp(){
+ try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}
 }
-body[data-theme="oxblood"] {
-  background:radial-gradient(ellipse at top,#591d32,#160810 70%);
-}
-body[data-theme="sack-brown"] {
-  background:radial-gradient(ellipse at top,#76502f,#1d120a 70%);
-}
-body[data-theme="orange"] {
-  background:radial-gradient(ellipse at top,#9a4a18,#211006 70%);
-}
-
-body[data-theme="white-liquid"] .settingsPanel,
-body[data-theme="white-liquid"] .settingsSubpage,
-body[data-theme="white-liquid"] .settingsCard,
-body[data-theme="white-liquid"] .settingsRow,
-body[data-theme="white-liquid"] .themeChoice,
-body[data-theme="white-liquid"] .wallpaperPreview {
-  color:#171717;
-  background:linear-gradient(135deg,#ffffffed,#e6e6eddd);
-  border:1px solid #fff;
-  box-shadow:0 0 0 1px #0009,0 0 14px #0008,0 12px 30px #0004;
-}
-
-body[data-theme="white-liquid"] .settingsSubpage {
-  background:rgba(238,238,243,.97);
-}
-
-body[data-theme="white-liquid"] .settingsIcon {
-  background:#00000012;
-}
-
-body[data-theme="white-liquid"] .settingsRowText small {
-  color:#444;
-}
-
-:root {
-  --guan-blur:20px;
-}
+supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;document.body.dataset.theme='dark';go('welcome')}});
+startApp();
+</script>
+</body>
+</html>
