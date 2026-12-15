@@ -44,6 +44,7 @@ a{color:#c99bff;cursor:pointer}
 .status.online{color:#65e6a0}
 .preview{font-size:12px;color:#b8a8c8;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#8b4bd1;color:white;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.markUnread{border:1px solid #ffffff25;background:#ffffff12;color:#d9baff;border-radius:10px;padding:7px;font-size:10px;flex-shrink:0}
 .empty{text-align:center;padding:42px 20px;border:1px solid #ffffff15;border-radius:20px;background:#ffffff08}
 .empty p{max-width:260px;margin:auto}
 .panelExtra{display:none;margin-top:15px;padding:17px;border-radius:18px;background:#ffffff0c;border:1px solid #ffffff20}
@@ -284,7 +285,10 @@ async function loadContacts(){
  const {data,error}=await supabase.from('contacts')
   .select('id,contact_id,profiles!contacts_contact_id_fkey(id,username)')
   .eq('user_id',currentUser.id);
- if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}
+ if(error){
+  say('appMessage','Could not load contacts: '+error.message,'error');
+  return;
+ }
  contacts=data||[];
 }
 
@@ -318,6 +322,15 @@ async function markRead(cid,at){
   last_read_at:at,
   last_delivered_at:at
  });
+}
+
+/* Marking unread moves this user's read point back to the beginning.
+   Opening the conversation later updates it to the newest message. */
+async function markUnread(cid){
+ await saveReadRow(cid,{
+  last_read_at:'1970-01-01T00:00:00.000Z'
+ });
+ await loadInbox();
 }
 
 async function loadInbox(){
@@ -374,10 +387,13 @@ async function loadInbox(){
      .neq('sender_id',currentUser.id);
 
     if(ownRead?.last_read_at)q=q.gt('created_at',ownRead.last_read_at);
+
     const count=await q;
     if(count.error)throw count.error;
     unread=count.count||0;
-   }catch(err){console.error('Read status:',err)}
+   }catch(err){
+    console.error('Read status:',err);
+   }
 
    updated.push({
     conversationId:c.id,person,latest,unread,otherRead
@@ -443,6 +459,21 @@ function renderInbox(){
    row.append(badge);
   }
 
+  if(item.conversationId){
+   const unreadButton=document.createElement('button');
+   unreadButton.className='markUnread';
+   unreadButton.textContent='Mark unread';
+   unreadButton.onclick=async e=>{
+    e.stopPropagation();
+    try{
+     await markUnread(item.conversationId);
+    }catch(err){
+     say('appMessage','Could not mark unread: '+err.message,'error');
+    }
+   };
+   row.append(unreadButton);
+  }
+
   row.onclick=()=>openChat(p,item.conversationId);
   $('contactList').append(row);
  });
@@ -480,23 +511,30 @@ $('addContactForm').onsubmit=async e=>{
  e.preventDefault();
  const username=$('contactUsername').value.trim();
  say('contactMessage','');
+
  if(!validUsername(username)){
   say('contactMessage','Enter a valid username.','error');
   return;
  }
+
  busy('findButton',true,'Find account');
  try{
   const {data:p,error}=await supabase.from('profiles')
    .select('id,username').ilike('username',username).maybeSingle();
   if(error)throw error;
-  if(!p){say('contactMessage','No GUAN account found.','error');return}
+  if(!p){
+   say('contactMessage','No GUAN account found.','error');
+   return;
+  }
   if(p.id===currentUser.id){
    say('contactMessage',"You can't add your own account.",'error');
    return;
   }
+
   const {error:addError}=await supabase.from('contacts').insert({
    user_id:currentUser.id,contact_id:p.id
   });
+
   if(addError){
    if(addError.code==='23505'){
     say('contactMessage','This person is already in your contacts.','error');
@@ -504,16 +542,21 @@ $('addContactForm').onsubmit=async e=>{
    }
    throw addError;
   }
+
   say('contactMessage','Contact added successfully.','success');
   $('contactUsername').value='';
   await loadContacts();
   renderInbox();
- }catch(err){say('contactMessage',err.message,'error')}
- finally{busy('findButton',false,'Find account')}
+ }catch(err){
+  say('contactMessage',err.message,'error');
+ }finally{
+  busy('findButton',false,'Find account');
+ }
 };
 
 async function openChat(person,existingId=null){
  if(!person||!currentUser)return;
+
  activePerson=person;
  $('chatName').textContent=person.username;
  $('chatUsername').textContent=person.username;
@@ -564,6 +607,7 @@ async function loadMessages(){
  if(incoming.length){
   await markRead(activeConversation,incoming[incoming.length-1].created_at);
  }
+
  await refreshMessageStatuses();
  scrollMessages();
 }
@@ -592,6 +636,7 @@ function addMessageBubble(msg){
 
 async function refreshMessageStatuses(){
  if(!activeConversation||!activePerson)return;
+
  try{
   const otherRead=await getReadRow(activeConversation,activePerson.id);
   const {data,error}=await supabase.from('messages')
@@ -618,7 +663,9 @@ async function refreshMessageStatuses(){
    tick.textContent=seen?'✓✓':delivered?'✓✓':'✓';
    tick.title=seen?'Seen':delivered?'Delivered':'Sent';
   });
- }catch(err){console.error('Tick update:',err)}
+ }catch(err){
+  console.error('Tick update:',err);
+ }
 }
 
 function scrollMessages(){
@@ -627,16 +674,20 @@ function scrollMessages(){
 
 function subscribeToMessages(){
  if(messageSubscription)supabase.removeChannel(messageSubscription);
+
  messageSubscription=supabase.channel('chat-'+activeConversation)
   .on('postgres_changes',{
    event:'INSERT',schema:'public',table:'messages',
    filter:'conversation_id=eq.'+activeConversation
   },async payload=>{
    if(payload.new.conversation_id!==activeConversation)return;
+
    addMessageBubble(payload.new);
+
    if(payload.new.sender_id!==currentUser.id){
     await markRead(activeConversation,payload.new.created_at);
    }
+
    await loadInbox();
    await refreshMessageStatuses();
   }).subscribe();
@@ -656,6 +707,7 @@ $('sendForm').onsubmit=async e=>{
   }).select('id,sender_id,content,created_at').single();
 
   if(error)throw error;
+
   $('messageInput').value='';
   addMessageBubble(data);
   await loadInbox();
@@ -671,10 +723,12 @@ $('backToHome').onclick=()=>{
  $('chatScreen').classList.remove('open');
  activeConversation=null;
  activePerson=null;
+
  if(messageSubscription){
   supabase.removeChannel(messageSubscription);
   messageSubscription=null;
  }
+
  loadInbox();
 };
 
@@ -682,7 +736,9 @@ $('addButton').onclick=()=>{
  $('addPanel').style.display='block';
  $('accountPanel').style.display='none';
 };
+
 $('closeAddButton').onclick=()=>$('addPanel').style.display='none';
+
 $('profileButton').onclick=()=>{
  $('accountPanel').style.display=
   $('accountPanel').style.display==='block'?'none':'block';
@@ -695,17 +751,21 @@ $('logoutButton').onclick=async()=>{
  ]){
   if(channel)await supabase.removeChannel(channel);
  }
+
  presenceChannel=null;
  inboxSubscription=null;
  messageSubscription=null;
  readSubscription=null;
+
  await supabase.auth.signOut();
+
  currentUser=null;
  contacts=[];
  inbox=[];
  onlineUsers=new Set();
  activeConversation=null;
  activePerson=null;
+
  $('chatScreen').classList.remove('open');
  $('accountPanel').style.display='none';
  go('welcome');
@@ -716,7 +776,9 @@ async function startApp(){
   const {data,error}=await supabase.auth.getSession();
   if(error)throw error;
   if(data.session)await showAccount(data.session);
- }catch(err){console.error('GUAN session error:',err)}
+ }catch(err){
+  console.error('GUAN session error:',err);
+ }
 }
 
 supabase.auth.onAuthStateChange(event=>{
