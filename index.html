@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -466,7 +467,8 @@ async function showAccount(session){
 }
 async function startPresence(){
  if(presenceChannel)await supabase.removeChannel(presenceChannel);
- presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}});
+ /* Corrected presence channel configuration */
+ presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}}});
  presenceChannel.on('presence',{event:'sync'},()=>{onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));renderInbox()}).subscribe(async s=>{if(s==='SUBSCRIBED')await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})});
 }
 async function loadContacts(){
