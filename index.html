@@ -28,13 +28,17 @@ button:disabled{opacity:.5}
 a{color:#c99bff;cursor:pointer}
 .message{font-size:13px;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}
 .error{color:#ff9eae}.success{color:#a9edc2}
-.home{max-width:520px;margin:auto;padding:18px}
-.header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}
+.home{max-width:520px;margin:auto;padding:18px 18px 105px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 20px}
 .profile,.add{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff25;background:#ffffff12;color:white}
 .profile{border-radius:50%;background:#59368a;font-weight:bold}
 .homeLogo{font-size:27px;font-weight:800;letter-spacing:2px;text-shadow:0 0 15px #8c55ff}
 .add{font-size:27px}
-.section{font-size:21px;font-weight:bold;margin:22px 0 15px}
+#chatSearch{margin:0 0 17px}
+.topTabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 14px}
+.topTab{flex:1;white-space:nowrap;padding:12px 9px;border-radius:13px;border:1px solid #ffffff18;background:#ffffff0b;color:#cbb8df;font-size:12px}
+.topTab.active{background:linear-gradient(110deg,#713bc0,#a15bea);color:white;border-color:transparent}
+.section{font-size:21px;font-weight:bold;margin:18px 0 15px}
 .contactList{display:flex;flex-direction:column;gap:10px}
 .contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .contact.selected{border:1px solid #b77aff;background:#8b4bd126}
@@ -50,6 +54,20 @@ a{color:#c99bff;cursor:pointer}
 .empty{text-align:center;padding:42px 20px;border:1px solid #ffffff15;border-radius:20px;background:#ffffff08}
 .empty p{max-width:260px;margin:auto}
 .panelExtra{display:none;margin-top:15px;padding:17px;border-radius:18px;background:#ffffff0c;border:1px solid #ffffff20}
+.bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#160e24ed;border-top:1px solid #ffffff20;backdrop-filter:blur(20px);z-index:8}
+.navButton{border:0;background:transparent;color:#a99ab8;padding:8px 2px;border-radius:12px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.navButton .navIcon{font-size:20px}
+.navButton.active{color:#d5aaff;background:#8248c426}
+.viewPanel{padding:23px 19px;border-radius:20px;background:#ffffff0b;border:1px solid #ffffff18;margin-top:12px}
+.viewPanel h2{margin:0 0 8px;font-size:20px}
+.featureCard{padding:17px;margin-top:12px;border-radius:16px;background:#ffffff0c;border:1px solid #ffffff18}
+.featureCard strong{display:block;margin-bottom:6px}
+.featureCard p{margin:0;font-size:13px}
+.coming{display:inline-block;margin-top:10px;padding:5px 9px;border-radius:20px;background:#ffffff12;color:#c9b5df;font-size:11px}
+#selectionBar{display:none;margin:0 0 14px;padding:11px;border-radius:13px;background:#713bc033;border:1px solid #ffffff20;align-items:center;justify-content:space-between;gap:8px}
+#selectionBar button{padding:9px 12px}
+.selectionActions{display:flex;gap:6px;flex-wrap:wrap}
+.smallButton{border:1px solid #ffffff20;background:#ffffff12;color:white;border-radius:10px;font-size:12px}
 .chat{display:none;position:fixed;inset:0;z-index:5;background:#10091f;max-width:520px;margin:auto;flex-direction:column}
 .chat.open{display:flex}
 .chatHeader{display:flex;align-items:center;gap:12px;padding:15px;background:#ffffff0c;border-bottom:1px solid #ffffff15}
@@ -71,10 +89,6 @@ a{color:#c99bff;cursor:pointer}
 .menuOption:active{background:#ffffff18}
 .menuOption.danger{color:#ff9eae}
 .menuOption.cancel{color:#bba9d0;text-align:center;border-top:1px solid #ffffff15;margin-top:8px}
-#selectionBar{display:none;margin:12px 0;padding:12px;border-radius:13px;background:#713bc033;border:1px solid #ffffff20;font-size:13px}
-#filterRow{display:flex;gap:8px;margin-top:12px}
-.filterButton{flex:1;padding:10px;border-radius:12px;border:1px solid #ffffff20;background:#ffffff0c;color:#cbb8df;font-size:12px}
-.filterButton.active{background:#713bc0;color:white}
 </style>
 </head>
 <body>
@@ -130,28 +144,92 @@ a{color:#c99bff;cursor:pointer}
   <div class="homeLogo">GUAN</div>
   <button class="add" id="addButton">+</button>
  </header>
- <input id="chatSearch" type="search" placeholder="Search conversations and contacts">
- <div id="filterRow">
-  <button class="filterButton active" data-filter="all">All chats</button>
-  <button class="filterButton" data-filter="unread">Unread</button>
-  <button class="filterButton" data-filter="favorites">Favorites</button>
-  <button class="filterButton" data-filter="blocked">Blocked</button>
+
+ <div id="chatsView">
+  <input id="chatSearch" type="search" placeholder="Search conversations and contacts">
+  <div class="topTabs">
+   <button class="topTab active" data-chat-tab="favorites">★ Favourite</button>
+   <button class="topTab" data-chat-tab="private">Private Chat</button>
+   <button class="topTab" data-chat-tab="community">Community Chat</button>
+  </div>
+  <div id="selectionBar">
+   <span id="selectionCount">0 selected</span>
+   <div class="selectionActions">
+    <button class="smallButton" id="selectionFavorite">★ Favourite</button>
+    <button class="smallButton" id="selectionUnread">Mark unread</button>
+    <button class="smallButton" id="selectionDelete">Delete</button>
+    <button class="smallButton" id="clearSelection">Cancel</button>
+   </div>
+  </div>
+  <div class="section" id="chatSectionTitle">Favourite</div>
+  <div id="contactList" class="contactList"></div>
+  <div id="emptyState" class="empty">
+   <h3>Your space starts here</h3>
+   <p>Your conversations will appear here when someone messages you or you start a chat.</p>
+  </div>
+  <div id="communityEmpty" class="empty" style="display:none">
+   <h3>Community Chat</h3>
+   <p>Community conversations are coming soon to GUAN.</p>
+   <span class="coming">Coming soon</span>
+  </div>
  </div>
- <div id="selectionBar">
-  <span id="selectionCount">0 selected</span>
-  <button class="filterButton" id="clearSelection">Clear selection</button>
+
+ <div id="statusView" style="display:none">
+  <div class="section">Status</div>
+  <div class="viewPanel">
+   <h2>GUAN Status</h2>
+   <p>Share moments and see updates from your contacts.</p>
+   <span class="coming">Coming soon</span>
+  </div>
  </div>
- <div class="section">Messages</div>
- <div id="contactList" class="contactList"></div>
- <div id="emptyState" class="empty">
-  <h3>Your space starts here</h3>
-  <p>Your conversations will appear here when someone messages you or you start a chat.</p>
+
+ <div id="connectView" style="display:none">
+  <div class="section">Connect</div>
+  <div class="viewPanel">
+   <h2>Stay connected</h2>
+   <p>Choose how you want to connect with people on GUAN.</p>
+   <div class="featureCard">
+    <strong>☎ Voice Calls</strong>
+    <p>Make private voice calls with your contacts.</p>
+    <span class="coming">Coming soon</span>
+   </div>
+   <div class="featureCard">
+    <strong>▣ Video Calls</strong>
+    <p>See and talk to the people who matter.</p>
+    <span class="coming">Coming soon</span>
+   </div>
+   <div class="featureCard">
+    <strong>◎ Community Calls</strong>
+    <p>Connect with people together in community calls.</p>
+    <span class="coming">Coming soon</span>
+   </div>
+  </div>
  </div>
+
+ <div id="settingsView" style="display:none">
+  <div class="section">Settings</div>
+  <div class="viewPanel">
+   <h2>Your account</h2>
+   <p id="settingsEmail"></p>
+   <div class="featureCard">
+    <strong>Account and security</strong>
+    <p>Manage your GUAN account.</p>
+   </div>
+   <div class="featureCard">
+    <strong>Privacy</strong>
+    <p>Your private conversations are not visible to other users.</p>
+   </div>
+   <button class="primary secondary" id="settingsLogout">Log Out</button>
+   <div id="settingsMessage" class="message"></div>
+  </div>
+ </div>
+
  <div id="accountPanel" class="panelExtra">
   <p id="accountEmail"></p>
   <button class="primary secondary" id="logoutButton">Log Out</button>
   <div id="appMessage" class="message"></div>
  </div>
+
  <div id="addPanel" class="panelExtra">
   <h3>Add a contact</h3>
   <p>Enter their exact GUAN username.</p>
@@ -163,6 +241,13 @@ a{color:#c99bff;cursor:pointer}
   <button class="primary secondary" id="closeAddButton">Close</button>
  </div>
 </section>
+
+<nav id="bottomNav" class="bottomNav" style="display:none">
+ <button class="navButton active" data-view="chatsView"><span class="navIcon">▤</span>Chats</button>
+ <button class="navButton" data-view="statusView"><span class="navIcon">◷</span>Status</button>
+ <button class="navButton" data-view="connectView"><span class="navIcon">⌁</span>Connect</button>
+ <button class="navButton" data-view="settingsView"><span class="navIcon">⚙</span>Settings</button>
+</nav>
 
 <div id="chatScreen" class="chat">
  <header class="chatHeader">
@@ -207,12 +292,14 @@ let messageSubscription=null,inboxSubscription=null;
 let presenceChannel=null,readSubscription=null;
 let onlineUsers=new Set(),settings={};
 let menuItem=null,longPressTimer=null,longPressTriggered=false;
-let currentFilter='all';
+let currentChatTab='favorites';
+let currentMainView='chatsView';
 
 function go(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  $(id).classList.add('active');
  $('authArea').style.display=id==='homePage'?'none':'block';
+ $('bottomNav').style.display=id==='homePage'?'grid':'none';
 }
 function say(id,text,type=''){
  $(id).textContent=text;
@@ -229,6 +316,7 @@ function setting(cid){
   is_deleted:false,is_blocked:false,is_favorite:false,is_selected:false
  };
 }
+
 $('getStarted').onclick=()=>go('register');
 $('goLogin').onclick=e=>{e.preventDefault();go('login')};
 $('backWelcome').onclick=e=>{e.preventDefault();go('welcome')};
@@ -290,8 +378,10 @@ $('loginForm').onsubmit=async e=>{
 async function showAccount(session){
  currentUser=session.user;
  $('accountEmail').textContent=currentUser.email||'Your account';
+ $('settingsEmail').textContent=currentUser.email||'Your account';
  $('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
  go('homePage');
+ switchMainView('chatsView');
  await startPresence();
  await loadContacts();
  await loadSettings();
@@ -299,6 +389,23 @@ async function showAccount(session){
  subscribeToInboxChanges();
  subscribeToReadChanges();
 }
+
+function switchMainView(view){
+ currentMainView=view;
+ ['chatsView','statusView','connectView','settingsView'].forEach(id=>{
+  $(id).style.display=id===view?'block':'none';
+ });
+ document.querySelectorAll('.navButton').forEach(b=>{
+  b.classList.toggle('active',b.dataset.view===view);
+ });
+ $('addButton').style.display=view==='chatsView'?'block':'none';
+ $('chatSearch').style.display=view==='chatsView'?'block':'none';
+ $('accountPanel').style.display='none';
+ $('addPanel').style.display='none';
+}
+document.querySelectorAll('.navButton').forEach(button=>{
+ button.onclick=()=>switchMainView(button.dataset.view);
+});
 
 async function startPresence(){
  if(presenceChannel)await supabase.removeChannel(presenceChannel);
@@ -436,6 +543,12 @@ async function loadInbox(){
  }catch(err){say('appMessage','Could not load messages: '+err.message,'error')}
 }
 
+function updateSelectionBar(){
+ const selected=inbox.filter(x=>setting(x.conversationId).is_selected).length;
+ $('selectionBar').style.display=selected?'flex':'none';
+ $('selectionCount').textContent=selected+' selected';
+}
+
 function renderInbox(){
  const query=$('chatSearch').value.trim().toLowerCase();
  const ids=new Set(inbox.map(x=>x.person.id));
@@ -444,25 +557,38 @@ function renderInbox(){
   ...contacts.filter(c=>c.profiles&&!ids.has(c.profiles.id))
    .map(c=>({conversationId:null,person:c.profiles,latest:null,unread:0}))
  ];
+ $('contactList').innerHTML='';
+ $('emptyState').style.display='none';
+ $('communityEmpty').style.display='none';
+
+ if(currentChatTab==='community'){
+  $('contactList').style.display='none';
+  $('communityEmpty').style.display='block';
+  $('chatSectionTitle').textContent='Community Chat';
+  updateSelectionBar();
+  return;
+ }
+ $('contactList').style.display='flex';
+
  let shown=all.filter(x=>(x.person.username||'').toLowerCase().includes(query));
  shown=shown.filter(x=>{
-  if(!x.conversationId)return currentFilter==='all';
+  if(!x.conversationId)return currentChatTab==='private';
   const s=setting(x.conversationId);
-  if(currentFilter==='unread')return x.unread>0;
-  if(currentFilter==='favorites')return s.is_favorite&&!s.is_deleted&&!s.is_blocked;
-  if(currentFilter==='blocked')return s.is_blocked;
-  return !s.is_deleted&&!s.is_blocked;
+  if(s.is_deleted||s.is_blocked)return false;
+  if(currentChatTab==='favorites')return !!s.is_favorite;
+  return true;
  });
  shown.sort((a,b)=>{
   const af=a.conversationId&&setting(a.conversationId).is_favorite?1:0;
   const bf=b.conversationId&&setting(b.conversationId).is_favorite?1:0;
   return bf-af||ms(b.latest?.created_at)-ms(a.latest?.created_at);
  });
- $('contactList').innerHTML='';
+ $('chatSectionTitle').textContent=currentChatTab==='favorites'?'Favourite':'Private Chat';
  $('emptyState').style.display=shown.length?'none':'block';
- $('selectionBar').style.display=inbox.some(x=>setting(x.conversationId).is_selected)?'block':'none';
- const selected=inbox.filter(x=>setting(x.conversationId).is_selected).length;
- $('selectionCount').textContent=selected+' selected';
+ $('emptyState').querySelector('h3').textContent=
+  currentChatTab==='favorites'?'No favourites yet':'Your space starts here';
+ $('emptyState').querySelector('p').textContent=
+  currentChatTab==='favorites'?'Long-press a conversation and add it to your favourites.':'Your conversations will appear here when someone messages you or you start a chat.';
 
  shown.forEach(item=>{
   const p=item.person;
@@ -506,15 +632,27 @@ function renderInbox(){
   attachLongPress(row,item);
   row.onclick=()=>{
    if(longPressTriggered){longPressTriggered=false;return}
-   if(s.is_selected&&currentFilter==='all'){
-    saveSetting(item.conversationId,{is_selected:false}).then(loadInbox);
+   const selectedCount=inbox.filter(x=>setting(x.conversationId).is_selected).length;
+   if(selectedCount>0){
+    if(item.conversationId){
+     saveSetting(item.conversationId,{is_selected:!setting(item.conversationId).is_selected}).then(loadInbox);
+    }
     return;
    }
    openChat(p,item.conversationId);
   };
   $('contactList').append(row);
  });
+ updateSelectionBar();
 }
+
+document.querySelectorAll('[data-chat-tab]').forEach(button=>{
+ button.onclick=()=>{
+  currentChatTab=button.dataset.chatTab;
+  document.querySelectorAll('[data-chat-tab]').forEach(b=>b.classList.toggle('active',b===button));
+  renderInbox();
+ };
+});
 
 function attachLongPress(element,item){
  const start=()=>{
@@ -522,7 +660,11 @@ function attachLongPress(element,item){
   clearTimeout(longPressTimer);
   longPressTimer=setTimeout(()=>{
    longPressTriggered=true;
-   showChatMenu(item);
+   if(item.conversationId){
+    saveSetting(item.conversationId,{is_selected:true}).then(loadInbox);
+   }else{
+    showChatMenu(item);
+   }
   },550);
  };
  const cancel=()=>clearTimeout(longPressTimer);
@@ -534,7 +676,11 @@ function attachLongPress(element,item){
  element.addEventListener('mouseup',cancel);
  element.addEventListener('mouseleave',cancel);
  element.addEventListener('contextmenu',e=>{
-  e.preventDefault();longPressTriggered=true;showChatMenu(item);
+  e.preventDefault();
+  if(item.conversationId){
+   longPressTriggered=true;
+   saveSetting(item.conversationId,{is_selected:true}).then(loadInbox);
+  }
  });
 }
 
@@ -602,23 +748,48 @@ $('menuDelete').onclick=async()=>{
  }catch(err){say('appMessage',err.message,'error');closeChatMenu()}
 };
 
-$('chatSearch').oninput=renderInbox;
-document.querySelectorAll('.filterButton[data-filter]').forEach(button=>{
- button.onclick=()=>{
-  currentFilter=button.dataset.filter;
-  document.querySelectorAll('.filterButton[data-filter]').forEach(b=>b.classList.toggle('active',b===button));
-  renderInbox();
- };
-});
-$('clearSelection').onclick=async()=>{
+$('selectionFavorite').onclick=async()=>{
+ const selected=inbox.filter(x=>setting(x.conversationId).is_selected);
  try{
-  for(const item of inbox){
-   if(setting(item.conversationId).is_selected)
-    await saveSetting(item.conversationId,{is_selected:false});
+  for(const item of selected){
+   await saveSetting(item.conversationId,{is_favorite:true,is_selected:false});
   }
   await loadInbox();
  }catch(err){say('appMessage',err.message,'error')}
 };
+$('selectionUnread').onclick=async()=>{
+ const selected=inbox.filter(x=>setting(x.conversationId).is_selected);
+ try{
+  for(const item of selected){
+   await markUnread(item.conversationId);
+   await saveSetting(item.conversationId,{is_selected:false});
+  }
+  await loadInbox();
+ }catch(err){say('appMessage',err.message,'error')}
+};
+$('selectionDelete').onclick=async()=>{
+ const selected=inbox.filter(x=>setting(x.conversationId).is_selected);
+ if(!selected.length)return;
+ if(!confirm('Remove '+selected.length+' selected conversation(s) from your inbox?'))return;
+ try{
+  for(const item of selected){
+   await saveSetting(item.conversationId,{is_deleted:true,is_selected:false});
+  }
+  await loadInbox();
+ }catch(err){say('appMessage',err.message,'error')}
+};
+$('clearSelection').onclick=async()=>{
+ try{
+  for(const item of inbox){
+   if(item.conversationId&&setting(item.conversationId).is_selected){
+    await saveSetting(item.conversationId,{is_selected:false});
+   }
+  }
+  await loadInbox();
+ }catch(err){say('appMessage',err.message,'error')}
+};
+
+$('chatSearch').oninput=renderInbox;
 
 function subscribeToInboxChanges(){
  if(inboxSubscription)supabase.removeChannel(inboxSubscription);
@@ -814,7 +985,7 @@ $('profileButton').onclick=()=>{
  $('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';
  $('addPanel').style.display='none';
 };
-$('logoutButton').onclick=async()=>{
+async function logout(){
  for(const channel of [presenceChannel,inboxSubscription,messageSubscription,readSubscription]){
   if(channel)await supabase.removeChannel(channel);
  }
@@ -825,7 +996,10 @@ $('logoutButton').onclick=async()=>{
  $('chatScreen').classList.remove('open');
  $('accountPanel').style.display='none';
  go('welcome');
-};
+}
+$('logoutButton').onclick=logout;
+$('settingsLogout').onclick=logout;
+
 async function startApp(){
  try{
   const {data,error}=await supabase.auth.getSession();
