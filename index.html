@@ -36,7 +36,8 @@ a{color:#c99bff;cursor:pointer}
 .add{font-size:27px}
 .section{font-size:21px;font-weight:bold;margin:22px 0 15px}
 .contactList{display:flex;flex-direction:column;gap:10px}
-.contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12}
+.contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.contact.selected{border:1px solid #b77aff;background:#8b4bd126}
 .avatar{width:43px;height:43px;border-radius:50%;background:#503276;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 .contactInfo{flex:1;min-width:0}
 .username{font-size:13px;color:#bda9d5;margin-top:4px}
@@ -44,7 +45,8 @@ a{color:#c99bff;cursor:pointer}
 .status.online{color:#65e6a0}
 .preview{font-size:12px;color:#b8a8c8;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#8b4bd1;color:white;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center}
-.markUnread{border:1px solid #ffffff25;background:#ffffff12;color:#d9baff;border-radius:10px;padding:7px;font-size:10px;flex-shrink:0}
+.favorite{color:#ffd66b;font-size:17px}
+.selectedMark{color:#c99bff;font-size:19px}
 .empty{text-align:center;padding:42px 20px;border:1px solid #ffffff15;border-radius:20px;background:#ffffff08}
 .empty p{max-width:260px;margin:auto}
 .panelExtra{display:none;margin-top:15px;padding:17px;border-radius:18px;background:#ffffff0c;border:1px solid #ffffff20}
@@ -62,6 +64,17 @@ a{color:#c99bff;cursor:pointer}
 .compose{display:flex;gap:9px;padding:12px;background:#160e24;border-top:1px solid #ffffff15}
 .compose input{flex:1;min-width:0;margin:0}
 .send{width:52px;border:0;border-radius:13px;background:#8248c4;color:white;font-size:20px}
+#chatMenuBackdrop{display:none;position:fixed;inset:0;z-index:20;background:#0008;align-items:center;justify-content:center;padding:25px}
+#chatMenu{width:100%;max-width:340px;background:#21152f;border:1px solid #ffffff25;border-radius:22px;padding:17px;box-shadow:0 20px 70px #000b}
+#menuUser{font-weight:bold;font-size:17px;padding:8px 8px 15px}
+.menuOption{width:100%;display:block;text-align:left;padding:15px;border:0;border-radius:12px;background:transparent;color:white;font-size:15px}
+.menuOption:active{background:#ffffff18}
+.menuOption.danger{color:#ff9eae}
+.menuOption.cancel{color:#bba9d0;text-align:center;border-top:1px solid #ffffff15;margin-top:8px}
+#selectionBar{display:none;margin:12px 0;padding:12px;border-radius:13px;background:#713bc033;border:1px solid #ffffff20;font-size:13px}
+#filterRow{display:flex;gap:8px;margin-top:12px}
+.filterButton{flex:1;padding:10px;border-radius:12px;border:1px solid #ffffff20;background:#ffffff0c;color:#cbb8df;font-size:12px}
+.filterButton.active{background:#713bc0;color:white}
 </style>
 </head>
 <body>
@@ -118,6 +131,16 @@ a{color:#c99bff;cursor:pointer}
   <button class="add" id="addButton">+</button>
  </header>
  <input id="chatSearch" type="search" placeholder="Search conversations and contacts">
+ <div id="filterRow">
+  <button class="filterButton active" data-filter="all">All chats</button>
+  <button class="filterButton" data-filter="unread">Unread</button>
+  <button class="filterButton" data-filter="favorites">Favorites</button>
+  <button class="filterButton" data-filter="blocked">Blocked</button>
+ </div>
+ <div id="selectionBar">
+  <span id="selectionCount">0 selected</span>
+  <button class="filterButton" id="clearSelection">Clear selection</button>
+ </div>
  <div class="section">Messages</div>
  <div id="contactList" class="contactList"></div>
  <div id="emptyState" class="empty">
@@ -158,6 +181,18 @@ a{color:#c99bff;cursor:pointer}
  </form>
 </div>
 
+<div id="chatMenuBackdrop">
+ <div id="chatMenu">
+  <div id="menuUser">Chat options</div>
+  <button class="menuOption" id="menuFavorite">☆ Favorite</button>
+  <button class="menuOption" id="menuUnread">● Mark as unread</button>
+  <button class="menuOption" id="menuSelect">☑ Select</button>
+  <button class="menuOption" id="menuBlock">⊘ Block</button>
+  <button class="menuOption danger" id="menuDelete">✕ Delete conversation</button>
+  <button class="menuOption cancel" id="menuCancel">Cancel</button>
+ </div>
+</div>
+
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -166,16 +201,13 @@ const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
-let currentUser=null;
-let contacts=[];
-let inbox=[];
-let activeConversation=null;
-let activePerson=null;
-let messageSubscription=null;
-let inboxSubscription=null;
-let presenceChannel=null;
-let readSubscription=null;
-let onlineUsers=new Set();
+let currentUser=null,contacts=[],inbox=[];
+let activeConversation=null,activePerson=null;
+let messageSubscription=null,inboxSubscription=null;
+let presenceChannel=null,readSubscription=null;
+let onlineUsers=new Set(),settings={};
+let menuItem=null,longPressTimer=null,longPressTriggered=false;
+let currentFilter='all';
 
 function go(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -192,7 +224,11 @@ function busy(id,on,label){
 }
 function validUsername(v){return /^[a-zA-Z0-9_]{3,20}$/.test(v)}
 function ms(v){return v?new Date(v).getTime():0}
-
+function setting(cid){
+ return settings[cid]||{
+  is_deleted:false,is_blocked:false,is_favorite:false,is_selected:false
+ };
+}
 $('getStarted').onclick=()=>go('register');
 $('goLogin').onclick=e=>{e.preventDefault();go('login')};
 $('backWelcome').onclick=e=>{e.preventDefault();go('welcome')};
@@ -258,6 +294,7 @@ async function showAccount(session){
  go('homePage');
  await startPresence();
  await loadContacts();
+ await loadSettings();
  await loadInbox();
  subscribeToInboxChanges();
  subscribeToReadChanges();
@@ -274,8 +311,7 @@ async function startPresence(){
  }).subscribe(async status=>{
   if(status==='SUBSCRIBED'){
    await presenceChannel.track({
-    user_id:currentUser.id,
-    online_at:new Date().toISOString()
+    user_id:currentUser.id,online_at:new Date().toISOString()
    });
   }
  });
@@ -285,11 +321,33 @@ async function loadContacts(){
  const {data,error}=await supabase.from('contacts')
   .select('id,contact_id,profiles!contacts_contact_id_fkey(id,username)')
   .eq('user_id',currentUser.id);
- if(error){
-  say('appMessage','Could not load contacts: '+error.message,'error');
-  return;
- }
+ if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}
  contacts=data||[];
+}
+
+async function loadSettings(){
+ const {data,error}=await supabase.from('conversation_settings')
+  .select('conversation_id,is_deleted,is_blocked,is_favorite,is_selected')
+  .eq('user_id',currentUser.id);
+ if(error)throw error;
+ settings={};
+ (data||[]).forEach(s=>settings[s.conversation_id]=s);
+}
+
+async function saveSetting(cid,changes){
+ const old=setting(cid);
+ const next={...old,...changes};
+ const {error}=await supabase.from('conversation_settings').upsert({
+  user_id:currentUser.id,
+  conversation_id:cid,
+  is_deleted:!!next.is_deleted,
+  is_blocked:!!next.is_blocked,
+  is_favorite:!!next.is_favorite,
+  is_selected:!!next.is_selected,
+  updated_at:new Date().toISOString()
+ },{onConflict:'user_id,conversation_id'});
+ if(error)throw error;
+ settings[cid]=next;
 }
 
 async function getReadRow(cid,uid){
@@ -299,55 +357,38 @@ async function getReadRow(cid,uid){
  if(error)throw error;
  return data||null;
 }
-
 async function saveReadRow(cid,fields){
  const {error}=await supabase.from('conversation_reads').upsert({
-  conversation_id:cid,
-  user_id:currentUser.id,
-  ...fields
+  conversation_id:cid,user_id:currentUser.id,...fields
  },{onConflict:'conversation_id,user_id'});
  if(error)throw error;
 }
-
 async function markDelivered(cid,at){
  if(!at)return;
  const old=await getReadRow(cid,currentUser.id);
  if(ms(old?.last_delivered_at)>=ms(at))return;
  await saveReadRow(cid,{last_delivered_at:at});
 }
-
 async function markRead(cid,at){
  if(!at)return;
- await saveReadRow(cid,{
-  last_read_at:at,
-  last_delivered_at:at
- });
+ await saveReadRow(cid,{last_read_at:at,last_delivered_at:at});
 }
-
-/* Marking unread moves this user's read point back to the beginning.
-   Opening the conversation later updates it to the newest message. */
 async function markUnread(cid){
- await saveReadRow(cid,{
-  last_read_at:'1970-01-01T00:00:00.000Z'
- });
- await loadInbox();
+ await saveReadRow(cid,{last_read_at:'1970-01-01T00:00:00.000Z'});
 }
 
 async function loadInbox(){
  if(!currentUser)return;
- say('appMessage','');
  try{
   const {data:conversations,error}=await supabase.from('conversations')
    .select('id,user_one,user_two')
    .or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);
   if(error)throw error;
-
   const rows=conversations||[];
   const ids=[...new Set(rows.map(c=>
    c.user_one===currentUser.id?c.user_two:c.user_one
   ))];
   let people={};
-
   if(ids.length){
    const result=await supabase.from('profiles')
     .select('id,username').in('id',ids);
@@ -360,52 +401,39 @@ async function loadInbox(){
    const other=c.user_one===currentUser.id?c.user_two:c.user_one;
    const person=people[other];
    if(!person)continue;
-
    const result=await supabase.from('messages')
     .select('id,content,created_at,sender_id')
     .eq('conversation_id',c.id)
     .order('created_at',{ascending:false}).limit(1);
    if(result.error)throw result.error;
-
    const latest=result.data?.[0]||null;
-   let ownRead=null;
-   let otherRead=null;
-   let unread=0;
-
+   let unread=0,otherRead=null;
    try{
-    ownRead=await getReadRow(c.id,currentUser.id);
+    let ownRead=await getReadRow(c.id,currentUser.id);
     otherRead=await getReadRow(c.id,other);
-
     if(latest&&latest.sender_id!==currentUser.id){
      await markDelivered(c.id,latest.created_at);
      ownRead=await getReadRow(c.id,currentUser.id);
     }
-
     let q=supabase.from('messages')
      .select('id',{count:'exact',head:true})
      .eq('conversation_id',c.id)
      .neq('sender_id',currentUser.id);
-
     if(ownRead?.last_read_at)q=q.gt('created_at',ownRead.last_read_at);
-
     const count=await q;
     if(count.error)throw count.error;
     unread=count.count||0;
-   }catch(err){
-    console.error('Read status:',err);
-   }
-
-   updated.push({
-    conversationId:c.id,person,latest,unread,otherRead
-   });
+   }catch(err){console.error('Read status:',err)}
+   updated.push({conversationId:c.id,person,latest,unread,otherRead});
   }
-
-  updated.sort((a,b)=>ms(b.latest?.created_at)-ms(a.latest?.created_at));
+  updated.sort((a,b)=>{
+   const af=setting(a.conversationId).is_favorite?1:0;
+   const bf=setting(b.conversationId).is_favorite?1:0;
+   return bf-af||ms(b.latest?.created_at)-ms(a.latest?.created_at);
+  });
   inbox=updated;
   renderInbox();
- }catch(err){
-  say('appMessage','Could not load messages: '+err.message,'error');
- }
+ }catch(err){say('appMessage','Could not load messages: '+err.message,'error')}
 }
 
 function renderInbox(){
@@ -416,147 +444,240 @@ function renderInbox(){
   ...contacts.filter(c=>c.profiles&&!ids.has(c.profiles.id))
    .map(c=>({conversationId:null,person:c.profiles,latest:null,unread:0}))
  ];
- const shown=all.filter(x=>(x.person.username||'').toLowerCase().includes(query));
+ let shown=all.filter(x=>(x.person.username||'').toLowerCase().includes(query));
+ shown=shown.filter(x=>{
+  if(!x.conversationId)return currentFilter==='all';
+  const s=setting(x.conversationId);
+  if(currentFilter==='unread')return x.unread>0;
+  if(currentFilter==='favorites')return s.is_favorite&&!s.is_deleted&&!s.is_blocked;
+  if(currentFilter==='blocked')return s.is_blocked;
+  return !s.is_deleted&&!s.is_blocked;
+ });
+ shown.sort((a,b)=>{
+  const af=a.conversationId&&setting(a.conversationId).is_favorite?1:0;
+  const bf=b.conversationId&&setting(b.conversationId).is_favorite?1:0;
+  return bf-af||ms(b.latest?.created_at)-ms(a.latest?.created_at);
+ });
  $('contactList').innerHTML='';
  $('emptyState').style.display=shown.length?'none':'block';
+ $('selectionBar').style.display=inbox.some(x=>setting(x.conversationId).is_selected)?'block':'none';
+ const selected=inbox.filter(x=>setting(x.conversationId).is_selected).length;
+ $('selectionCount').textContent=selected+' selected';
 
  shown.forEach(item=>{
   const p=item.person;
+  const s=item.conversationId?setting(item.conversationId):{};
   const row=document.createElement('div');
-  row.className='contact';
-
+  row.className='contact'+(s.is_selected?' selected':'');
   const avatar=document.createElement('div');
   avatar.className='avatar';
   avatar.textContent=(p.username||'?')[0].toUpperCase();
-
   const info=document.createElement('div');
   info.className='contactInfo';
-
   const name=document.createElement('div');
   name.textContent=p.username;
-
   const handle=document.createElement('div');
   handle.className='username';
   handle.textContent='@'+p.username;
-
   const status=document.createElement('div');
   status.className='status '+(onlineUsers.has(p.id)?'online':'');
   status.textContent=onlineUsers.has(p.id)?'● Online':'○ Offline';
-
   const preview=document.createElement('div');
   preview.className='preview';
   preview.textContent=item.latest?
    (item.latest.sender_id===currentUser.id?'You: ':'')+item.latest.content:
    'Start a conversation';
-
   info.append(name,handle,status,preview);
   row.append(avatar,info);
-
+  if(s.is_favorite){
+   const star=document.createElement('span');
+   star.className='favorite';star.textContent='★';row.append(star);
+  }
+  if(s.is_selected){
+   const check=document.createElement('span');
+   check.className='selectedMark';check.textContent='✓';row.append(check);
+  }
   if(item.unread>0){
    const badge=document.createElement('div');
    badge.className='unread';
    badge.textContent=item.unread>99?'99+':item.unread;
    row.append(badge);
   }
-
-  if(item.conversationId){
-   const unreadButton=document.createElement('button');
-   unreadButton.className='markUnread';
-   unreadButton.textContent='Mark unread';
-   unreadButton.onclick=async e=>{
-    e.stopPropagation();
-    try{
-     await markUnread(item.conversationId);
-    }catch(err){
-     say('appMessage','Could not mark unread: '+err.message,'error');
-    }
-   };
-   row.append(unreadButton);
-  }
-
-  row.onclick=()=>openChat(p,item.conversationId);
+  attachLongPress(row,item);
+  row.onclick=()=>{
+   if(longPressTriggered){longPressTriggered=false;return}
+   if(s.is_selected&&currentFilter==='all'){
+    saveSetting(item.conversationId,{is_selected:false}).then(loadInbox);
+    return;
+   }
+   openChat(p,item.conversationId);
+  };
   $('contactList').append(row);
  });
 }
 
+function attachLongPress(element,item){
+ const start=()=>{
+  longPressTriggered=false;
+  clearTimeout(longPressTimer);
+  longPressTimer=setTimeout(()=>{
+   longPressTriggered=true;
+   showChatMenu(item);
+  },550);
+ };
+ const cancel=()=>clearTimeout(longPressTimer);
+ element.addEventListener('touchstart',start,{passive:true});
+ element.addEventListener('touchend',cancel);
+ element.addEventListener('touchmove',cancel);
+ element.addEventListener('touchcancel',cancel);
+ element.addEventListener('mousedown',start);
+ element.addEventListener('mouseup',cancel);
+ element.addEventListener('mouseleave',cancel);
+ element.addEventListener('contextmenu',e=>{
+  e.preventDefault();longPressTriggered=true;showChatMenu(item);
+ });
+}
+
+function showChatMenu(item){
+ if(!item.conversationId){
+  say('appMessage','Start a conversation before using chat options.','error');
+  return;
+ }
+ menuItem=item;
+ const s=setting(item.conversationId);
+ $('menuUser').textContent='@'+item.person.username;
+ $('menuFavorite').textContent=s.is_favorite?'★ Remove favorite':'☆ Add to favorites';
+ $('menuUnread').textContent='● Mark as unread';
+ $('menuSelect').textContent=s.is_selected?'☑ Unselect':'☑ Select';
+ $('menuBlock').textContent=s.is_blocked?'✓ Unblock user':'⊘ Block user';
+ $('chatMenuBackdrop').style.display='flex';
+}
+function closeChatMenu(){
+ $('chatMenuBackdrop').style.display='none';
+ menuItem=null;
+}
+$('menuCancel').onclick=closeChatMenu;
+$('chatMenuBackdrop').onclick=e=>{
+ if(e.target===$('chatMenuBackdrop'))closeChatMenu();
+};
+
+$('menuFavorite').onclick=async()=>{
+ if(!menuItem)return;
+ const s=setting(menuItem.conversationId);
+ try{
+  await saveSetting(menuItem.conversationId,{is_favorite:!s.is_favorite});
+  closeChatMenu();await loadInbox();
+ }catch(err){say('appMessage',err.message,'error');closeChatMenu()}
+};
+$('menuUnread').onclick=async()=>{
+ if(!menuItem)return;
+ try{
+  await markUnread(menuItem.conversationId);
+  closeChatMenu();await loadInbox();
+ }catch(err){say('appMessage',err.message,'error');closeChatMenu()}
+};
+$('menuSelect').onclick=async()=>{
+ if(!menuItem)return;
+ const s=setting(menuItem.conversationId);
+ try{
+  await saveSetting(menuItem.conversationId,{is_selected:!s.is_selected});
+  closeChatMenu();await loadInbox();
+ }catch(err){say('appMessage',err.message,'error');closeChatMenu()}
+};
+$('menuBlock').onclick=async()=>{
+ if(!menuItem)return;
+ const s=setting(menuItem.conversationId);
+ try{
+  await saveSetting(menuItem.conversationId,{is_blocked:!s.is_blocked});
+  closeChatMenu();await loadInbox();
+ }catch(err){say('appMessage',err.message,'error');closeChatMenu()}
+};
+$('menuDelete').onclick=async()=>{
+ if(!menuItem)return;
+ const cid=menuItem.conversationId;
+ if(!confirm('Remove this conversation from your inbox?'))return;
+ try{
+  await saveSetting(cid,{is_deleted:true,is_selected:false});
+  closeChatMenu();await loadInbox();
+ }catch(err){say('appMessage',err.message,'error');closeChatMenu()}
+};
+
 $('chatSearch').oninput=renderInbox;
+document.querySelectorAll('.filterButton[data-filter]').forEach(button=>{
+ button.onclick=()=>{
+  currentFilter=button.dataset.filter;
+  document.querySelectorAll('.filterButton[data-filter]').forEach(b=>b.classList.toggle('active',b===button));
+  renderInbox();
+ };
+});
+$('clearSelection').onclick=async()=>{
+ try{
+  for(const item of inbox){
+   if(setting(item.conversationId).is_selected)
+    await saveSetting(item.conversationId,{is_selected:false});
+  }
+  await loadInbox();
+ }catch(err){say('appMessage',err.message,'error')}
+};
 
 function subscribeToInboxChanges(){
  if(inboxSubscription)supabase.removeChannel(inboxSubscription);
  inboxSubscription=supabase.channel('guan-inbox-'+currentUser.id)
-  .on('postgres_changes',{
-   event:'INSERT',schema:'public',table:'messages'
-  },async payload=>{
-   await loadInbox();
-   if(activeConversation===payload.new.conversation_id&&
-      payload.new.sender_id!==currentUser.id){
-    await markRead(activeConversation,payload.new.created_at);
-    await refreshMessageStatuses();
-   }
-  }).subscribe();
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},
+   async payload=>{
+    await loadInbox();
+    if(activeConversation===payload.new.conversation_id&&payload.new.sender_id!==currentUser.id){
+     await markRead(activeConversation,payload.new.created_at);
+     await refreshMessageStatuses();
+    }
+   }).subscribe();
 }
-
 function subscribeToReadChanges(){
  if(readSubscription)supabase.removeChannel(readSubscription);
  readSubscription=supabase.channel('guan-read-'+currentUser.id)
-  .on('postgres_changes',{
-   event:'*',schema:'public',table:'conversation_reads'
-  },async()=>{
-   await loadInbox();
-   await refreshMessageStatuses();
-  }).subscribe();
+  .on('postgres_changes',{event:'*',schema:'public',table:'conversation_reads'},
+   async()=>{await loadInbox();await refreshMessageStatuses()}
+  ).subscribe();
 }
 
 $('addContactForm').onsubmit=async e=>{
  e.preventDefault();
  const username=$('contactUsername').value.trim();
  say('contactMessage','');
-
  if(!validUsername(username)){
-  say('contactMessage','Enter a valid username.','error');
-  return;
+  say('contactMessage','Enter a valid username.','error');return;
  }
-
  busy('findButton',true,'Find account');
  try{
   const {data:p,error}=await supabase.from('profiles')
    .select('id,username').ilike('username',username).maybeSingle();
   if(error)throw error;
-  if(!p){
-   say('contactMessage','No GUAN account found.','error');
-   return;
-  }
+  if(!p){say('contactMessage','No GUAN account found.','error');return}
   if(p.id===currentUser.id){
-   say('contactMessage',"You can't add your own account.",'error');
-   return;
+   say('contactMessage',"You can't add your own account.",'error');return;
   }
-
   const {error:addError}=await supabase.from('contacts').insert({
    user_id:currentUser.id,contact_id:p.id
   });
-
   if(addError){
    if(addError.code==='23505'){
-    say('contactMessage','This person is already in your contacts.','error');
-    return;
+    say('contactMessage','This person is already in your contacts.','error');return;
    }
    throw addError;
   }
-
   say('contactMessage','Contact added successfully.','success');
   $('contactUsername').value='';
-  await loadContacts();
-  renderInbox();
- }catch(err){
-  say('contactMessage',err.message,'error');
- }finally{
-  busy('findButton',false,'Find account');
- }
+  await loadContacts();renderInbox();
+ }catch(err){say('contactMessage',err.message,'error')}
+ finally{busy('findButton',false,'Find account')}
 };
 
 async function openChat(person,existingId=null){
  if(!person||!currentUser)return;
-
+ if(existingId&&setting(existingId).is_blocked){
+  say('appMessage','This user is blocked. Unblock them to open this chat.','error');
+  return;
+ }
  activePerson=person;
  $('chatName').textContent=person.username;
  $('chatUsername').textContent=person.username;
@@ -564,18 +685,18 @@ async function openChat(person,existingId=null){
  $('chatMessages').innerHTML='';
  say('chatError','');
  $('chatScreen').classList.add('open');
-
  try{
   if(existingId){
    activeConversation=existingId;
+   if(setting(existingId).is_deleted){
+    await saveSetting(existingId,{is_deleted:false});
+   }
   }else{
    const first=currentUser.id<person.id?currentUser.id:person.id;
    const second=currentUser.id<person.id?person.id:currentUser.id;
-
    let result=await supabase.from('conversations')
     .select('id').eq('user_one',first).eq('user_two',second).maybeSingle();
    if(result.error)throw result.error;
-
    let conversation=result.data;
    if(!conversation){
     result=await supabase.from('conversations')
@@ -585,12 +706,9 @@ async function openChat(person,existingId=null){
    }
    activeConversation=conversation.id;
   }
-
   await loadMessages();
   subscribeToMessages();
- }catch(err){
-  say('chatError','Could not open conversation: '+err.message,'error');
- }
+ }catch(err){say('chatError','Could not open conversation: '+err.message,'error')}
 }
 
 async function loadMessages(){
@@ -599,195 +717,125 @@ async function loadMessages(){
   .eq('conversation_id',activeConversation)
   .order('created_at',{ascending:true});
  if(error)throw error;
-
  $('chatMessages').innerHTML='';
  (data||[]).forEach(addMessageBubble);
-
  const incoming=(data||[]).filter(m=>m.sender_id!==currentUser.id);
- if(incoming.length){
-  await markRead(activeConversation,incoming[incoming.length-1].created_at);
- }
-
+ if(incoming.length)await markRead(activeConversation,incoming[incoming.length-1].created_at);
  await refreshMessageStatuses();
  scrollMessages();
 }
-
 function addMessageBubble(msg){
  let bubble=$('chatMessages').querySelector('[data-message-id="'+msg.id+'"]');
  if(!bubble){
   bubble=document.createElement('div');
   bubble.className='bubble '+(msg.sender_id===currentUser.id?'mine':'');
   bubble.dataset.messageId=msg.id;
-
   const content=document.createElement('div');
   content.textContent=msg.content;
-
   const time=document.createElement('div');
   time.className='time';
-  time.textContent=new Date(msg.created_at).toLocaleTimeString([],{
-   hour:'2-digit',minute:'2-digit'
-  });
-
+  time.textContent=new Date(msg.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   bubble.append(content,time);
   $('chatMessages').append(bubble);
  }
  scrollMessages();
 }
-
 async function refreshMessageStatuses(){
  if(!activeConversation||!activePerson)return;
-
  try{
   const otherRead=await getReadRow(activeConversation,activePerson.id);
   const {data,error}=await supabase.from('messages')
    .select('id,sender_id,created_at')
-   .eq('conversation_id',activeConversation)
-   .eq('sender_id',currentUser.id);
+   .eq('conversation_id',activeConversation).eq('sender_id',currentUser.id);
   if(error)throw error;
-
   (data||[]).forEach(msg=>{
    const bubble=$('chatMessages').querySelector('[data-message-id="'+msg.id+'"]');
    if(!bubble)return;
-
    let tick=bubble.querySelector('.tick');
    if(!tick){
-    tick=document.createElement('span');
-    tick.className='tick';
+    tick=document.createElement('span');tick.className='tick';
     bubble.querySelector('.time').append(tick);
    }
-
    const seen=ms(otherRead?.last_read_at)>=ms(msg.created_at);
    const delivered=ms(otherRead?.last_delivered_at)>=ms(msg.created_at);
-
    tick.className='tick '+(seen?'seen':'');
    tick.textContent=seen?'✓✓':delivered?'✓✓':'✓';
    tick.title=seen?'Seen':delivered?'Delivered':'Sent';
   });
- }catch(err){
-  console.error('Tick update:',err);
- }
+ }catch(err){console.error('Tick update:',err)}
 }
-
 function scrollMessages(){
  $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
 }
-
 function subscribeToMessages(){
  if(messageSubscription)supabase.removeChannel(messageSubscription);
-
  messageSubscription=supabase.channel('chat-'+activeConversation)
   .on('postgres_changes',{
    event:'INSERT',schema:'public',table:'messages',
    filter:'conversation_id=eq.'+activeConversation
   },async payload=>{
    if(payload.new.conversation_id!==activeConversation)return;
-
    addMessageBubble(payload.new);
-
-   if(payload.new.sender_id!==currentUser.id){
-    await markRead(activeConversation,payload.new.created_at);
-   }
-
-   await loadInbox();
-   await refreshMessageStatuses();
+   if(payload.new.sender_id!==currentUser.id)await markRead(activeConversation,payload.new.created_at);
+   await loadInbox();await refreshMessageStatuses();
   }).subscribe();
 }
-
 $('sendForm').onsubmit=async e=>{
  e.preventDefault();
  const content=$('messageInput').value.trim();
  if(!content||!activeConversation||!currentUser)return;
-
  busy('sendButton',true,'➤');
  try{
   const {data,error}=await supabase.from('messages').insert({
-   conversation_id:activeConversation,
-   sender_id:currentUser.id,
-   content
+   conversation_id:activeConversation,sender_id:currentUser.id,content
   }).select('id,sender_id,content,created_at').single();
-
   if(error)throw error;
-
   $('messageInput').value='';
   addMessageBubble(data);
-  await loadInbox();
-  await refreshMessageStatuses();
- }catch(err){
-  say('chatError','Message not sent: '+err.message,'error');
- }finally{
-  busy('sendButton',false,'➤');
- }
+  await loadInbox();await refreshMessageStatuses();
+ }catch(err){say('chatError','Message not sent: '+err.message,'error')}
+ finally{busy('sendButton',false,'➤')}
 };
 
 $('backToHome').onclick=()=>{
  $('chatScreen').classList.remove('open');
- activeConversation=null;
- activePerson=null;
-
+ activeConversation=null;activePerson=null;
  if(messageSubscription){
-  supabase.removeChannel(messageSubscription);
-  messageSubscription=null;
+  supabase.removeChannel(messageSubscription);messageSubscription=null;
  }
-
  loadInbox();
 };
-
 $('addButton').onclick=()=>{
  $('addPanel').style.display='block';
  $('accountPanel').style.display='none';
 };
-
 $('closeAddButton').onclick=()=>$('addPanel').style.display='none';
-
 $('profileButton').onclick=()=>{
- $('accountPanel').style.display=
-  $('accountPanel').style.display==='block'?'none':'block';
+ $('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';
  $('addPanel').style.display='none';
 };
-
 $('logoutButton').onclick=async()=>{
- for(const channel of [
-  presenceChannel,inboxSubscription,messageSubscription,readSubscription
- ]){
+ for(const channel of [presenceChannel,inboxSubscription,messageSubscription,readSubscription]){
   if(channel)await supabase.removeChannel(channel);
  }
-
- presenceChannel=null;
- inboxSubscription=null;
- messageSubscription=null;
- readSubscription=null;
-
+ presenceChannel=null;inboxSubscription=null;messageSubscription=null;readSubscription=null;
  await supabase.auth.signOut();
-
- currentUser=null;
- contacts=[];
- inbox=[];
- onlineUsers=new Set();
- activeConversation=null;
- activePerson=null;
-
+ currentUser=null;contacts=[];inbox=[];settings={};onlineUsers=new Set();
+ activeConversation=null;activePerson=null;
  $('chatScreen').classList.remove('open');
  $('accountPanel').style.display='none';
  go('welcome');
 };
-
 async function startApp(){
  try{
   const {data,error}=await supabase.auth.getSession();
   if(error)throw error;
   if(data.session)await showAccount(data.session);
- }catch(err){
-  console.error('GUAN session error:',err);
- }
+ }catch(err){console.error('GUAN session error:',err)}
 }
-
 supabase.auth.onAuthStateChange(event=>{
- if(event==='SIGNED_OUT'){
-  currentUser=null;
-  go('welcome');
- }
+ if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}
 });
-
 startApp();
 </script>
 </body>
