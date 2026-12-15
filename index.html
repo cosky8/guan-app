@@ -571,4 +571,106 @@ function subscribeToMessages(){
  messageSubscription=supabase.channel('chat-'+activeConversation)
   .on('postgres_changes',{
    event:'INSERT',
-   schem
+   schema:'public',
+   table:'messages',
+   filter:'conversation_id=eq.'+activeConversation
+  },payload=>{
+   if(payload.new.conversation_id===activeConversation){
+    addMessageBubble(payload.new);
+    loadInbox();
+   }
+  })
+  .subscribe();
+}
+
+$('sendForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const content=$('messageInput').value.trim();
+ if(!content||!activeConversation||!currentUser)return;
+
+ busy('sendButton',true,'➤');
+ try{
+  const {data,error}=await supabase.from('messages').insert({
+   conversation_id:activeConversation,
+   sender_id:currentUser.id,
+   content
+  }).select('id,sender_id,content,created_at').single();
+
+  if(error)throw error;
+  $('messageInput').value='';
+  addMessageBubble(data);
+  await loadInbox();
+ }catch(err){
+  say('chatError','Message not sent: '+err.message,'error');
+ }finally{
+  busy('sendButton',false,'➤');
+ }
+});
+
+$('backToHome').addEventListener('click',()=>{
+ $('chatScreen').classList.remove('open');
+ activeConversation=null;
+ if(messageSubscription){
+  supabase.removeChannel(messageSubscription);
+  messageSubscription=null;
+ }
+ loadInbox();
+});
+
+$('addButton').addEventListener('click',()=>{
+ $('addPanel').style.display='block';
+ $('accountPanel').style.display='none';
+});
+$('closeAddButton').addEventListener('click',()=>{
+ $('addPanel').style.display='none';
+});
+$('profileButton').addEventListener('click',()=>{
+ $('accountPanel').style.display=
+  $('accountPanel').style.display==='block'?'none':'block';
+ $('addPanel').style.display='none';
+});
+
+$('logoutButton').addEventListener('click',async()=>{
+ if(presenceChannel){
+  await supabase.removeChannel(presenceChannel);
+  presenceChannel=null;
+ }
+ if(inboxSubscription){
+  await supabase.removeChannel(inboxSubscription);
+  inboxSubscription=null;
+ }
+ if(messageSubscription){
+  await supabase.removeChannel(messageSubscription);
+  messageSubscription=null;
+ }
+ await supabase.auth.signOut();
+ currentUser=null;
+ contacts=[];
+ inbox=[];
+ onlineUsers=new Set();
+ $('chatScreen').classList.remove('open');
+ $('accountPanel').style.display='none';
+ go('welcome');
+});
+
+async function startApp(){
+ try{
+  const {data,error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(data.session)await showAccount(data.session);
+ }catch(err){
+  console.error('GUAN session error:',err);
+ }
+}
+
+supabase.auth.onAuthStateChange((event)=>{
+ if(event==='SIGNED_OUT'){
+  currentUser=null;
+  go('welcome');
+ }
+});
+
+startApp();
+</script>
+</body>
+</html>
