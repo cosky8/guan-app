@@ -43,6 +43,8 @@ a{color:#c99bff;cursor:pointer}
 .avatar{width:43px;height:43px;border-radius:50%;background:#503276;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 .contactInfo{flex:1;min-width:0}
 .username{font-size:13px;color:#bda9d5;margin-top:4px}
+.status{font-size:11px;margin-top:5px;color:#a99ab8}
+.status.online{color:#65e6a0}
 .contact button{background:transparent;border:0;color:#d6b6ff}
 .empty{text-align:center;padding:42px 20px;border:1px solid #ffffff15;border-radius:20px;background:#ffffff08}
 .empty p{max-width:260px;margin:auto}
@@ -167,6 +169,8 @@ let currentUser=null;
 let contacts=[];
 let activeConversation=null;
 let messageSubscription=null;
+let presenceChannel=null;
+let onlineUsers=new Set();
 
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -254,7 +258,46 @@ async function showAccount(session){
  $('accountEmail').textContent=currentUser.email||'Your account';
  $('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
  showPage('homePage');
+ await startPresence();
  await loadContacts();
+}
+
+/* ONLINE PRESENCE */
+async function startPresence(){
+ if(!currentUser)return;
+
+ if(presenceChannel){
+  await supabase.removeChannel(presenceChannel);
+  presenceChannel=null;
+ }
+
+ presenceChannel=supabase.channel('guan-online-users',{
+  config:{presence:{key:currentUser.id}}
+ });
+
+ presenceChannel
+  .on('presence',{event:'sync'},()=>{
+   const state=presenceChannel.presenceState();
+   onlineUsers=new Set(Object.keys(state));
+   renderContacts();
+  })
+  .subscribe(async status=>{
+   if(status==='SUBSCRIBED'){
+    await presenceChannel.track({
+     user_id:currentUser.id,
+     online_at:new Date().toISOString()
+    });
+   }
+  });
+}
+
+async function stopPresence(){
+ if(presenceChannel){
+  await supabase.removeChannel(presenceChannel);
+  presenceChannel=null;
+ }
+ onlineUsers.delete(currentUser?.id);
+ renderContacts();
 }
 
 async function loadContacts(){
@@ -280,25 +323,38 @@ function renderContacts(){
  );
  $('contactList').innerHTML='';
  $('emptyState').style.display=shown.length?'none':'block';
+
  shown.forEach(c=>{
   const person=c.profiles;
   if(!person)return;
+  const isOnline=onlineUsers.has(person.id);
   const item=document.createElement('div');
   item.className='contact';
+
   const avatar=document.createElement('div');
   avatar.className='avatar';
   avatar.textContent=(person.username||'?')[0].toUpperCase();
+
   const info=document.createElement('div');
   info.className='contactInfo';
+
   const name=document.createElement('div');
   name.textContent=person.username;
+
   const handle=document.createElement('div');
   handle.className='username';
   handle.textContent='@'+person.username;
-  info.append(name,handle);
+
+  const status=document.createElement('div');
+  status.className='status '+(isOnline?'online':'');
+  status.textContent=isOnline?'● Online':'○ Offline';
+
+  info.append(name,handle,status);
+
   const open=document.createElement('button');
   open.textContent='Message';
   open.onclick=()=>openChat(person);
+
   item.append(avatar,info,open);
   item.onclick=e=>{
    if(e.target!==open)openChat(person);
@@ -306,6 +362,7 @@ function renderContacts(){
   $('contactList').append(item);
  });
 }
+
 $('chatSearch').addEventListener('input',renderContacts);
 
 $('addContactForm').addEventListener('submit',async e=>{
@@ -364,13 +421,16 @@ async function openChat(person){
  try{
   const first=currentUser.id<person.id?currentUser.id:person.id;
   const second=currentUser.id<person.id?person.id:currentUser.id;
+
   let {data:conversation,error}=await supabase
    .from('conversations')
    .select('id')
    .eq('user_one',first)
    .eq('user_two',second)
    .maybeSingle();
+
   if(error)throw error;
+
   if(!conversation){
    const result=await supabase.from('conversations')
     .insert({user_one:first,user_two:second})
@@ -378,6 +438,7 @@ async function openChat(person){
    if(result.error)throw result.error;
    conversation=result.data;
   }
+
   activeConversation=conversation.id;
   await loadMessages();
   subscribeToMessages();
@@ -402,18 +463,23 @@ function addMessageBubble(msg){
  const bubble=document.createElement('div');
  bubble.className='bubble '+(msg.sender_id===currentUser.id?'mine':'');
  bubble.dataset.messageId=msg.id;
+
  const content=document.createElement('div');
  content.textContent=msg.content;
+
  const time=document.createElement('div');
  time.className='time';
  time.textContent=new Date(msg.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+
  bubble.append(content,time);
  $('chatMessages').append(bubble);
  scrollMessages();
 }
+
 function scrollMessages(){
  $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
 }
+
 function subscribeToMessages(){
  if(messageSubscription){
   supabase.removeChannel(messageSubscription);
@@ -467,13 +533,16 @@ $('profileButton').onclick=()=>{
  $('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';
  $('addPanel').style.display='none';
 };
+
 $('addButton').onclick=()=>{
  $('addPanel').style.display=$('addPanel').style.display==='block'?'none':'block';
  $('accountPanel').style.display='none';
 };
+
 $('closeAddButton').onclick=()=>{$('addPanel').style.display='none'};
 
 $('logoutButton').onclick=async()=>{
+ await stopPresence();
  const {error}=await supabase.auth.signOut();
  if(error){
   say('appMessage',error.message,'error');
@@ -490,6 +559,7 @@ if(session)await showAccount(session);
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'){
   currentUser=null;
+  stopPresence();
   showPage('welcome');
  }
 });
