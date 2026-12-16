@@ -344,6 +344,19 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 #statusScreen>#statusBar{margin:0 0 8px!important;padding:2px 2px 6px!important}
 #statusScreen>.statusTop{margin:0 0 12px!important}
 
+
+/* Status screen order and vertical friend-status list */
+#statusScreen{display:flex;flex-direction:column;align-items:stretch}
+#statusScreen>.statusTop{order:1}
+#statusScreen>#statusComposerLauncher{order:2}
+#statusScreen>.section{order:3}
+#statusScreen>#statusBar{order:4;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;width:100%;overflow-x:visible!important;overflow-y:visible!important;padding:4px 2px 18px!important}
+#statusScreen #statusBar .statusBubble{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;width:100%!important;min-height:68px!important;flex:0 0 auto!important;padding:7px 10px!important;text-align:left!important;border:1px solid #ffffff20!important;border-radius:16px!important;background:#ffffff0b!important}
+#statusScreen #statusBar .statusRing{flex:0 0 54px!important;width:54px!important;height:54px!important;margin:0!important}
+#statusScreen #statusBar .statusBubble small{display:block!important;text-align:left!important;font-size:14px!important}
+#statusScreen>.statusComposerLauncher{margin:0 0 14px!important}
+#statusScreen>.section{margin:0 0 7px!important}
+
 </style>
 </head>
 <body>
@@ -393,6 +406,7 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 <button class="navTab" id="navSettings" data-tab="settings"><span class="navIcon">⚙</span>Settings</button>
 </nav>
 <div id="statusScreen" class="statusScreen">
+<div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2></div>
 <div class="statusComposerLauncher" id="statusComposerLauncher"><span>Share a status update</span><button class="penButton" id="openStatusComposer" aria-label="Write a status">✎</button></div>
 <div class="section">Status updates</div><div id="statusBar" class="statusBar"></div>
 <div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2></div>
