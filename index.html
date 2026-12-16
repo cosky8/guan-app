@@ -695,6 +695,32 @@ body[data-guan-text-style="soft-neon"] #guanSplash .splash-name,.logo.guan-soft-
 .logoStyleChoice strong{display:block;font-size:13px}.logoStyleChoice small{display:block;color:#c5b6d8;font-size:10px;margin-top:5px}
 
 
+
+/* GUAN fluid motion system — transform/opacity only for lightweight 60fps transitions */
+@keyframes guanPageIn{from{opacity:0;transform:translate3d(0,13px,0) scale(.992)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes guanRise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes guanMessageIn{from{opacity:0;transform:translate3d(0,8px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes guanSheetIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.page.guan-entering{animation:guanPageIn .34s cubic-bezier(.2,.75,.25,1) both}
+.page.guan-entering .header,.page.guan-entering .section,.page.guan-entering .statusComposerLauncher{animation:guanRise .42s cubic-bezier(.2,.75,.25,1) both}
+.page.guan-entering .contact{animation:guanRise .38s cubic-bezier(.2,.75,.25,1) both}
+.page.guan-entering .contact:nth-child(2){animation-delay:.035s}
+.page.guan-entering .contact:nth-child(3){animation-delay:.07s}
+.page.guan-entering .contact:nth-child(4){animation-delay:.105s}
+.chat.open{animation:guanPageIn .26s cubic-bezier(.2,.75,.25,1) both}
+.statusScreen.open{animation:guanPageIn .28s cubic-bezier(.2,.75,.25,1) both}
+.profileSheet.open .profileCard{animation:guanSheetIn .3s cubic-bezier(.2,.75,.25,1) both}
+.callOverlay.open .callPanel{animation:guanSheetIn .32s cubic-bezier(.2,.75,.25,1) both}
+.bubble{animation:guanMessageIn .2s cubic-bezier(.2,.75,.25,1) both}
+button,.contact,.navTab,.smallBtn,.primary{transition:transform .18s cubic-bezier(.2,.75,.25,1),filter .18s ease,background-color .18s ease}
+button:active,.contact:active{transform:scale(.975)}
+.primary:active,.send:active,.addFab:active{filter:brightness(1.16)}
+#guanSplash .splash-tagline{position:relative;margin-top:-13px;color:#e7d6ffb8;font-size:11px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;text-align:center;text-shadow:0 0 14px #a65be977;animation:guanTaglineIn .8s .55s both}
+@keyframes guanTaglineIn{from{opacity:0;transform:translate3d(0,9px,0);letter-spacing:4px}to{opacity:1;transform:translate3d(0,0,0);letter-spacing:2.2px}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -702,6 +728,7 @@ body[data-guan-text-style="soft-neon"] #guanSplash .splash-name,.logo.guan-soft-
   <div class="splash-aura"></div>
   <div class="splash-orb"></div>
   <div class="splash-name">GUAN</div>
+  <div class="splash-tagline">Every Connection Matters.</div>
   <div class="splash-line"></div>
 </div>
 <script>
@@ -947,7 +974,7 @@ function readSet(k){try{return new Set(JSON.parse(localStorage.getItem(userKey(k
 function writeSet(k,s){localStorage.setItem(userKey(k),JSON.stringify([...s]))}
 function nicknameKey(id){return'guan-nickname-'+currentUser.id+'-'+id}
 function getNickname(id){return currentUser?localStorage.getItem(nicknameKey(id))||'':''}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');$('authArea').style.display=id==='homePage'?'none':'block';updateNav()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','guan-entering'));const next=$(id);next.classList.add('active');void next.offsetWidth;next.classList.add('guan-entering');next.addEventListener('animationend',()=>next.classList.remove('guan-entering'),{once:true});$('authArea').style.display=id==='homePage'?'none':'block';updateNav()}
 function go(id){showPage(id)}
 $('getStarted').onclick=()=>go('register');$('goLogin').onclick=e=>{e.preventDefault();go('login')};$('backWelcome').onclick=e=>{e.preventDefault();go('welcome')};$('registerLogin').onclick=e=>{e.preventDefault();go('login')};$('confirmationLogin').onclick=()=>go('login');$('loginWelcome').onclick=e=>{e.preventDefault();go('welcome')};$('loginRegister').onclick=e=>{e.preventDefault();go('register')};
 $('registerForm').addEventListener('submit',async e=>{e.preventDefault();let email=$('regEmail').value.trim(),username=$('regUsername').value.trim(),password=$('regPassword').value;say('registerMessage','');if(!validUsername(username)){say('registerMessage','Use 3–20 letters, numbers or underscores.','error');return}busy('registerButton',true,'Create Account');try{let{data:available,error:ce}=await supabase.rpc('is_username_available',{input_username:username});if(ce)throw ce;if(available!==true){say('registerMessage','That username is already taken.','error');return}let{error}=await supabase.auth.signUp({email,password,options:{data:{username},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;$('confirmationEmail').textContent=email;$('confirmationMessage').textContent='A confirmation link has been sent to your email.';go('confirmation')}catch(err){say('registerMessage',err.message,'error')}finally{busy('registerButton',false,'Create Account')}});
