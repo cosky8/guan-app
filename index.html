@@ -497,32 +497,57 @@ body[data-guan-theme] #chatScreen .profileTap:active{background:rgba(160,105,255
 body[data-guan-theme] #profileSheet{position:fixed!important;inset:0!important;z-index:1500!important;display:none!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
 body[data-guan-theme] #profileSheet.open{display:flex!important}
 body[data-guan-theme] #profileSheet>.profileCard{position:relative!important;z-index:1501!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
-/* GUAN chat layout: fixed header + independently scrolling message area + fixed composer */
+/* GUAN chat layout: normal-size messages, newest at bottom, scroll older messages */
 body[data-guan-theme] #chatScreen{
- position:fixed!important;inset:0!important;width:100vw!important;max-width:520px!important;
- height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0 auto!important;
- display:none!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;
- overflow:hidden!important;box-sizing:border-box!important
+ position:fixed!important;inset:0!important;left:0!important;right:0!important;
+ width:100vw!important;max-width:520px!important;height:100dvh!important;
+ min-height:0!important;max-height:100dvh!important;margin:0 auto!important;
+ display:none!important;flex-direction:column!important;overflow:hidden!important;
+ box-sizing:border-box!important
 }
-body[data-guan-theme] #chatScreen.open{display:grid!important}
-body[data-guan-theme] #chatScreen>.chatHeader{grid-row:1;min-height:68px!important;flex:none!important}
+body[data-guan-theme] #chatScreen.open{display:flex!important}
+body[data-guan-theme] #chatScreen>.chatHeader{
+ position:relative!important;flex:0 0 auto!important;min-height:0!important
+}
 body[data-guan-theme] #chatScreen>#chatMessages{
- grid-row:2;display:flex!important;flex-direction:column!important;
- min-height:0!important;height:100%!important;max-height:100%!important;
- overflow-y:scroll!important;overflow-x:hidden!important;
+ display:flex!important;flex:1 1 0%!important;flex-direction:column!important;
+ min-height:0!important;height:auto!important;max-height:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
- touch-action:pan-y!important;align-self:stretch!important
+ touch-action:pan-y!important;scrollbar-width:thin!important
 }
-body[data-guan-theme] #chatScreen>#chatError{grid-row:3;min-height:0!important}
-body[data-guan-theme] #chatScreen>.composeWrap{grid-row:4;min-height:62px!important;flex:none!important}
-body[data-guan-theme] #chatScreen .bubble{font-size:15px!important;line-height:1.5!important;padding:11px 14px!important;max-width:84%!important}
+body[data-guan-theme] #chatScreen>#chatError{flex:0 0 auto!important;min-height:0!important}
+body[data-guan-theme] #chatScreen>.composeWrap{
+ position:relative!important;flex:0 0 auto!important;min-height:0!important
+}
+/* Restore the original readable message and media dimensions */
+body[data-guan-theme] #chatScreen .bubble{
+ font-size:14px!important;line-height:1.5!important;padding:11px 14px!important;
+ max-width:82%!important
+}
 body[data-guan-theme] #chatScreen .chatMessages{padding:16px!important;gap:10px!important}
+body[data-guan-theme] #chatScreen .mediaMessage img,
+body[data-guan-theme] #chatScreen .mediaMessage video{
+ max-width:100%!important;max-height:320px!important;object-fit:contain!important
+}
+body[data-guan-theme] #chatScreen .bubble.mediaOnly .mediaMessage img,
+body[data-guan-theme] #chatScreen .bubble.mediaOnly .mediaMessage video{
+ max-width:min(78vw,390px)!important;max-height:320px!important
+}
 body[data-guan-theme] #chatScreen .attachButton,
-body[data-guan-theme] #chatScreen .voiceNoteButton{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;flex:0 0 46px!important;font-size:22px!important;touch-action:manipulation!important}
-body[data-guan-theme] #chatScreen .send{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;flex:0 0 48px!important}
-body[data-guan-theme] #chatScreen #messageInput{font-size:16px!important;min-height:46px!important}
-body[data-guan-theme] #chatScreen .voiceBubble audio{display:block!important;width:min(100%,280px)!important;min-width:220px!important;height:46px!important;max-width:100%!important;pointer-events:auto!important}
-body[data-guan-theme] #chatScreen .voiceNoteButton{position:relative!important;z-index:5!important;pointer-events:auto!important}
+body[data-guan-theme] #chatScreen .voiceNoteButton{
+ width:42px!important;height:42px!important;min-width:42px!important;
+ min-height:42px!important;flex:0 0 42px!important;font-size:19px!important
+}
+body[data-guan-theme] #chatScreen .send{
+ width:auto!important;height:auto!important;min-width:0!important;
+ min-height:0!important;flex:0 0 auto!important
+}
+body[data-guan-theme] #chatScreen #messageInput{font-size:14px!important;min-height:0!important}
+body[data-guan-theme] #chatScreen .voiceBubble audio{
+ display:block!important;width:min(260px,100%)!important;min-width:0!important;
+ height:38px!important;max-width:100%!important;pointer-events:auto!important
+}
 </style>
 </head>
 <body>
@@ -914,7 +939,7 @@ async function loadMessages(){let{data,error}=await supabase.from('messages').se
 function addMessageBubble(m){if($('chatMessages').querySelector('[data-message-id="'+m.id+'"]'))return;let b=document.createElement('div');b.className='bubble '+(m.sender_id===currentUser.id?'mine':'');b.dataset.messageId=m.id;attachMessageHold(b,m);let t=document.createElement('div');t.className='time';t.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(typeof m.content==='string'&&m.content.startsWith(STATUS_REPLY_PREFIX)){let d;try{d=JSON.parse(m.content.slice(STATUS_REPLY_PREFIX.length))}catch{}if(d?.statusId){let card=document.createElement('div');card.style.cssText='padding:10px;border-radius:13px;background:#08071055;border:1px solid #ffffff35;margin-bottom:7px';let label=document.createElement('div');label.textContent='↩ Replied to your status';label.style.cssText='font-size:12px;font-weight:bold;color:#d8c9ff;margin-bottom:6px';let excerpt=document.createElement('div');excerpt.textContent=d.statusPreview||'Status update';excerpt.style.cssText='font-size:12px;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';let reply=document.createElement('div');reply.textContent=d.reply||'';reply.style.marginTop='8px';let view=document.createElement('button');view.type='button';view.textContent='View original status';view.style.cssText='margin-top:9px;padding:7px 10px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff18;color:#fff;font-size:12px';view.onclick=()=>openStatusById(d.statusId);card.append(label,excerpt);contentAppend(card,reply,view);b.append(card,t);$('chatMessages').append(b);scrollMessages();return}}let content=document.createElement('div');if(typeof m.content==='string'&&m.content.startsWith(CHAT_MEDIA_PREFIX)){content.className='mediaMessage';let meta;try{meta=JSON.parse(m.content.slice(CHAT_MEDIA_PREFIX.length))}catch{}if(meta?.path){let link=document.createElement('a');link.textContent=meta.name||'Shared file';link.href='#';link.onclick=async e=>{e.preventDefault();try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;window.open(data.signedUrl,'_blank','noopener')}catch(err){say('chatError','Could not open file: '+err.message,'error')}};if(meta.type?.startsWith('image/')){b.classList.add('mediaOnly');const img=document.createElement('img');img.alt=meta.name||'Shared photo';link.textContent='Open photo';content.append(img);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;img.src=data.signedUrl;img.onclick=()=>window.open(data.signedUrl,'_blank','noopener')}catch(err){img.alt='Photo unavailable'}})()}else if(meta.type?.startsWith('video/')){b.classList.add('mediaOnly');const video=document.createElement('video');video.controls=true;video.playsInline=true;content.append(video);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;video.src=data.signedUrl}catch(err){video.poster=''}})()}else if(meta.type?.startsWith('audio/')){const isVoice=meta.name==='Voice note';if(isVoice){content.classList.add('voiceBubble');let label=document.createElement('div');label.className='voiceBubbleLabel';label.textContent='✦ Voice note'+(meta.duration?' · '+meta.duration:'');const audio=document.createElement('audio');audio.controls=true;audio.controlsList='nodownload';audio.setAttribute('controlsList','nodownload');audio.preload='metadata';content.append(label,audio);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;audio.src=data.signedUrl}catch(err){label.textContent='Voice note unavailable'}})();b.append(content,t);$('chatMessages').append(b);scrollMessages();return}else{const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';content.append(audio);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;audio.src=data.signedUrl}catch(err){audio.title='Audio unavailable'}})()}}if(!meta.type?.startsWith('image/'))content.append(link);if(meta.duration&&!meta.type?.startsWith('audio/')) {let duration=document.createElement('small');duration.textContent='Voice note · '+meta.duration;content.append(duration)}}else content.textContent='This attachment could not be displayed.'}else content.textContent=m.content;b.append(content,t);$('chatMessages').append(b);scrollMessages()}
 function contentAppend(parent,...children){children.forEach(child=>parent.append(child))}
 async function refreshMessageStatuses(){if(!activeConversation||!activePerson)return;try{let read=await getReadRow(activeConversation,activePerson.id),r=await supabase.from('messages').select('id,created_at').eq('conversation_id',activeConversation).eq('sender_id',currentUser.id);if(r.error)throw r.error;(r.data||[]).forEach(m=>{let b=$('chatMessages').querySelector('[data-message-id="'+m.id+'"]');if(!b)return;let t=b.querySelector('.tick');if(!t){t=document.createElement('span');t.className='tick';b.querySelector('.time').append(t)}let seen=ms(read?.last_read_at)>=ms(m.created_at),delivered=ms(read?.last_delivered_at)>=ms(m.created_at);t.className='tick '+(seen?'seen':'');t.textContent=seen?'✓✓':delivered?'✓✓':'✓';t.title=seen?'Seen':delivered?'Delivered':'Sent'})}catch(err){console.error('Tick status:',err)}}
-function scrollMessages(){$('chatMessages').scrollTop=$('chatMessages').scrollHeight}
+function scrollMessages(){const el=$('chatMessages');if(!el)return;el.scrollTop=el.scrollHeight;requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight})}
 function subscribeToMessages(){if(messageSubscription)supabase.removeChannel(messageSubscription);messageSubscription=supabase.channel('chat-'+activeConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+activeConversation},async payload=>{if(payload.new.conversation_id!==activeConversation)return;addMessageBubble(payload.new);if(payload.new.sender_id!==currentUser.id)await markRead(activeConversation,payload.new.created_at);await loadInbox();await refreshMessageStatuses()}).subscribe()}
 async function sendChatContent(content,conversationId=activeConversation){if(!content||!conversationId||!currentUser)return;busy('sendButton',true,'…');try{const{data,error}=await supabase.from('messages').insert({conversation_id:conversationId,sender_id:currentUser.id,content}).select('id,sender_id,content,created_at').single();if(error)throw error;if(activeConversation===conversationId){addMessageBubble(data);await refreshMessageStatuses()}await loadInbox();return true}catch(err){say('chatError','Message not sent: '+err.message);return false}finally{busy('sendButton',false,'➤')}}$('sendButton').onclick=()=>{const content=$('messageInput').value.trim();if(!content)return;sendChatContent(content).then(ok=>{if(ok)$('messageInput').value=''})};
 function formatLastSeen(value){if(!value)return'Last seen unavailable';let d=new Date(value);if(Number.isNaN(d.getTime()))return'Last seen unavailable';let diff=Date.now()-d.getTime();if(diff<60000)return'Last seen just now';if(diff<3600000)return'Last seen '+Math.floor(diff/60000)+' minutes ago';if(diff<86400000)return'Last seen today at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return'Last seen '+d.toLocaleDateString([],{day:'numeric',month:'short'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
