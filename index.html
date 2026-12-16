@@ -721,6 +721,25 @@ button:active,.contact:active{transform:scale(.975)}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Full-bleed video calling on phones; voice calls remain full-screen portrait */
+.callOverlay.video-mode{padding:0!important;background:#05050a!important;backdrop-filter:none!important}
+.callOverlay.video-mode .callPanel{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;max-height:none!important;padding:calc(18px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:#08070df0!important;display:flex;gap:12px}
+.callOverlay.video-mode .callVideos{position:absolute;inset:0!important;z-index:0;max-height:none!important;min-height:0!important;border:0!important;border-radius:0!important;background:#05050a!important;box-shadow:none!important}
+.callOverlay.video-mode .callVideos:after{border-radius:0;background:linear-gradient(180deg,#05040cbb 0%,transparent 24%,transparent 58%,#05040caa 100%)}
+.callOverlay.video-mode .callVideos video#remoteCallVideo{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;object-fit:cover}
+.callOverlay.video-mode .callVideos video.local{position:absolute;top:calc(78px + env(safe-area-inset-top));right:14px;bottom:auto;width:clamp(104px,29vw,142px);height:clamp(150px,22vh,190px);max-height:25vh;object-fit:cover;border-radius:20px}
+.callOverlay.video-mode .callHeader{z-index:2;align-self:flex-start;text-align:left;max-width:calc(100% - 145px);padding:4px 0;text-shadow:0 2px 14px #000}
+.callOverlay.video-mode .callPill{align-self:flex-start}
+.callOverlay.video-mode .callName{font-size:21px;margin-top:9px}
+.callOverlay.video-mode .callStatus{margin:4px 0}
+.callOverlay.video-mode .callStatusLine{z-index:2;margin-top:auto;margin-bottom:0;text-align:center;text-shadow:0 2px 12px #000}
+.callOverlay.video-mode .callControlTray{z-index:2;width:100%;margin-top:0;padding:12px 8px calc(10px + env(safe-area-inset-bottom));border-radius:26px;background:linear-gradient(145deg,#181522dc,#09080edb);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
+.callOverlay.video-mode .callButtons{flex-wrap:wrap;gap:8px}
+.callOverlay.video-mode .callButtons button{min-width:62px;min-height:56px;flex:1 1 65px}
+@media(min-width:600px){.callOverlay.video-mode{padding:0!important}.callOverlay.video-mode .callPanel{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;border-radius:0!important}.callOverlay.video-mode .callVideos{max-height:none!important}}
+@media(max-height:520px){.callOverlay.video-mode .callPanel{padding-top:calc(8px + env(safe-area-inset-top))!important;padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;gap:6px}.callOverlay.video-mode .callVideos video.local{top:calc(58px + env(safe-area-inset-top));height:112px}.callOverlay.video-mode .callControlTray{padding:7px}.callOverlay.video-mode .callButtons button{min-height:44px}}
+
 </style>
 </head>
 <body>
@@ -1166,8 +1185,8 @@ $('clearUserChat').onclick=()=>{if(!profilePerson)return;let s=readSet('cleared'
 $('reportUser').onclick=()=>{if(profilePerson&&confirm('Report @'+profilePerson.username+'?'))profileNotice('Reporting is not connected yet. No report has been sent.')};
 $('blockUser').onclick=()=>{if(profilePerson&&confirm('Block @'+profilePerson.username+' on this device?')){let s=readSet('blocked');s.add(profilePerson.id);writeSet('blocked',s);$('profileSheet').classList.remove('open');renderInbox()}};
 const callOverlay=$('callOverlay');
-function showCallOverlay(){callOverlay.classList.add('open');callOverlay.setAttribute('aria-hidden','false')}
-function hideCallOverlay(){callOverlay.classList.remove('open');callOverlay.setAttribute('aria-hidden','true')}
+function showCallOverlay(){const video=!!(activeCall?.video||incomingCall?.call_type==='video');callOverlay.classList.toggle('video-mode',video);callOverlay.classList.add('open');callOverlay.setAttribute('aria-hidden','false')}
+function hideCallOverlay(){callOverlay.classList.remove('open','video-mode');callOverlay.setAttribute('aria-hidden','true')}
 function callMessage(text){$('callStatusText').textContent=text}
 function resetCallButtons(){for(const id of ['acceptCallButton','rejectCallButton','muteCallButton','speakerCallButton','cameraCallButton','switchCameraButton','shareScreenButton','endCallButton'])$(id).classList.add('hidden')}
 async function showIncomingCall(session){if(activeCall||incomingCall)return;let callerName='GUAN contact';try{const{data,error}=await supabase.from('profiles').select('username').eq('id',session.caller_id).maybeSingle();if(!error&&data?.username)callerName='@'+data.username}catch(e){console.warn('Could not load caller name:',e)}if(activeCall||incomingCall)return;incomingCall={...session,callerUsername:callerName};$('callTitle').textContent=(session.call_type==='video'?'Video':'Voice')+' call';$('callSubtitle').textContent='Incoming call from '+callerName;callMessage('Someone is calling you');resetCallButtons();$('acceptCallButton').classList.remove('hidden');$('rejectCallButton').classList.remove('hidden');showCallOverlay()}
