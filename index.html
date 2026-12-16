@@ -190,7 +190,7 @@ const $=id=>document.getElementById(id);
 const BUCKET='guan-status',PREFIX='GUAN_STATUS_V1:';
 let currentUser=null,contacts=[],inbox=[],activeConversation=null,activePerson=null,profilePerson=null;
 let messageSubscription=null,inboxSubscription=null,presenceChannel=null,readSubscription=null,statusSubscription=null,lastSeenTimer=null;
-let onlineUsers=new Set(),statusRows=[],statusNames={},statusGroups=[],statusGroupIndex=0,statusItemIndex=0,statusTimer=null,statusStartedAt=0,statusRemaining=5000,statusPaused=false,statusSeenIds=new Set(),statusLikedIds=new Set();
+let onlineUsers=new Set(),statusRows=[],statusNames={},statusGroups=[],statusGroupIndex=0,statusItemIndex=0,statusTimer=null,statusStartedAt=0,statusRemaining=5000,statusPaused=false,statusSeenIds=new Set(),statusLikedIds=new Set(),activeStatus=null;
 let statusBackground='#273c73',composerMode='text',selectedPhoto=null,photoPreviewUrl=null,signedUrlCache=new Map();
 
 function say(id,text,type=''){$(id).textContent=text;$(id).className='message '+type}
@@ -513,9 +513,6 @@ let timer;card.addEventListener('touchstart',()=>{timer=setTimeout(()=>hideStatu
 card.addEventListener('contextmenu',e=>{e.preventDefault();hideStatus(st.id)})
 }
 $('statusFeed').append(card)
-}
-function updateTextPreview(){
-let text=$('statusContent').value.trim();$('textStatusPreview').textContent=text||'Your status preview';$('textStatusPreview').style.background=statusBackground
 }
 async function openStatusViewer(userId){
 let idx=statusGroups.findIndex(g=>g.userId===userId);if(idx<0)return;statusGroupIndex=idx;let group=statusGroups[idx];
