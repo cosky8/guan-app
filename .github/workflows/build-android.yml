@@ -1,0 +1,98 @@
+name: Build GUAN Android APK
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guan-android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GUAN
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare offline app files and bundled Supabase SDK
+        run: npm run build:web
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync GUAN into Android
+        run: npx cap sync android
+
+      - name: Add Android runtime permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = "<application"
+          permissions = """    <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+          """
+          if marker not in s:
+              raise SystemExit("Android manifest application tag not found")
+          if "android.permission.RECORD_AUDIO" not in s:
+              s = s.replace(marker, permissions + "\n    " + marker, 1)
+          p.write_text(s)
+          PY
+
+      - name: Build installable debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GUAN-Android-Beta.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GUAN-Android-Beta
+          path: GUAN-Android-Beta.apk
+          retention-days: 30
+
+      - name: Publish downloadable beta APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: guan-android-beta
+          name: GUAN Android Beta
+          prerelease: true
+          make_latest: false
+          generate_release_notes: false
+          files: GUAN-Android-Beta.apk
+          fail_on_unmatched_files: true
