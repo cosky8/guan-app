@@ -1,4 +1,4 @@
-name: Deploy GUAN to GitHub Pages
+name: Deploy GUAN live website to GitHub Pages
 
 on:
   push:
