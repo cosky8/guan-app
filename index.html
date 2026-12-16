@@ -25,12 +25,12 @@ textarea{resize:vertical;min-height:100px}
 button:disabled{opacity:.5}.small{text-align:center;font-size:13px;color:#c5b6d8;margin-top:18px}
 a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}.error{color:#ff9eae}.success{color:#a9edc2}
 .home{max-width:520px;margin:auto;padding:18px 18px 105px;display:flex;flex-direction:column}
-.header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}.headerSearchButton{width:44px;height:44px;border:1px solid #ffffff25;border-radius:15px;background:#ffffff12;color:#fff;font-size:29px;line-height:1}
 .profile,.add{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff25;background:#ffffff12;color:white}
 .profile{border-radius:50%;background:#59368a;font-weight:bold}.add{font-size:27px}.headerSpacer{width:44px;height:44px}.addFab{display:none;position:fixed;right:max(20px,calc((100vw - 480px)/2));bottom:calc(82px + env(safe-area-inset-bottom));z-index:10;width:58px;height:58px;border:1px solid #b8c9ff88;border-radius:20px;background:linear-gradient(140deg,#627fe9,#8248c4);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 26px #0008,0 0 22px #607fe955}.addFab.visible{display:grid;place-items:center}
 .homeLogo{font-size:27px;font-weight:800;letter-spacing:2px;text-shadow:0 0 15px #8c55ff}
 .section{font-size:21px;font-weight:bold;margin:22px 0 15px}
-.contactList{display:flex;flex-direction:column;gap:10px}.contactSearchResults{display:flex;flex-direction:column;gap:9px;margin-top:12px}.contactSearchHint{padding:12px 4px;color:#b9abc9;font-size:13px}.contactSearchResult{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff20;border-radius:16px;background:linear-gradient(140deg,#ffffff16,#ffffff08);color:#fff;text-align:left}.contactSearchResult:active{background:#ffffff20}.contactSearchAvatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#593b88;font-weight:800}.contactSearchName{font-size:14px;font-weight:700}
+.contactList{display:flex;flex-direction:column;gap:10px}.contactSearchResults{display:flex;flex-direction:column;gap:9px;margin-top:12px}.contactSearchHint{padding:12px 4px;color:#b9abc9;font-size:13px}.contactSearchResult{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff20;border-radius:16px;background:linear-gradient(140deg,#ffffff16,#ffffff08);color:#fff;text-align:left}.contactSearchAvatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#593b88;font-weight:800;overflow:hidden}.contactSearchAvatar img{width:100%;height:100%;object-fit:cover}.contactSearchName{font-size:14px;font-weight:700;flex:1;text-align:left}.contactSearchMessage{width:40px;height:40px;flex:0 0 40px;border:1px solid #ffffff35;border-radius:14px;background:#ffffff14;color:#fff;font-size:20px;display:grid;place-items:center}
 .contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12;backdrop-filter:blur(15px);user-select:none}
 .avatar{width:43px;height:43px;border-radius:50%;background:#503276;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 .contactInfo{flex:1;min-width:0}.username{font-size:13px;color:#bda9d5;margin-top:4px}
@@ -393,7 +393,7 @@ body[data-guan-theme] #myProfileSheet>.myProfileCard{position:relative!important
 <section id="login" class="page panel"><h1>Welcome back</h1><p>Log in to continue to GUAN.</p><form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><input id="loginPassword" type="password" placeholder="Password" required><button class="primary" id="loginButton">Log In</button></form><div id="loginMessage" class="message"></div><div class="small"><a href="#" id="loginWelcome">Back</a> · New to GUAN? <a href="#" id="loginRegister">Create account</a></div></section>
 </div>
 <section id="homePage" class="page home">
-<header class="header"><button class="profile" id="profileButton">G</button><div class="homeLogo">GUAN</div><span class="headerSpacer"></span></header>
+<header class="header"><button class="profile" id="profileButton">G</button><div class="homeLogo">GUAN</div><button type="button" class="headerSearchButton" id="toggleChatSearch" aria-label="Search conversations" title="Search conversations">⌕</button></header>
 <div id="addPanel" class="panelExtra">
 <h3>Connect on GUAN</h3><p>Start a group call with people you choose.</p>
 <div class="connectCallChoices"><button type="button" id="publicVoiceCallButton"><span>☎</span><b>Public Call</b><small>Group voice call · Invite GUAN contacts</small></button><button type="button" id="publicVideoCallButton"><span>▣</span><b>Public Video Call</b><small>Group video call · Invite GUAN contacts</small></button></div>
@@ -401,7 +401,7 @@ body[data-guan-theme] #myProfileSheet>.myProfileCard{position:relative!important
 <button class="primary secondary" id="closeAddButton">Close</button></div>
 <div id="addUserPanel" class="panelExtra"><h3>Search new user</h3><input id="contactUsername" placeholder="Search username" minlength="3" maxlength="20" autocomplete="off"><div id="contactSearchResults" class="contactSearchResults" aria-live="polite"></div><button class="primary secondary" id="closeAddUserButton">Close</button></div>
 <div id="chatListArea">
-<input id="chatSearch" type="search" placeholder="Search conversations and contacts">
+<input id="chatSearch" type="search" placeholder="Search conversations and contacts" style="display:none">
 <div class="section" id="favoritesHeading" style="display:none">Favourites</div><div id="favoritesStrip" class="favoritesStrip"></div>
 <div class="section">Messages</div><div id="contactList" class="contactList"></div>
 <div id="emptyState" class="empty"><h3>Your space starts here</h3><p>Your conversations will appear here when someone messages you or you start a chat.</p></div>
@@ -687,18 +687,24 @@ $('contactUsername').addEventListener('input',()=>{
         return;
       }
       people.forEach(person=>{
-        const item=document.createElement('button');
-        item.type='button';
+        const item=document.createElement('div');
         item.className='contactSearchResult';
         const avatar=document.createElement('span');
         avatar.className='contactSearchAvatar';
         avatar.textContent=(person.username||'?')[0].toUpperCase();
+        if(person.avatar_path)getPublicAvatar(person.avatar_path).then(url=>{if(url){const img=document.createElement('img');img.src=url;img.alt='';avatar.textContent='';avatar.append(img)}}).catch(()=>{});
         const name=document.createElement('span');
         name.className='contactSearchName';
         name.textContent='@'+person.username;
-        item.append(avatar,name);
-        item.onclick=async()=>{
-          item.disabled=true;
+        const messageButton=document.createElement('button');
+        messageButton.type='button';
+        messageButton.className='contactSearchMessage';
+        messageButton.setAttribute('aria-label','Message @'+person.username);
+        messageButton.title='Message';
+        messageButton.textContent='✉';
+        item.append(avatar,name,messageButton);
+        messageButton.onclick=async()=>{
+          messageButton.disabled=true;
           try{
             const already=contacts.some(c=>c.contact_id===person.id);
             if(!already){
@@ -713,8 +719,7 @@ $('contactUsername').addEventListener('input',()=>{
             setNav('chats');
             await openChat(person);
           }catch(err){
-            item.disabled=false;
-            box.innerHTML='';
+            messageButton.disabled=false;
             const error=document.createElement('div');
             error.className='contactSearchHint';
             error.textContent='Could not open this user: '+err.message;
@@ -816,11 +821,11 @@ $('switchCameraButton').onclick=switchCallCamera;
 $('shareScreenButton').onclick=toggleCallScreenShare;
 
 $('backToHome').onclick=()=>{$('chatScreen').classList.remove('open');if(chatLastSeenTimer)clearInterval(chatLastSeenTimer);chatLastSeenTimer=null;updateNav();activeConversation=null;activePerson=null;if(messageSubscription){supabase.removeChannel(messageSubscription);messageSubscription=null}loadInbox()};
-function updateAddFab(){const visible=$('homePage').classList.contains('active')&&!$('chatScreen').classList.contains('open')&&$('navChats').classList.contains('active')&&$('addUserPanel').style.display!=='block';$('addButton').classList.toggle('visible',visible)}$('addButton').onclick=()=>{$('addPanel').style.display='none';$('addUserPanel').style.display='block';$('accountPanel').style.display='none';$('chatListArea').style.display='none';setNav('chats');updateAddFab();$('addUserPanel').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('contactUsername').focus(),150)};
+function updateAddFab(){const visible=$('homePage').classList.contains('active')&&!$('chatScreen').classList.contains('open')&&$('navChats').classList.contains('active')&&$('addUserPanel').style.display!=='block';$('addButton').classList.toggle('visible',visible)}$('addButton').onclick=()=>{$('addPanel').style.display='none';$('addUserPanel').style.display='block';$('accountPanel').style.display='none';$('chatListArea').style.display='none';$('contactSearchResults').innerHTML='';$('contactUsername').value='';setNav('chats');updateAddFab();$('addUserPanel').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('contactUsername').focus(),150)};
 function openGroupCallSetup(kind){groupCallKind=kind;$('groupCallSetup').hidden=false;$('groupCallSetupTitle').textContent=kind==='video'?'Public Video Call':'Public Call';$('groupCallSetupDescription').textContent='Choose the GUAN contacts you want to invite.';$('groupCallSetupMessage').textContent='';const box=$('groupCallContactChoices');box.innerHTML='';if(!contacts.length){box.textContent='Add GUAN contacts before starting a group call.';return}contacts.forEach(c=>{const p=c.profiles;if(!p)return;const label=document.createElement('label');label.className='groupCallContact';const check=document.createElement('input');check.type='checkbox';check.value=p.id;const name=document.createElement('span');name.textContent='@'+p.username;label.append(check,name);box.append(label)})}
 $('publicVoiceCallButton').onclick=()=>openGroupCallSetup('voice');$('publicVideoCallButton').onclick=()=>openGroupCallSetup('video');
 $('groupCallContinueButton').onclick=()=>{const chosen=[...$('groupCallContactChoices').querySelectorAll('input:checked')];if(!chosen.length){$('groupCallSetupMessage').textContent='Select at least one contact to invite.';return}$('groupCallSetupMessage').textContent='Your '+(groupCallKind==='video'?'Public Video Call':'Public Call')+' invitation list is ready. Group calling still needs its secure multi-person call service connected; no call has been started yet.'};
-$('closeAddButton').onclick=()=>{$('addPanel').style.display='none';setNav('chats')};$('closeAddUserButton').onclick=()=>{$('addUserPanel').style.display='none';$('chatListArea').style.display='block';setNav('chats');updateAddFab()};
+$('closeAddButton').onclick=()=>{$('addPanel').style.display='none';setNav('chats')};$('closeAddUserButton').onclick=()=>{$('addUserPanel').style.display='none';$('chatListArea').style.display='block';setNav('chats');updateAddFab()};$('toggleChatSearch').onclick=()=>{const field=$('chatSearch');const opening=field.style.display==='none';field.style.display=opening?'block':'none';if(opening){field.focus();field.scrollIntoView({behavior:'smooth',block:'nearest'})}else{field.value='';field.dispatchEvent(new Event('input',{bubbles:true}))}};
 $('profileButton').onclick=()=>{if(!currentUser)return;$('myProfileSheet').classList.add('open');$('addPanel').style.display='none';$('addUserPanel').style.display='none';$('accountPanel').style.display='none';paintOwnAvatar()};
 /* STATUS */
 function parseStatus(st){let raw=st.content||'';if(!raw.startsWith(PREFIX))return{type:'text',text:raw,background:'#273c73'};try{return JSON.parse(raw.slice(PREFIX.length))}catch{return{type:'text',text:raw,background:'#273c73'}}}
