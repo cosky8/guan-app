@@ -1693,7 +1693,17 @@ new MutationObserver(hideLegacyActiveUserPanels).observe(document.body,{childLis
 /* One status entry point: the current user's bubble in the Chats status row.
    Keep the separate Status page composer, but do not duplicate the friends' strip there. */
 const guanDuplicateStatusLauncherStyle=document.createElement('style');
-guanDuplicateStatusLauncherStyle.textContent='#homeStatusComposer{display:none!important}\\nbody.guan-auth-register{height:100dvh;min-height:100dvh;overflow:hidden}\\nbody.guan-auth-register> :not(#authArea):not(script):not(style){display:none!important}\\nbody.guan-auth-register #guanSplash{display:none!important}\\nbody.guan-auth-register #authArea{display:flex!important;width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));align-items:center;justify-content:center;overflow:hidden}\\nbody.guan-auth-register #authArea>.logo,body.guan-auth-register #authArea>.tag{display:none!important}\\nbody.guan-auth-register #authArea>.page:not(#register){display:none!important}\\nbody.guan-auth-register #register{display:flex!important;visibility:visible!important}\\nbody.guan-auth-register #bottomNav,body.guan-auth-register #addButton,body.guan-auth-register #homePage,body.guan-auth-register #chatScreen,body.guan-auth-register #statusScreen,body.guan-auth-register #profileSheet,body.guan-auth-register #myProfileSheet,body.guan-auth-register #callOverlay,body.guan-auth-register #statusViewer,body.guan-auth-register #chatImageViewer,body.guan-auth-register #profilePhotoViewer,body.guan-auth-register #chatContextMenu,body.guan-auth-register #menuBackdrop{display:none!important}';
+guanDuplicateStatusLauncherStyle.textContent=[
+"#homeStatusComposer{display:none!important}",
+"body.guan-auth-register{height:100dvh;min-height:100dvh;overflow:hidden}",
+"body.guan-auth-register> :not(#authArea):not(script):not(style){display:none!important}",
+"body.guan-auth-register #guanSplash{display:none!important}",
+"body.guan-auth-register #authArea{display:flex!important;width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));align-items:center;justify-content:center;overflow:hidden}",
+"body.guan-auth-register #authArea>.logo,body.guan-auth-register #authArea>.tag{display:none!important}",
+"body.guan-auth-register #authArea>.page:not(#register){display:none!important}",
+"body.guan-auth-register #register{display:flex!important;visibility:visible!important}",
+"body.guan-auth-register #bottomNav,body.guan-auth-register #addButton,body.guan-auth-register #homePage,body.guan-auth-register #chatScreen,body.guan-auth-register #statusScreen,body.guan-auth-register #profileSheet,body.guan-auth-register #myProfileSheet,body.guan-auth-register #callOverlay,body.guan-auth-register #statusViewer,body.guan-auth-register #chatImageViewer,body.guan-auth-register #profilePhotoViewer,body.guan-auth-register #chatContextMenu,body.guan-auth-register #menuBackdrop{display:none!important}"
+].join('\n');
 document.head.append(guanDuplicateStatusLauncherStyle);
 
 window.__GUAN_APP_READY__=true;document.getElementById('guanBootDiagnostic')?.remove();
