@@ -840,6 +840,17 @@ body[data-guan-theme] .headerSearchButton:active,
 body[data-guan-theme] .addFab:active{transform:scale(.95);filter:brightness(1.14)}
 @media(prefers-reduced-motion:reduce){body[data-guan-theme] .navTab,body[data-guan-theme] .statusBubble,body[data-guan-theme] .headerSearchButton,body[data-guan-theme] .addFab{transition:none!important}}
 
+
+/* Compact chat rows: preserve the existing home layout while fitting more conversations on screen. */
+.contactList{gap:5px}
+.contact{min-height:58px;padding:7px 9px;gap:9px;border-radius:14px}
+.contact .avatar{width:35px;height:35px;flex:0 0 35px}
+.contactInfo{min-width:0;line-height:1.2}
+.contactInfo>div:first-child{font-size:13px;line-height:1.2}
+.contact .username{font-size:11px;margin-top:1px;line-height:1.15}
+.contact .status{font-size:10px;margin-top:1px;line-height:1.1}
+.contact .preview{font-size:10.5px;margin-top:2px;line-height:1.15}
+.contact .unread{min-width:18px;height:18px;font-size:10px}
 </style>
 </head>
 <body>
