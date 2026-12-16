@@ -377,6 +377,11 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 body[data-guan-theme] .chatMessages{padding:14px 12px!important;gap:8px!important}
 body[data-guan-theme] .bubble{max-width:78%!important;padding:9px 12px!important;font-size:13px!important;line-height:1.45!important;border-radius:19px 19px 19px 7px!important}
 body[data-guan-theme] .bubble.mine{border-radius:19px 19px 7px 19px!important}
+
+/* Keep the Edit Profile screen above the messaging interface */
+body[data-guan-theme] #myProfileSheet{position:fixed!important;inset:0!important;z-index:1000!important;width:100vw!important;height:100dvh!important;display:none;align-items:stretch!important;justify-content:center!important}
+body[data-guan-theme] #myProfileSheet.open{display:flex!important}
+body[data-guan-theme] #myProfileSheet>.myProfileCard{position:relative!important;width:100%!important;height:100%!important;max-height:100dvh!important;margin:0 auto!important;overflow-y:auto!important}
 </style>
 </head>
 <body>
