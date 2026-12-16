@@ -305,6 +305,10 @@ body[data-guan-theme] .contactList{display:flex;flex-direction:column;gap:10px}
 #addPanel,#accountPanel,#chatListArea{scroll-margin-top:0}
 /* Avoid expensive animated transitions during screen changes. */
 .navTab,.statusScreen,.panelExtra{scroll-behavior:auto}
+
+/* STATUS IS ITS OWN SCREEN — never show chat search, chat list or add control here */
+#statusScreen{z-index:20!important;background:radial-gradient(ellipse at top,#292344,#100f1b 70%)!important}
+body[data-guan-theme] .addFab{right:max(38px,calc((100vw - 444px)/2))!important;bottom:calc(98px + env(safe-area-inset-bottom))!important}
 </style>
 </head>
 <body>
@@ -810,7 +814,7 @@ function updateNav(){const show=$('homePage').classList.contains('active')&&!$('
 function setNav(tab){document.querySelectorAll('.navTab').forEach(b=>{let on=b.dataset.tab===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(typeof updateAddFab==='function')updateAddFab()}
 function closeNavPanels(){$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();$('addPanel').style.display='none';$('addUserPanel').style.display='none';$('accountPanel').style.display='none';closeSettingsCategory()}
 $('navChats').onclick=()=>{closeNavPanels();$('chatListArea').style.display='block';$('addPanel').style.display='none';$('addUserPanel').style.display='none';$('accountPanel').style.display='none';setNav('chats');window.scrollTo({top:0,behavior:'instant'})};
-$('navStatus').onclick=()=>{closeNavPanels();$('chatListArea').style.display='block';$('addPanel').style.display='none';$('addUserPanel').style.display='none';$('accountPanel').style.display='none';setNav('status');openStatus();$('statusScreen').scrollTop=0};
+$('navStatus').onclick=()=>{closeNavPanels();$('chatListArea').style.display='none';$('addPanel').style.display='none';$('addUserPanel').style.display='none';$('accountPanel').style.display='none';setNav('status');openStatus();$('statusScreen').scrollTop=0};
 $('navConnect').onclick=()=>{closeNavPanels();setNav('connect');$('chatListArea').style.display='none';$('accountPanel').style.display='none';$('addUserPanel').style.display='none';$('addPanel').style.display='block';window.scrollTo({top:0,behavior:'instant'})};
 $('navSettings').onclick=()=>{closeNavPanels();$('chatListArea').style.display='none';$('addPanel').style.display='none';$('addUserPanel').style.display='none';setNav('settings');$('accountPanel').style.display='block';closeSettingsCategory();window.scrollTo({top:0,behavior:'instant'})};
 function settingsPrefs(){try{return JSON.parse(localStorage.getItem('guan_settings_'+currentUser.id)||'{}')}catch{return{}}}
