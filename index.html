@@ -321,6 +321,22 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 #statusScreen.open{display:block!important}
 #statusScreen.open~#chatListArea{display:none!important}
 
+
+/* PIN PROFILE AND CHAT SEARCH; keep conversation rows directly beneath search */
+body[data-guan-theme] .home{overflow:visible!important}
+body[data-guan-theme] .header{position:sticky!important;top:0!important;z-index:30!important;background:linear-gradient(180deg,var(--g-base) 72%,color-mix(in srgb,var(--g-base) 0%,transparent))!important;padding-top:calc(10px + env(safe-area-inset-top))!important}
+body[data-guan-theme] #chatSearch{position:sticky!important;top:calc(76px + env(safe-area-inset-top))!important;z-index:25!important;margin:0 0 2px!important}
+body[data-guan-theme] #chatListArea>.section:not(#favoritesHeading){margin:2px 5px 6px!important}
+body[data-guan-theme] #favoritesStrip:empty{display:none!important}
+body[data-guan-theme] #contactList{margin-top:0!important;padding-top:0!important}
+body[data-guan-theme] #emptyState{margin-top:0!important}
+
+/* Status circles belong at the top of the Status screen */
+#statusScreen{padding-top:calc(4px + env(safe-area-inset-top))!important}
+#statusScreen .statusTop{margin-bottom:4px!important}
+#statusScreen>.section{margin:4px 0 6px!important}
+#statusScreen #statusBar{margin:0 0 12px!important;padding:4px 2px 8px!important}
+
 </style>
 </head>
 <body>
@@ -371,6 +387,7 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 </nav>
 <div id="statusScreen" class="statusScreen">
 <div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2></div>
+<div class="section">Status updates</div><div id="statusBar" class="statusBar"></div>
 <div class="statusComposerLauncher" id="statusComposerLauncher"><span>Share a status update</span><button class="penButton" id="openStatusComposer" aria-label="Write a status">✎</button></div>
 <div class="statusCard statusComposerCard" id="statusComposerCard">
 <div class="composerHeading"><h3>Your status</h3><button class="closeComposer" id="closeStatusComposer" aria-label="Close composer">×</button></div>
@@ -383,7 +400,7 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 <div id="photoComposer" style="display:none"><p>Choose a photo from your gallery or take a new picture.</p><div class="photoTools"><button type="button" class="smallBtn" id="cameraButton">📷 Camera</button><button type="button" class="smallBtn" id="galleryButton">▧ Gallery</button></div>
 <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden><input type="file" id="galleryInput" accept="image/*" hidden><img id="photoPreview" class="photoPreview" alt="Selected status photo"><textarea id="photoCaption" maxlength="300" placeholder="Add a caption (optional)"></textarea><button class="primary" id="postPhotoStatusButton">Post photo status</button></div>
 <div id="statusMessage" class="message"></div></div>
-<div class="section">Status updates</div><div id="statusBar" class="statusBar"></div>
+
 
 </div>
 <div id="statusViewer" class="statusViewerScreen" aria-hidden="true">
