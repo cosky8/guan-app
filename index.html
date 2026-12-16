@@ -364,6 +364,14 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 #statusScreen>#statusComposerLauncher{order:2}
 #statusScreen>.section{order:3}
 #statusScreen>#statusBar{order:4}
+
+/* FIX: keep the status overlay hidden until opened, and lift only its contents */
+#statusScreen:not(.open){display:none!important}
+#statusScreen.open{display:flex!important;flex-direction:column;align-items:stretch;padding-top:max(0px,calc(env(safe-area-inset-top) - 8px))!important}
+#statusScreen>.homeLogo{margin-top:0!important;margin-bottom:6px!important}
+#statusScreen>.statusTop{margin-top:0!important;margin-bottom:6px!important}
+#statusScreen>.statusComposerLauncher{margin-top:0!important;margin-bottom:8px!important}
+#statusScreen>.section{margin-top:0!important;margin-bottom:4px!important}
 </style>
 </head>
 <body>
