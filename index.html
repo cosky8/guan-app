@@ -309,6 +309,18 @@ body[data-guan-theme] .contactList{display:flex;flex-direction:column;gap:10px}
 /* STATUS IS ITS OWN SCREEN — never show chat search, chat list or add control here */
 #statusScreen{z-index:20!important;background:radial-gradient(ellipse at top,#292344,#100f1b 70%)!important}
 body[data-guan-theme] .addFab{right:max(38px,calc((100vw - 444px)/2))!important;bottom:calc(98px + env(safe-area-inset-bottom))!important}
+
+/* CHAT LIST SPACING: keep Messages directly under the search field */
+body[data-guan-theme] #chatSearch{margin:6px 0 4px!important}
+body[data-guan-theme] #chatListArea>.section:not(#favoritesHeading){margin:5px 5px 7px!important}
+body[data-guan-theme] #favoritesStrip:empty{display:none!important}
+body[data-guan-theme] #contactList{margin-top:0!important;padding-top:0!important}
+body[data-guan-theme] #emptyState{margin-top:0!important}
+
+/* STATUS VIEW: keep it independent from the chat search and conversation list */
+#statusScreen.open{display:block!important}
+#statusScreen.open~#chatListArea{display:none!important}
+
 </style>
 </head>
 <body>
