@@ -277,6 +277,24 @@ body[data-guan-theme] .contactList{display:flex;flex-direction:column;gap:10px}
 body[data-guan-theme] .section{font-size:21px!important;font-weight:bold;letter-spacing:normal;text-transform:none;margin:22px 0 15px!important;opacity:1}
 body[data-guan-theme] .bottomNav,body[data-guan-theme] .addFab{backdrop-filter:blur(24px) saturate(160%)!important;-webkit-backdrop-filter:blur(24px) saturate(160%)!important}
 
+
+/* FINAL POSITION LOCK — retain the original GUAN layout */
+body[data-guan-theme] .home{max-width:520px;margin:auto;padding:18px 18px 105px!important;display:flex;flex-direction:column}
+body[data-guan-theme] .header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px!important;height:auto;gap:0}
+body[data-guan-theme] .profile{width:44px!important;height:44px!important;flex:0 0 44px;border-radius:50%!important}
+body[data-guan-theme] .statusBar{display:flex;gap:14px;overflow-x:auto;padding:10px 2px 16px!important;scrollbar-width:none}
+body[data-guan-theme] .statusBubble{flex:0 0 72px;width:72px;padding:0;text-align:center}
+body[data-guan-theme] .statusRing{width:62px;height:62px;margin:0 auto 7px;border-radius:50%;padding:3px}
+body[data-guan-theme] .bottomNav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;width:auto;max-width:520px;margin:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);gap:6px;border-radius:22px 22px 0 0;transform:none!important}
+body[data-guan-theme] .bottomNav.show{display:grid}
+body[data-guan-theme] .navTab{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:initial;gap:4px;min-height:54px;padding:6px 2px!important;border-radius:15px!important;font-size:11px!important}
+body[data-guan-theme] .navIcon{width:auto;height:auto;display:block;border-radius:0;background:transparent!important;font-size:21px!important}
+body[data-guan-theme] .addFab{position:fixed!important;left:auto!important;right:max(20px,calc((100vw - 480px)/2))!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;width:58px!important;height:58px!important;border-radius:20px!important;display:none;place-items:center;z-index:10}
+body[data-guan-theme] .addFab.visible{display:grid}
+body[data-guan-theme] .statusComposerLauncher{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:4px 0 22px}
+body[data-guan-theme] .section{font-size:21px!important;letter-spacing:normal;text-transform:none;margin:22px 0 15px!important;opacity:1}
+body[data-guan-theme] .contactList{display:flex;flex-direction:column;gap:10px}
+
 </style>
 </head>
 <body>
