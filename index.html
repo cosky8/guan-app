@@ -846,13 +846,13 @@ body[data-guan-theme] #favoritesStrip .avatar.has-status img{
     report(r && (r.stack||r.message) ? (r.stack||r.message) : String(r));
   });
   setTimeout(function(){
-    if(!window.__GUAN_MODULE_STARTED__) report('The main app module did not load. This usually means the JavaScript CDN/import was blocked or could not be reached.');
-    else if(!window.__GUAN_APP_READY__) report('The app JavaScript loaded but stopped before finishing setup. The error above should identify the cause.');
-  },7000);
+    if(!window.__GUAN_APP_READY__ && !document.getElementById('guanBootDiagnostic')) report('GUAN is taking longer than expected to start. Check your connection and refresh.');
+  },15000);
 })();
 </script>
 
 <script type="module">
+window.__GUAN_MODULE_STARTED__=true;
 async function ensureSupabaseLibrary(){
  if(window.supabase&&typeof window.supabase.createClient==='function')return window.supabase.createClient;
  const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
@@ -871,7 +871,8 @@ async function ensureSupabaseLibrary(){
    throw new Error('Supabase library loaded without createClient.');
   }catch(error){lastError=error}
  }
- throw new Error('GUAN could not load its secure connection library. Check your internet connection and refresh. '+(lastError?.message||''));
+ try{const mod=await import('https://esm.sh/@supabase/supabase-js@2');if(mod&&typeof mod.createClient==='function'){window.supabase={createClient:mod.createClient};return mod.createClient}}catch(error){lastError=error}
+ throw new Error('GUAN could not load its secure connection library from the available sources. Check your internet connection and refresh. '+(lastError?.message||''));
 }
 const createClient=await ensureSupabaseLibrary();
 window.__GUAN_MODULE_STARTED__=true;
@@ -1267,7 +1268,7 @@ document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidd
 $('logoutButton').onclick=async()=>{if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}if(chatLastSeenTimer){clearInterval(chatLastSeenTimer);chatLastSeenTimer=null}await updateMyLastSeen();if(activeCall)await finishCall('ended',true);if(callSessionSubscription)await supabase.removeChannel(callSessionSubscription);callSessionSubscription=null;for(let ch of[presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;await supabase.auth.signOut();currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();setNav('chats');go('welcome')};
 async function startApp(){try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}}
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}});startApp();
-window.__GUAN_APP_READY__=true;
+window.__GUAN_APP_READY__=true;document.getElementById('guanBootDiagnostic')?.remove();
 </script>
 <div id="chatPhotoChoice" class="chatPhotoChoice" aria-hidden="true"><div class="chatPhotoChoiceCard"><h3>Choose a photo</h3><div class="chatPhotoChoiceActions"><button type="button" id="chatChooseCamera">📷 Camera</button><button type="button" id="chatChooseGallery">▧ Gallery</button></div><button type="button" id="chatPhotoChoiceCancel" class="chatPhotoChoiceCancel">Cancel</button></div></div><div id="guanPhotoEditor" class="photoEditorOverlay" aria-hidden="true"><div class="photoEditorHeader"><button type="button" id="photoEditorCancel">Cancel</button><strong>Edit photo</strong><button type="button" id="photoEditorReset">Reset</button></div><div class="photoEditorStage" id="photoEditorStage"><canvas id="photoEditorCanvas"></canvas></div><div class="photoEditorTools"><button type="button" class="photoEditorTool active" data-tool="crop">Crop</button><button type="button" class="photoEditorTool" data-tool="text">Text</button><button type="button" class="photoEditorTool" data-tool="pen">Pen</button><button type="button" class="photoEditorTool" data-tool="blur">Blur</button><button type="button" class="photoEditorTool" id="photoEditorUndo">Undo</button></div><div class="photoEditorControls"><label for="photoEditorZoom">Crop / zoom</label><input id="photoEditorZoom" type="range" min="1" max="3" step="0.01" value="1"></div><div class="photoEditorFooter"><button type="button" id="photoEditorDone">Done</button></div></div></body>
 </html>
