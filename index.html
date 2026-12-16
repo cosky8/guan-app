@@ -275,6 +275,35 @@ a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-to
     else if(link.id==='loginRegister') show('register');
     else show('welcome');
   });
+  /* Login fallback: if the main app module has not finished binding its
+     handlers, handle login here so the browser never reloads the welcome page. */
+  document.addEventListener('submit',async function(event){
+    if(!event.target || event.target.id!=='loginForm') return;
+    if(window.__GUAN_APP_READY__) return;
+    event.preventDefault();
+    const button=document.getElementById('loginButton');
+    const message=document.getElementById('loginMessage');
+    const email=(document.getElementById('loginEmail')?.value||'').trim();
+    const password=document.getElementById('loginPassword')?.value||'';
+    if(!email || !password){
+      if(message){message.textContent='Enter your email address and password.';message.className='message error';}
+      return;
+    }
+    if(button){button.disabled=true;button.textContent='Please wait...';}
+    if(message){message.textContent='Connecting securely...';message.className='message';}
+    try{
+      const module=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      const client=module.createClient('https://hvroxslxsiuizknevxgt.supabase.co','sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV');
+      const result=await client.auth.signInWithPassword({email,password});
+      if(result.error) throw result.error;
+      if(!result.data || !result.data.session) throw new Error('Login did not create a session. Please try again.');
+      if(message){message.textContent='Login successful. Opening GUAN...';message.className='message success';}
+      window.location.reload();
+    }catch(error){
+      if(message){message.textContent=error && error.message ? error.message : 'Could not log in. Check your connection and try again.';message.className='message error';}
+      if(button){button.disabled=false;button.textContent='Log In';}
+    }
+  },true);
   window.addEventListener('error',function(event){
     if(event.message && /module|import|fetch/i.test(event.message)){
       const note=document.getElementById('appMessage');
