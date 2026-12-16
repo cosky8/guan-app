@@ -497,13 +497,32 @@ body[data-guan-theme] #chatScreen .profileTap:active{background:rgba(160,105,255
 body[data-guan-theme] #profileSheet{position:fixed!important;inset:0!important;z-index:1500!important;display:none!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
 body[data-guan-theme] #profileSheet.open{display:flex!important}
 body[data-guan-theme] #profileSheet>.profileCard{position:relative!important;z-index:1501!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
-/* FIX: keep the conversation full-sized; scroll the message history, not the chat frame */
-body[data-guan-theme] #chatScreen{display:none;flex-direction:column!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
-body[data-guan-theme] #chatScreen.open{display:flex!important}
-body[data-guan-theme] #chatScreen>.chatHeader{flex:0 0 auto!important;flex-shrink:0!important}
-body[data-guan-theme] #chatScreen>.chatMessages{display:flex!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
-body[data-guan-theme] #chatScreen>.chatError{flex:0 0 auto!important}
-body[data-guan-theme] #chatScreen>.composeWrap{flex:0 0 auto!important;flex-shrink:0!important}
+/* GUAN chat layout: fixed header + independently scrolling message area + fixed composer */
+body[data-guan-theme] #chatScreen{
+ position:fixed!important;inset:0!important;width:100vw!important;max-width:520px!important;
+ height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0 auto!important;
+ display:none!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;
+ overflow:hidden!important;box-sizing:border-box!important
+}
+body[data-guan-theme] #chatScreen.open{display:grid!important}
+body[data-guan-theme] #chatScreen>.chatHeader{grid-row:1;min-height:68px!important;flex:none!important}
+body[data-guan-theme] #chatScreen>#chatMessages{
+ grid-row:2;display:flex!important;flex-direction:column!important;
+ min-height:0!important;height:100%!important;max-height:100%!important;
+ overflow-y:scroll!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+ touch-action:pan-y!important;align-self:stretch!important
+}
+body[data-guan-theme] #chatScreen>#chatError{grid-row:3;min-height:0!important}
+body[data-guan-theme] #chatScreen>.composeWrap{grid-row:4;min-height:62px!important;flex:none!important}
+body[data-guan-theme] #chatScreen .bubble{font-size:15px!important;line-height:1.5!important;padding:11px 14px!important;max-width:84%!important}
+body[data-guan-theme] #chatScreen .chatMessages{padding:16px!important;gap:10px!important}
+body[data-guan-theme] #chatScreen .attachButton,
+body[data-guan-theme] #chatScreen .voiceNoteButton{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;flex:0 0 46px!important;font-size:22px!important;touch-action:manipulation!important}
+body[data-guan-theme] #chatScreen .send{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;flex:0 0 48px!important}
+body[data-guan-theme] #chatScreen #messageInput{font-size:16px!important;min-height:46px!important}
+body[data-guan-theme] #chatScreen .voiceBubble audio{display:block!important;width:min(100%,280px)!important;min-width:220px!important;height:46px!important;max-width:100%!important;pointer-events:auto!important}
+body[data-guan-theme] #chatScreen .voiceNoteButton{position:relative!important;z-index:5!important;pointer-events:auto!important}
 </style>
 </head>
 <body>
