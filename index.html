@@ -1313,6 +1313,7 @@ $('contactUsername').addEventListener('input',()=>{
         messageButton.title='Message';
         messageButton.textContent='✉';
         item.append(avatar,name,messageButton);
+        avatar.style.cursor='pointer';avatar.setAttribute('role','button');avatar.setAttribute('aria-label','View @'+person.username+' profile');avatar.onclick=()=>openUserProfile(person);name.style.cursor='pointer';name.onclick=()=>openUserProfile(person);
         messageButton.onclick=async()=>{
           messageButton.disabled=true;
           try{
