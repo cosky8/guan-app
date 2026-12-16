@@ -1637,6 +1637,52 @@ document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidd
 $('logoutButton').onclick=async()=>{if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}if(chatLastSeenTimer){clearInterval(chatLastSeenTimer);chatLastSeenTimer=null}await updateMyLastSeen();if(activeCall)await finishCall('ended',true);if(callSessionSubscription)await supabase.removeChannel(callSessionSubscription);callSessionSubscription=null;for(let ch of[presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;await supabase.auth.signOut();currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();setNav('chats');go('welcome')};
 async function startApp(){try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}}
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}});startApp();
+
+/* GUAN navigation correction: keep media viewers inside the current screen. */
+document.addEventListener('click',function(e){
+ const avatar=e.target.closest('#profileAvatar');
+ if(avatar){
+  const img=avatar.querySelector('img');
+  if(img&&img.src){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openProfilePhotoViewer(img.currentSrc||img.src)}
+  return;
+ }
+ const photo=e.target.closest('#chatMessages .chatPhotoTile img, #chatMessages .mediaMessage img');
+ if(photo){
+  const bubble=photo.closest('.bubble');
+  const tile=photo.closest('.chatPhotoTile');
+  const path=photo.dataset.guanPath||tile?.dataset.path||bubble?.dataset.mediaPath||'';
+  const name=photo.dataset.guanName||photo.alt||'GUAN-photo.jpg';
+  if(photo.src){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openChatImageViewer(photo.currentSrc||photo.src,path,name)}
+  return;
+ }
+},true);
+const guanProfileAvatarObserver=new MutationObserver(()=>{
+ const avatar=document.getElementById('profileAvatar');
+ if(avatar){avatar.setAttribute('role','button');avatar.setAttribute('aria-label','View full-size profile picture');avatar.classList.add('profileAvatarCanOpen')}
+});
+guanProfileAvatarObserver.observe(document.body,{childList:true,subtree:true});
+/* The friends' status-user strip belongs only on the Chats screen. */
+const guanStatusScreenStyle=document.createElement('style');
+guanStatusScreenStyle.textContent='#statusScreen #statusBar{display:none!important} #statusScreen .section:has(+ #statusBar){display:none!important}';
+document.head.append(guanStatusScreenStyle);
+/* Keep any legacy Active Users summary out of Connect and Settings, without
+   removing individual online/offline labels from conversation rows. */
+function hideLegacyActiveUserPanels(){
+ ['addPanel','accountPanel','settingsDetailContent'].forEach(id=>{
+  const root=document.getElementById(id);if(!root)return;
+  root.querySelectorAll('*').forEach(el=>{
+   if(el.children.length)return;
+   const label=(el.textContent||'').trim().toLowerCase();
+   if(/^(active users?|online users?|users online|active now)(\s*\(.*\))?$/.test(label)){
+    const panel=el.closest('.settingsOption,.settingsToggle,.settingsCard,.dashboardCard,.statCard,.founderStat,.connectCard')||el.parentElement;
+    if(panel&&panel!==root)panel.style.display='none';
+   }
+  });
+ });
+}
+hideLegacyActiveUserPanels();
+new MutationObserver(hideLegacyActiveUserPanels).observe(document.body,{childList:true,subtree:true});
+
 window.__GUAN_APP_READY__=true;document.getElementById('guanBootDiagnostic')?.remove();
 </script>
 <div id="chatPhotoChoice" class="chatPhotoChoice" aria-hidden="true"><div class="chatPhotoChoiceCard"><h3>Choose a photo</h3><div class="chatPhotoChoiceActions"><button type="button" id="chatChooseCamera">📷 Camera</button><button type="button" id="chatChooseGallery">▧ Gallery</button></div><button type="button" id="chatPhotoChoiceCancel" class="chatPhotoChoiceCancel">Cancel</button></div></div><div id="guanPhotoEditor" class="photoEditorOverlay" aria-hidden="true"><div class="photoEditorHeader"><button type="button" id="photoEditorCancel">Cancel</button><strong>Edit photo</strong><button type="button" id="photoEditorReset">Reset</button></div><div class="photoEditorStage" id="photoEditorStage"><canvas id="photoEditorCanvas"></canvas></div><div class="photoEditorTools"><button type="button" class="photoEditorTool active" data-tool="crop">Crop</button><button type="button" class="photoEditorTool" data-tool="text">Text</button><button type="button" class="photoEditorTool" data-tool="pen">Pen</button><button type="button" class="photoEditorTool" data-tool="blur">Blur</button><button type="button" class="photoEditorTool" id="photoEditorUndo">Undo</button></div><div class="photoEditorControls"><label for="photoEditorZoom">Crop / zoom</label><input id="photoEditorZoom" type="range" min="1" max="3" step="0.01" value="1"></div><div class="photoEditorFooter"><button type="button" id="photoEditorDone">Done</button></div></div></body>
