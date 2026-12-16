@@ -497,10 +497,13 @@ body[data-guan-theme] #chatScreen .profileTap:active{background:rgba(160,105,255
 body[data-guan-theme] #profileSheet{position:fixed!important;inset:0!important;z-index:1500!important;display:none!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
 body[data-guan-theme] #profileSheet.open{display:flex!important}
 body[data-guan-theme] #profileSheet>.profileCard{position:relative!important;z-index:1501!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
-/* FIX: keep the message history independently touch-scrollable above the composer */
-body[data-guan-theme] #chatScreen{height:100dvh!important;min-height:0!important;overflow:hidden!important}
-body[data-guan-theme] #chatScreen>.chatMessages{display:flex!important;flex:1 1 0!important;min-height:0!important;height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
-body[data-guan-theme] #chatScreen>.composeWrap{flex:0 0 auto!important}
+/* FIX: keep the conversation full-sized; scroll the message history, not the chat frame */
+body[data-guan-theme] #chatScreen{display:none;flex-direction:column!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+body[data-guan-theme] #chatScreen.open{display:flex!important}
+body[data-guan-theme] #chatScreen>.chatHeader{flex:0 0 auto!important;flex-shrink:0!important}
+body[data-guan-theme] #chatScreen>.chatMessages{display:flex!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
+body[data-guan-theme] #chatScreen>.chatError{flex:0 0 auto!important}
+body[data-guan-theme] #chatScreen>.composeWrap{flex:0 0 auto!important;flex-shrink:0!important}
 </style>
 </head>
 <body>
