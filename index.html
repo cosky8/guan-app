@@ -30,7 +30,7 @@ a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-to
 .profile{border-radius:50%;background:#59368a;font-weight:bold}.add{font-size:27px}.headerSpacer{width:44px;height:44px}.addFab{display:none;position:fixed;right:max(20px,calc((100vw - 480px)/2));bottom:calc(82px + env(safe-area-inset-bottom));z-index:10;width:58px;height:58px;border:1px solid #b8c9ff88;border-radius:20px;background:linear-gradient(140deg,#627fe9,#8248c4);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 26px #0008,0 0 22px #607fe955}.addFab.visible{display:grid;place-items:center}
 .homeLogo{font-size:27px;font-weight:800;letter-spacing:2px;text-shadow:0 0 15px #8c55ff}
 .section{font-size:21px;font-weight:bold;margin:22px 0 15px}
-.contactList{display:flex;flex-direction:column;gap:10px}.contactSearchResults{display:flex;flex-direction:column;gap:9px;margin-top:12px}.contactSearchHint{padding:12px 4px;color:#b9abc9;font-size:13px}.contactSearchResult{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff20;border-radius:16px;background:linear-gradient(140deg,#ffffff16,#ffffff08);color:#fff;text-align:left}.contactSearchAvatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#593b88;font-weight:800;overflow:hidden}.contactSearchAvatar img{width:100%;height:100%;object-fit:cover}.contactSearchName{font-size:14px;font-weight:700;flex:1;text-align:left}.contactSearchMessage{width:40px;height:40px;flex:0 0 40px;border:1px solid #ffffff35;border-radius:14px;background:#ffffff14;color:#fff;font-size:20px;display:grid;place-items:center}
+.contactList{display:flex;flex-direction:column;gap:10px}.contactSearchResults{display:flex;flex-direction:column;gap:9px;margin-top:12px}.contactSearchHint{padding:12px 4px;color:#b9abc9;font-size:13px}.contactSearchResult{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff20;border-radius:16px;background:linear-gradient(140deg,#ffffff16,#ffffff08);color:#fff;text-align:left}.contactSearchAvatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#593b88;font-weight:800;overflow:hidden}.contactSearchAvatar img{width:100%;height:100%;object-fit:cover}.contactSearchName{font-size:14px;font-weight:700;flex:1;text-align:left}.contactSearchResult{display:flex!important;align-items:center!important;width:100%!important}.contactSearchMessage{appearance:none!important;-webkit-appearance:none!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;margin-left:auto!important;padding:0!important;border:1px solid #ffffff55!important;border-radius:14px!important;background:#ffffff20!important;color:#fff!important;font-size:21px!important;line-height:1!important;display:grid!important;place-items:center!important;cursor:pointer!important}
 .contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12;backdrop-filter:blur(15px);user-select:none}
 .avatar{width:43px;height:43px;border-radius:50%;background:#503276;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 .contactInfo{flex:1;min-width:0}.username{font-size:13px;color:#bda9d5;margin-top:4px}
@@ -706,12 +706,6 @@ $('contactUsername').addEventListener('input',()=>{
         messageButton.onclick=async()=>{
           messageButton.disabled=true;
           try{
-            const already=contacts.some(c=>c.contact_id===person.id);
-            if(!already){
-              const{error:addError}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:person.id});
-              if(addError&&addError.code!=='23505')throw addError;
-              await loadContacts();
-            }
             box.innerHTML='';
             $('contactUsername').value='';
             $('addUserPanel').style.display='none';
@@ -722,7 +716,7 @@ $('contactUsername').addEventListener('input',()=>{
             messageButton.disabled=false;
             const error=document.createElement('div');
             error.className='contactSearchHint';
-            error.textContent='Could not open this user: '+err.message;
+            error.textContent='Could not open this chat: '+err.message;
             box.append(error);
           }
         };
