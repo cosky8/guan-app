@@ -388,6 +388,47 @@ body[data-guan-theme] #chatScreen>.composeWrap{position:relative!important;flex:
 body[data-guan-theme] #myProfileSheet{position:fixed!important;inset:0!important;z-index:1000!important;width:100vw!important;height:100dvh!important;display:none;align-items:stretch!important;justify-content:center!important}
 body[data-guan-theme] #myProfileSheet.open{display:flex!important}
 body[data-guan-theme] #myProfileSheet>.myProfileCard{position:relative!important;width:100%!important;height:100%!important;max-height:100dvh!important;margin:0 auto!important;overflow-y:auto!important}
+
+/* GUAN Midnight Purple Liquid Glass visual skin — style only; preserve existing structure and handlers */
+:root{--guan-violet:#8b35ff;--guan-purple:#6f28e8;--guan-blue:#315dff;--guan-glass:rgba(32,14,66,.66);--guan-edge:rgba(190,145,255,.28);--guan-glow:rgba(130,48,255,.42)}
+html,body{background:#080314!important;color:#f8f2ff}
+body{background:radial-gradient(ellipse at 8% 12%,rgba(87,23,170,.34),transparent 38%),radial-gradient(ellipse at 92% 82%,rgba(35,55,190,.23),transparent 40%),linear-gradient(135deg,#05020f 0%,#10051f 48%,#08051b 100%)!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 25%,transparent 25%,rgba(126,35,255,.12) 45%,transparent 62%),radial-gradient(ellipse at 82% 68%,transparent 26%,rgba(56,69,255,.12) 48%,transparent 66%);filter:blur(18px)}
+.page,.home,.chat,.statusScreen,.myProfileSheet,.settingsPanel{background:linear-gradient(145deg,rgba(27,10,57,.88),rgba(8,5,25,.91))!important}
+.home{border:1px solid rgba(168,100,255,.24);border-radius:28px;box-shadow:0 20px 70px #0009,0 0 35px rgba(112,35,255,.15)}
+.homeLogo,.logo{color:#e9d8ff!important;text-shadow:0 0 8px #a65cff,0 0 22px #792dff,0 0 42px #4420bd!important}
+.panel,.panelExtra,.settingsPanel,.settingsInfo,.settingsOption,.statusCard,.statusComposerLauncher,.contactSearchResult,.myProfileCard,.myProfileSection,.profilePhotoPreview,.accountEmailBlock{background:linear-gradient(145deg,rgba(105,53,164,.25),rgba(22,10,47,.68))!important;border:1px solid var(--guan-edge)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.34),0 0 18px rgba(123,47,255,.12)!important;backdrop-filter:blur(22px) saturate(145%)}
+.header,.chatHeader,.statusTop,.myProfileTop{border-color:rgba(190,145,255,.22)!important}
+.profile,.headerSearchButton,.add,.addFab,.callAction,.attachButton,.send,.smallBtn,.penButton,.navTab,.settingsOptionIcon{background:linear-gradient(145deg,rgba(139,66,255,.42),rgba(35,20,78,.78))!important;border:1px solid rgba(205,164,255,.38)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 18px rgba(72,25,160,.35),0 0 13px rgba(142,64,255,.17)}
+input,textarea,#messageInput{background:linear-gradient(145deg,rgba(12,6,30,.88),rgba(39,18,72,.72))!important;border:1px solid rgba(185,137,255,.32)!important;color:#fff!important;box-shadow:inset 0 2px 10px rgba(0,0,0,.35),0 0 12px rgba(126,48,255,.09)}
+input:focus,textarea:focus,#messageInput:focus{border-color:#b77aff!important;box-shadow:0 0 0 3px rgba(139,53,255,.18),0 0 20px rgba(139,53,255,.2)!important}
+.contactList{gap:11px}
+.contactList>*{border-color:rgba(183,130,255,.25)!important;background:linear-gradient(145deg,rgba(105,53,164,.24),rgba(15,8,35,.8))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.28)!important;backdrop-filter:blur(18px)}
+.chat{background:radial-gradient(ellipse at 85% 20%,rgba(108,34,214,.23),transparent 42%),radial-gradient(ellipse at 15% 85%,rgba(39,60,190,.18),transparent 38%),linear-gradient(145deg,#0b041b,#100622 58%,#080415)!important}
+.chatHeader{background:linear-gradient(120deg,rgba(54,21,101,.82),rgba(12,6,31,.9))!important;border-bottom:1px solid rgba(190,145,255,.28)!important;backdrop-filter:blur(24px)}
+.chatMessages{background:radial-gradient(ellipse at 70% 25%,rgba(104,36,194,.12),transparent 48%),transparent}
+.bubble{background:linear-gradient(145deg,rgba(119,75,170,.43),rgba(37,20,69,.78))!important;border:1px solid rgba(205,165,255,.28)!important;border-radius:22px 22px 22px 8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 7px 20px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px)}
+.bubble.mine{background:linear-gradient(135deg,rgba(126,48,235,.94),rgba(65,35,166,.92))!important;border:1px solid rgba(210,170,255,.4)!important;border-radius:22px 22px 8px 22px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 22px rgba(107,42,220,.35)!important}
+.composeWrap{background:linear-gradient(145deg,rgba(39,15,76,.92),rgba(10,5,27,.96))!important;border-top:1px solid rgba(192,146,255,.28)!important;box-shadow:0 -10px 32px rgba(0,0,0,.28)!important;backdrop-filter:blur(24px)}
+.compose{background:transparent!important;border:0!important;gap:10px!important;padding:12px!important;align-items:center}
+.compose .attachButton{width:46px!important;height:46px!important;min-width:46px!important;flex:0 0 46px!important;border-radius:16px!important;font-size:22px!important}
+.compose #messageInput{min-height:48px!important;height:48px!important;border-radius:18px!important;padding:0 16px!important;margin:0!important}
+.compose .send{width:50px!important;height:50px!important;min-width:50px!important;border-radius:17px!important;background:linear-gradient(145deg,#9b42ff,#5422d2)!important;border:1px solid rgba(222,190,255,.5)!important;box-shadow:0 0 18px rgba(139,53,255,.38)!important}
+.callAction{width:44px!important;height:44px!important;border-radius:16px!important;font-size:19px!important}
+.bottomNav{background:linear-gradient(145deg,rgba(38,15,76,.95),rgba(9,5,27,.96))!important;border:1px solid rgba(190,145,255,.3)!important;box-shadow:0 -8px 28px rgba(0,0,0,.32),0 0 20px rgba(111,40,232,.15)!important;backdrop-filter:blur(24px)}
+.navTab.active{background:linear-gradient(145deg,rgba(132,55,255,.48),rgba(58,30,125,.72))!important;border-color:rgba(210,170,255,.4)!important;box-shadow:0 0 18px rgba(137,55,255,.22)!important}
+.statusScreen{background:radial-gradient(ellipse at 80% 10%,rgba(106,35,202,.25),transparent 42%),linear-gradient(145deg,#0c041b,#100622 60%,#070313)!important}
+.statusRing{background:linear-gradient(145deg,#28114b,#100820)!important;border-color:#a56aff!important;box-shadow:0 0 15px rgba(155,83,255,.32)}
+.statusRing.unseen{border-color:#b879ff!important;box-shadow:0 0 8px #a64cff,0 0 20px #7730ff99!important}
+.statusViewer,.statusViewerContent{background:#090314!important}
+.settingsOption:active,.navTab:active,.callAction:active,.attachButton:active,.send:active{filter:brightness(1.2)}
+@media(min-width:900px){
+ .home{max-width:1180px!important;min-height:calc(100dvh - 32px);margin:16px auto!important;padding:24px 30px 34px!important;border-radius:30px!important}
+ .chat{max-width:1180px!important;width:calc(100vw - 48px)!important;height:calc(100dvh - 48px)!important;inset:24px!important;border:1px solid rgba(190,145,255,.3)!important;border-radius:28px!important;overflow:hidden!important;box-shadow:0 25px 90px #000b,0 0 42px rgba(120,40,255,.18)!important}
+ .statusScreen{max-width:1180px!important;width:calc(100vw - 48px)!important;height:calc(100dvh - 48px)!important;inset:24px!important;border:1px solid rgba(190,145,255,.3)!important;border-radius:28px!important;padding:28px 34px 36px!important;box-shadow:0 25px 90px #000b,0 0 42px rgba(120,40,255,.18)!important}
+ .bottomNav{max-width:900px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;border-radius:22px!important}
+}
+
 </style>
 </head>
 <body>
