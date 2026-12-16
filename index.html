@@ -855,7 +855,7 @@ body[data-guan-theme] #favoritesStrip .avatar.has-status img{
 window.__GUAN_MODULE_STARTED__=true;
 async function ensureSupabaseLibrary(){
  if(window.supabase&&typeof window.supabase.createClient==='function')return window.supabase.createClient;
- const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+ const sources=['https://hvroxslxsiuizknevxgt.supabase.co/functions/v1/guan-site?asset=supabase','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
  let lastError=null;
  for(const src of sources){
   try{
