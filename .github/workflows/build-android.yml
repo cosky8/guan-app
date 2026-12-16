@@ -121,11 +121,11 @@ jobs:
               if f'android:name="{permission}"' not in s:
                   existing.add(permission)
           if existing:
-              block = "\\n".join(
+              block = "\n".join(
                   f'    <uses-permission android:name="{permission}" />'
                   for permission in permissions if permission in existing
               )
-              s = s.replace(marker, block + "\\n    " + marker, 1)
+              s = s.replace(marker, block + "\n    " + marker, 1)
           p.write_text(s)
           PY
 
