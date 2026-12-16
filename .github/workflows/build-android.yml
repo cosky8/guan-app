@@ -43,6 +43,28 @@ jobs:
       - name: Prepare offline app files and bundled Supabase SDK
         run: npm run build:web
 
+      - name: Validate inline JavaScript and HTML IDs
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          import { transform } from 'esbuild';
+          const html = await readFile('www/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          let checked = 0;
+          for (let i = 0; i < scripts.length; i++) {
+            const attrs = scripts[i][1];
+            const code = scripts[i][2];
+            if (/\\bsrc\\s*=/.test(attrs)) continue;
+            const isModule = /\\btype\\s*=\\s*["']module["']/i.test(attrs);
+            await transform(code, { loader: 'js', target: 'es2022', format: isModule ? 'esm' : 'iife' });
+            checked++;
+          }
+          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+          const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + duplicates.join(', '));
+          console.log('Validated ' + checked + ' inline scripts and ' + ids.length + ' unique HTML IDs.');
+          NODE
+
       - name: Generate Android project
         run: npx cap add android
 
