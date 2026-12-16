@@ -759,10 +759,29 @@ body[data-guan-theme] #chatScreen .voiceBubble audio{
   },7000);
 })();
 </script>
-<script src="https://unpkg.com/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'"></script>
+
 <script type="module">
-const createClient=window.supabase&&window.supabase.createClient;
-if(typeof createClient!=='function')throw new Error('Supabase browser library did not load.');
+async function ensureSupabaseLibrary(){
+ if(window.supabase&&typeof window.supabase.createClient==='function')return window.supabase.createClient;
+ const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+ let lastError=null;
+ for(const src of sources){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src;
+    script.async=true;
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('Could not load '+src));
+    document.head.appendChild(script);
+   });
+   if(window.supabase&&typeof window.supabase.createClient==='function')return window.supabase.createClient;
+   throw new Error('Supabase library loaded without createClient.');
+  }catch(error){lastError=error}
+ }
+ throw new Error('GUAN could not load its secure connection library. Check your internet connection and refresh. '+(lastError?.message||''));
+}
+const createClient=await ensureSupabaseLibrary();
 window.__GUAN_MODULE_STARTED__=true;
 const SUPABASE_URL='https://hvroxslxsiuizknevxgt.supabase.co';
 const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
