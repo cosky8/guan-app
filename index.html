@@ -6,191 +6,644 @@
 <meta name="theme-color" content="#10091f">
 <title>GUAN</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#38205a,#10091f 58%);color:#fff;font-family:Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}.page{display:none}.page.active{display:block}.container{max-width:440px;margin:auto;padding:25px 20px}.logo{text-align:center;font-size:44px;font-weight:800;letter-spacing:3px;margin:25px 0 8px;text-shadow:0 0 15px #8c55ff,0 0 35px #5930a8}.tag{text-align:center;color:#bba9d0;font-size:13px;margin-bottom:30px}.panel{padding:24px 21px;border:1px solid #ffffff20;border-radius:24px;background:#ffffff0c;box-shadow:0 20px 60px #0005;backdrop-filter:blur(16px)}h1{font-size:25px;margin:0 0 10px}p{color:#c5b6d8;font-size:14px;line-height:1.6}.center{text-align:center}input{width:100%;padding:15px;margin:10px 0 0;border-radius:12px;border:1px solid #ffffff20;background:#0e0918;color:white;outline:none}input:focus{border-color:#a36aff}input::placeholder{color:#9989aa}.primary{width:100%;padding:15px;margin-top:13px;border:0;border-radius:13px;background:linear-gradient(110deg,#713bc0,#a15bea);color:white;font-weight:bold}.secondary{background:#ffffff12;border:1px solid #ffffff20}button:disabled{opacity:.5}.small{text-align:center;font-size:13px;color:#c5b6d8;margin-top:18px}a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}.error{color:#ff9eae}.success{color:#a9edc2}.home{max-width:520px;margin:auto;padding:18px}.header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}.profile,.add{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff25;background:#ffffff12;color:white}.profile{border-radius:50%;background:#59368a;font-weight:bold}.homeLogo{font-size:27px;font-weight:800;letter-spacing:2px;text-shadow:0 0 15px #8c55ff}.add{font-size:27px}.section{font-size:21px;font-weight:bold;margin:22px 0 15px}.contactList{display:flex;flex-direction:column;gap:10px}.contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12}.avatar{width:43px;height:43px;border-radius:50%;background:#503276;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}.contactInfo{flex:1;min-width:0}.username{font-size:13px;color:#bda9d5;margin-top:4px}.status{font-size:11px;margin-top:5px;color:#a99ab8}.status.online{color:#65e6a0}.preview{font-size:12px;color:#b8a8c8;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#8b4bd1;color:white;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center}.empty{text-align:center;padding:42px 20px;border:1px solid #ffffff15;border-radius:20px;background:#ffffff08}.empty p{max-width:260px;margin:auto}.panelExtra{display:none;margin-top:15px;padding:17px;border-radius:18px;background:#ffffff0c;border:1px solid #ffffff20}.chat{display:none;position:fixed;inset:0;z-index:5;background:#10091f;max-width:520px;margin:auto;flex-direction:column}.chat.open{display:flex}.chatHeader{display:flex;align-items:center;gap:12px;padding:15px;background:#ffffff0c;border-bottom:1px solid #ffffff15}.back{border:0;background:none;color:white;font-size:28px}.chatTitle{font-weight:bold}.chatMessages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}.bubble{max-width:82%;padding:11px 14px;border-radius:17px;background:#302044;align-self:flex-start;overflow-wrap:anywhere;font-size:14px;line-height:1.5}.bubble.mine{align-self:flex-end;background:linear-gradient(130deg,#7137b6,#513078);border-bottom-right-radius:5px}.time{font-size:10px;color:#d4c2e7;text-align:right;margin-top:5px}.tick{font-size:12px;margin-left:5px;letter-spacing:-3px;color:#c4c4c4}.tick.seen{color:#25aaff}.compose{display:flex;gap:9px;padding:12px;background:#160e24;border-top:1px solid #ffffff15}.compose input{flex:1;min-width:0;margin:0}.send{width:52px;border:0;border-radius:13px;background:#8248c4;color:white;font-size:20px}
-
-.statusLink{width:100%;padding:13px 14px;margin:12px 0 4px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(120deg,#253c69aa,#6743a455);color:#fff;text-align:left;font-weight:700}.statusScreen{display:none;position:fixed;inset:0;z-index:8;background:#10091f;overflow:auto;padding:18px;max-width:560px;margin:auto}.statusScreen.open{display:block}.statusTop{display:flex;align-items:center;gap:12px;margin-bottom:18px}.statusTop h2{margin:0;flex:1}.statusCard{padding:14px;margin:10px 0;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(140deg,#ffffff14,#ffffff06);box-shadow:0 12px 30px #0004}.statusRow{display:flex;align-items:center;gap:11px}.statusText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:12px 0}.statusMeta{font-size:12px;color:#b9aacd}.statusActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.smallBtn{padding:9px 12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff12;color:#fff}.statusCompose textarea{width:100%;min-height:100px;resize:vertical;padding:14px;border-radius:14px;border:1px solid #ffffff24;background:#0e0918;color:white;font:inherit}.statusEmpty{padding:22px;text-align:center;color:#b9aacd;border:1px dashed #ffffff25;border-radius:16px}.statusViewer{font-size:12px;color:#d5c8e5;padding:7px 0;border-top:1px solid #ffffff12}.addPanelTop{position:relative;margin:0 0 16px!important;order:0}.home{display:flex;flex-direction:column}.home.active{display:flex}.home .header{order:0}.home #addPanel{order:1}.home #chatSearch{order:2}.home .section,.home #contactList,.home #emptyState{order:3}.home #accountPanel{order:4}.statusScreen input{margin-top:8px}
-/* GUAN premium Liquid Glass: restrained reflections, clear text, smooth surfaces */
-:root{--glass-blur:16px;--glass-gloss:.14;--glass-edge:#ffffff24;--glass-glow:#718cff35;--glass-surface:rgba(25,23,43,.76)}
-.panel,.panelExtra,.contact,.empty,.chatHeader,.compose,.statusCard,.statusLink,.smallBtn,.profile,.add,.send,.bubble,.statusScreen,.chat,.profileSheet,.callAction{border:1px solid var(--glass-edge);box-shadow:0 10px 28px #0004,inset 0 1px 0 #ffffff20;backdrop-filter:blur(var(--glass-blur)) saturate(125%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(125%)}
-.panel,.panelExtra,.contact,.empty,.statusCard,.statusLink,.smallBtn{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 55%,rgba(110,125,190,.07))!important}
-.chat{background:radial-gradient(ellipse at 50% 0%,#282343,#100f1b 68%)}
-.chatHeader,.compose{background:rgba(22,21,36,.88)!important}
-.chatMessages{background:radial-gradient(ellipse at 12% 5%,rgba(106,91,170,.09),transparent 48%)}
-.bubble{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;border-radius:19px 19px 19px 7px;box-shadow:0 6px 18px #0003,inset 0 1px 0 rgba(255,255,255,.3);}
-.bubble:before,.statusCard:before,.contact:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.15),transparent 40%,rgba(255,255,255,.035) 75%,transparent);opacity:var(--glass-gloss)}
-.bubble.mine{background:linear-gradient(135deg,rgba(75,105,190,.88),rgba(48,61,119,.88))!important;border:1px solid rgba(160,184,255,.28);border-radius:19px 19px 7px 19px;box-shadow:0 6px 20px rgba(34,55,120,.22),inset 0 1px 0 rgba(255,255,255,.28)}
-.statusScreen{background:radial-gradient(ellipse at top,#292344,#100f1b 70%)}
-.contact,.statusCard{position:relative;overflow:hidden}
-.profileTap{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:2px 6px 2px 0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;border-radius:16px}
-.profileTap:active{background:rgba(255,255,255,.07);transform:scale(.99)}
-.chatIdentity{display:flex;flex-direction:column;min-width:0;flex:1;pointer-events:none}
-.chatTitle{font-weight:700}.chatTools{display:flex;gap:7px;margin-left:auto;flex-shrink:0}
-.callAction{width:39px;height:39px;border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045));color:#fff;font-size:17px}
-.profileSheet{display:none;position:fixed;z-index:30;inset:0;background:rgba(5,5,12,.78);align-items:center;justify-content:center;padding:20px}
-.profileSheet.open{display:flex}.profileCard{width:min(100%,390px);padding:22px;border-radius:26px;background:linear-gradient(145deg,rgba(43,39,67,.98),rgba(18,18,31,.98));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 70px #000b,inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(24px)}
-.profileClose{float:right;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:8px 12px}.profileHero{text-align:center;padding:16px 0}.profileHero .avatar{width:72px;height:72px;margin:0 auto 12px;font-size:25px}.profileLastSeen{font-size:12px;color:#bba9d0;margin-top:6px}.profileBio{padding:14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);min-height:54px;white-space:pre-wrap;overflow-wrap:anywhere}.nicknameInput{margin-top:10px!important}.profileHint{font-size:11px;color:#bcaed0;margin-top:8px}
-@media(prefers-reduced-motion:no-preference){.bubble,.contact,.statusCard,.callAction,.profileCard,.profileTap{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.contact:active,.callAction:active{transform:scale(.985)}.bubble{animation:glassRise .2s ease-out}@keyframes glassRise{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
-@media(prefers-reduced-motion:no-preference){.statusCard,.smallBtn,.statusLink{transition:transform .18s ease,background .18s ease,box-shadow .18s ease}.smallBtn:active,.statusLink:active{transform:scale(.98)}}
-
-.profileTap .avatar{pointer-events:none}.profileTap:focus-visible{outline:2px solid #9db5ff;outline-offset:3px}
-
-.statusBar{display:flex;gap:14px;overflow-x:auto;padding:10px 2px 16px;scrollbar-width:none}.statusBar::-webkit-scrollbar{display:none}.statusBubble{flex:0 0 72px;width:72px;border:0;background:none;color:#fff;padding:0;text-align:center}.statusRing{width:62px;height:62px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;border:2px solid #657080;padding:3px;background:#1a1128}.statusRing.unseen{border:3px solid #31e879;box-shadow:0 0 8px #31e879,0 0 18px #19c75d88}.statusRing.seen{border:2px solid #77808d}.statusInitial{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#68439a,#252044);font-weight:800;font-size:21px}.statusBubble small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#ddd}.statusViewerScreen{display:none;position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at top,#332047,#090710 72%);color:white;flex-direction:column;padding:12px;touch-action:pan-y}.statusViewerScreen.open{display:flex}.statusProgress{display:flex;gap:4px;width:100%;padding:2px 0 12px}.statusProgress span{height:3px;border-radius:5px;background:#ffffff45;flex:1;overflow:hidden}.statusProgress span i{height:100%;display:block;width:0;background:#fff}.statusViewerHeader{display:flex;align-items:center;gap:12px;z-index:2}.statusViewerHeader button{border:0;background:transparent;color:white;font-size:32px;padding:0 8px}.statusViewerHeader small{display:block;color:#c6b9d2;font-size:11px;margin-top:3px}.statusViewerContent{flex:1;display:grid;place-items:center;text-align:center;padding:28px 22px;font-size:25px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}.statusTapZones{position:absolute;inset:68px 0 0;display:flex}.statusTapZones button{width:50%;height:100%;border:0;background:transparent;touch-action:pan-y}.statusViewerScreen.paused .statusProgress i{animation-play-state:paused!important}
-
-.profileSheet{overflow-y:auto;align-items:flex-start;padding:18px 14px}.profileCard{width:min(100%,420px);max-height:none;margin:auto;padding:20px;border-radius:27px;background:linear-gradient(145deg,rgba(38,37,62,.97),rgba(15,16,29,.98));}
-.profileClose{float:right;width:36px;height:36px;border-radius:50%;font-size:17px}.profileHero{clear:both;padding:15px 0 20px}.profileHero h2{margin:8px 0 2px}.profileSection{padding:15px 0;border-top:1px solid rgba(255,255,255,.1)}.profileSection h3{font-size:14px;margin:0 0 11px;color:#f5f2ff}.profileBio{font-size:13px;color:#e6def3;line-height:1.55}.profileMediaEmpty{padding:15px;border-radius:15px;background:rgba(255,255,255,.045);border:1px dashed rgba(255,255,255,.16);font-size:12px;color:#bcaed0}.profileOptions{display:flex;flex-direction:column;gap:8px}.profileOptions button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));color:#f5f1ff;text-align:left;font-size:14px}.profileOptions button span{flex:1}.profileOptions .dangerOption{color:#ff9da9;border-color:rgba(255,120,140,.18)}.profileHint{line-height:1.5}.profileCard .primary{margin-top:10px}
-
-
-/* UPDATE 1 — Premium WhatsApp-style contact profile refresh */
-.profileSheet{z-index:60;background:rgba(3,5,14,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:14px 12px;overscroll-behavior:contain}
-.profileCard{position:relative;width:min(100%,430px);max-height:min(92dvh,900px);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 22px;border-radius:30px;background:radial-gradient(ellipse at 50% -15%,rgba(91,113,255,.23),transparent 48%),linear-gradient(155deg,rgba(31,35,63,.985),rgba(12,14,27,.99) 65%);border:1px solid rgba(164,184,255,.24);box-shadow:0 28px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.16);scrollbar-width:thin;scrollbar-color:rgba(157,177,255,.35) transparent}
-.profileClose{position:sticky;top:0;float:right;z-index:2;width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(255,255,255,.09);color:#fff;font-size:17px;box-shadow:0 5px 18px #0004}
-.profileHero{clear:both;position:relative;text-align:center;padding:12px 0 21px}
-.profileHero .avatar{width:88px;height:88px;margin:2px auto 13px;border:3px solid rgba(155,181,255,.78);border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#536fc9,#282b52 58%,#171a32);box-shadow:0 0 0 6px rgba(104,135,255,.09),0 12px 34px rgba(48,76,170,.3);font-size:30px;font-weight:800}
-.profileHero h2{margin:0 0 4px;color:#fff;font-size:21px;letter-spacing:.1px;font-weight:750;overflow-wrap:anywhere}
-.profileHero .username{color:#aebce9;font-size:13px}
-.profileLastSeen{display:inline-block;margin-top:10px;padding:6px 11px;border:1px solid rgba(124,161,255,.18);border-radius:30px;background:rgba(95,128,230,.1);color:#b9c9ff;font-size:11px}
-.profileSection{padding:17px 0;border-top:1px solid rgba(255,255,255,.085)}
-.profileSection h3{margin:0 0 11px;color:#e7ecff;font-size:13px;font-weight:750;letter-spacing:.35px}
-.profileBio{min-height:48px;padding:13px 14px;border:1px solid rgba(255,255,255,.1);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:#e5e9fa;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.nicknameInput{width:100%;min-height:45px;margin:0 0 9px!important;padding:12px 14px!important;border:1px solid rgba(157,181,255,.2)!important;border-radius:14px!important;background:rgba(5,9,22,.48)!important;color:#fff!important;outline:none}
-.nicknameInput:focus{border-color:rgba(130,165,255,.72)!important;box-shadow:0 0 0 3px rgba(100,135,255,.12)}
-.profileSection .primary{width:100%;min-height:43px;border-radius:14px;background:linear-gradient(135deg,#5277e8,#394fae);box-shadow:0 8px 22px rgba(48,76,170,.25);font-weight:700}
-.profileHint{margin-top:8px;color:#929fca;font-size:11px;line-height:1.45}
-.profileMediaEmpty{padding:18px 14px;border:1px dashed rgba(157,181,255,.22);border-radius:16px;background:rgba(255,255,255,.035);color:#9da9ce;font-size:12px;line-height:1.5;text-align:center}
-.profileOptions{display:flex;flex-direction:column;gap:9px}
-.profileOptions button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 15px;border:1px solid rgba(255,255,255,.095);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035));color:#edf1ff;text-align:left;font-size:13px;font-weight:650;transition:background .18s ease,transform .18s ease,border-color .18s ease}
-.profileOptions button:active{transform:scale(.985);background:rgba(112,143,255,.15)}
-.profileOptions button.dangerOption{border-color:rgba(255,104,126,.2);background:linear-gradient(145deg,rgba(170,48,70,.17),rgba(112,27,46,.09));color:#ffabb7}
-#profileMessage{margin-top:10px;line-height:1.45;font-size:12px}
-@media(max-width:480px){.profileSheet{padding:10px 9px;align-items:flex-start}.profileCard{width:100%;max-height:calc(100dvh - 20px);margin:auto;padding:15px 15px 20px;border-radius:25px}.profileHero{padding:8px 0 17px}.profileHero .avatar{width:80px;height:80px}.profileSection{padding:15px 0}}
-@media(prefers-reduced-motion:reduce){.profileOptions button{transition:none}}
-/* GUAN bottom toolbar — four equal Liquid Glass tabs, shown only on the signed-in home */
-.bottomNav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;width:100%;max-width:520px;margin:0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:linear-gradient(180deg,rgba(34,32,58,.8),rgba(14,13,26,.9));border:1px solid var(--glass-edge);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -12px 32px #0007,inset 0 1px 0 #ffffff26;backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%)}
-.bottomNav.show{display:grid}
-.navTab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:54px;padding:6px 2px;border:1px solid transparent;border-radius:15px;background:transparent;color:#a79dbf;font-size:11px;font-weight:700;letter-spacing:.2px}
-.navIcon{font-size:21px;line-height:1}
-.navTab.active{color:#fff;border-color:rgba(165,188,255,.45);background:linear-gradient(145deg,rgba(104,128,240,.38),rgba(140,85,255,.26));box-shadow:0 0 16px rgba(113,140,255,.35),inset 0 1px 0 rgba(255,255,255,.28)}
-.navTab.active .navIcon{text-shadow:0 0 12px #9db5ff}
-.navTab:focus-visible{outline:2px solid #9db5ff;outline-offset:2px}
-.home{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
-.statusScreen{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
-@media(prefers-reduced-motion:no-preference){.navTab{transition:background .18s ease,color .18s ease,transform .18s ease}.navTab:active{transform:scale(.96)}}
-
+*{box-sizing:border-box}
+:root{--bg:#100f1b;--blue:#607fe9;--purple:#8248c4;--edge:#ffffff24}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#38205a,#10091f 58%);color:#fff;font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;color:white}
+.page{display:none}.page.active{display:block}
+.container{max-width:440px;margin:auto;padding:25px 20px}
+.logo{text-align:center;font-size:44px;font-weight:800;letter-spacing:3px;margin:25px 0 8px;text-shadow:0 0 15px #8c55ff,0 0 35px #5930a8}
+.tag{text-align:center;color:#bba9d0;font-size:13px;margin-bottom:30px}
+.panel{padding:24px 21px;border:1px solid var(--edge);border-radius:24px;background:#ffffff0c;box-shadow:0 20px 60px #0005;backdrop-filter:blur(16px)}
+h1{font-size:25px;margin:0 0 10px}p{color:#c5b6d8;font-size:14px;line-height:1.6}.center{text-align:center}
+input,textarea{width:100%;padding:14px;margin:10px 0 0;border-radius:12px;border:1px solid #ffffff20;background:#0e0918;color:white;outline:none}
+input:focus,textarea:focus{border-color:#9db5ff}input::placeholder,textarea::placeholder{color:#9989aa}
+textarea{resize:vertical;min-height:100px}
+.primary{width:100%;padding:14px;margin-top:13px;border:0;border-radius:13px;background:linear-gradient(110deg,#536fc9,#8248c4);color:white;font-weight:bold}
+.secondary{background:#ffffff12;border:1px solid #ffffff20}
+button:disabled{opacity:.5}.small{text-align:center;font-size:13px;color:#c5b6d8;margin-top:18px}
+a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}.error{color:#ff9eae}.success{color:#a9edc2}
+.home{max-width:520px;margin:auto;padding:18px 18px 105px;display:flex;flex-direction:column}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}
+.profile,.add{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff25;background:#ffffff12;color:white}
+.profile{border-radius:50%;background:#59368a;font-weight:bold}.add{font-size:27px}
+.homeLogo{font-size:27px;font-weight:800;letter-spacing:2px;text-shadow:0 0 15px #8c55ff}
+.section{font-size:21px;font-weight:bold;margin:22px 0 15px}
+.contactList{display:flex;flex-direction:column;gap:10px}
+.contact{display:flex;align-items:center;gap:12px;padding:13px;border-radius:17px;background:#ffffff0c;border:1px solid #ffffff12;backdrop-filter:blur(15px)}
+.avatar{width:43px;height:43px;border-radius:50%;background:#503276;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.contactInfo{flex:1;min-width:0}.username{font-size:13px;color:#bda9d5;margin-top:4px}
+.status{font-size:11px;margin-top:5px;color:#a99ab8}.status.online{color:#65e6a0}
+.preview{font-size:12px;color:#b8a8c8;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#8b4bd1;font-size:11px;display:flex;align-items:center;justify-content:center}
+.empty{text-align:center;padding:42px 20px;border:1px solid #ffffff15;border-radius:20px;background:#ffffff08}.empty p{max-width:260px;margin:auto}
+.panelExtra{display:none;margin-top:15px;padding:17px;border-radius:18px;background:#ffffff0c;border:1px solid #ffffff20}
+.chat{display:none;position:fixed;inset:0;z-index:5;background:#10091f;max-width:520px;margin:auto;flex-direction:column}
+.chat.open{display:flex}.chatHeader{display:flex;align-items:center;gap:12px;padding:15px;background:#ffffff0c;border-bottom:1px solid #ffffff15}
+.back{border:0;background:none;color:white;font-size:28px}.chatTitle{font-weight:bold}
+.chatMessages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:82%;padding:11px 14px;border-radius:19px 19px 19px 7px;background:linear-gradient(145deg,#ffffff20,#ffffff09);align-self:flex-start;overflow-wrap:anywhere;font-size:14px;line-height:1.5;border:1px solid #ffffff20}
+.bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#536fc9,#394b91);border-radius:19px 19px 7px 19px}
+.time{font-size:10px;color:#d4c2e7;text-align:right;margin-top:5px}.tick{font-size:12px;margin-left:5px;color:#c4c4c4}.tick.seen{color:#25aaff}
+.compose{display:flex;gap:9px;padding:12px;background:#160e24;border-top:1px solid #ffffff15}
+.compose input{flex:1;min-width:0;margin:0}.send{width:52px;border:0;border-radius:13px;background:#8248c4;font-size:20px}
+.statusLink{width:100%;padding:13px;margin:12px 0 4px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(120deg,#253c69aa,#6743a455);text-align:left;font-weight:700}
+.statusScreen{display:none;position:fixed;inset:0;z-index:8;background:radial-gradient(ellipse at top,#292344,#100f1b 70%);overflow:auto;padding:18px 18px 105px;max-width:560px;margin:auto}
+.statusScreen.open{display:block}.statusTop{display:flex;align-items:center;gap:12px;margin-bottom:18px}.statusTop h2{margin:0;flex:1}
+.statusCard{padding:14px;margin:10px 0;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(140deg,#ffffff14,#ffffff06);box-shadow:0 12px 30px #0004;overflow:hidden}
+.statusRow{display:flex;align-items:center;gap:11px}.statusText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:12px 0}
+.statusMeta{font-size:12px;color:#b9aacd}.statusActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.smallBtn{padding:9px 12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff12;color:#fff}
+.statusEmpty{padding:22px;text-align:center;color:#b9aacd;border:1px dashed #ffffff25;border-radius:16px}
+.statusBar{display:flex;gap:14px;overflow-x:auto;padding:10px 2px 16px;scrollbar-width:none}
+.statusBubble{flex:0 0 72px;width:72px;border:0;background:none;padding:0;text-align:center}
+.statusRing{width:62px;height:62px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;border:2px solid #77808d;padding:3px;background:#1a1128}
+.statusRing.unseen{border:3px solid #31e879;box-shadow:0 0 8px #31e879,0 0 18px #19c75d88}
+.statusInitial{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#68439a,#252044);font-weight:800;font-size:21px}
+.statusBubble small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#ddd}
+.statusViewerScreen{display:none;position:fixed;inset:0;z-index:30;background:#090710;color:white;flex-direction:column;padding:12px;touch-action:pan-y}
+.statusViewerScreen.open{display:flex}.statusProgress{display:flex;gap:4px;width:100%;padding:2px 0 12px}
+.statusProgress span{height:3px;border-radius:5px;background:#ffffff45;flex:1;overflow:hidden}.statusProgress span i{height:100%;display:block;width:0;background:#fff}
+.statusViewerHeader{display:flex;align-items:center;gap:12px;z-index:2}.statusViewerHeader button{border:0;background:transparent;font-size:32px;padding:0 8px}
+.statusViewerHeader small{display:block;color:#c6b9d2;font-size:11px;margin-top:3px}
+.statusViewerContent{flex:1;display:grid;place-items:center;text-align:center;padding:28px 22px;font-size:25px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.statusViewerContent img{max-width:100%;max-height:68vh;object-fit:contain;border-radius:18px}
+.statusTapZones{position:absolute;inset:68px 0 0;display:flex}.statusTapZones button{width:50%;height:100%;border:0;background:transparent}
+.statusViewerScreen.paused .statusProgress i{animation-play-state:paused!important}
+.statusComposerTabs{display:flex;gap:8px;margin:12px 0}
+.statusMode{flex:1;padding:11px;border-radius:13px;border:1px solid #ffffff25;background:#ffffff0b;color:#ddd}
+.statusMode.active{background:#536fc944;border-color:#8eaaff;color:#fff}
+.statusColors{display:flex;gap:10px;flex-wrap:wrap;margin:13px 0}
+.colorPick{width:35px;height:35px;border-radius:50%;border:2px solid #ffffff60;padding:0}
+.colorPick.selected{outline:3px solid #fff;outline-offset:2px}
+.textStatusPreview{min-height:145px;border-radius:17px;padding:18px;display:grid;place-items:center;text-align:center;font-size:20px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;border:1px solid #ffffff35}
+.photoPreview{display:none;width:100%;max-height:280px;object-fit:contain;border-radius:16px;margin-top:12px;background:#080710}
+.photoTools{display:flex;gap:8px}.photoTools button{flex:1}
+.statusImage{width:100%;max-height:220px;object-fit:cover;border-radius:13px;margin-top:10px;background:#090710}
+.statusViewer{font-size:12px;color:#d5c8e5;padding:7px 0;border-top:1px solid #ffffff12}
+.profileSheet{display:none;position:fixed;z-index:60;inset:0;background:#03050edb;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.profileSheet.open{display:flex}.profileCard{width:min(100%,420px);margin:auto;padding:18px;border-radius:27px;background:linear-gradient(145deg,#262542,#0f101d);border:1px solid #ffffff25}
+.profileClose{float:right;border:0;background:#ffffff15;color:white;border-radius:50%;padding:10px}
+.profileHero{text-align:center;clear:both;padding:15px}.profileHero .avatar{width:80px;height:80px;margin:0 auto 12px;font-size:25px}
+.profileSection{padding:15px 0;border-top:1px solid #ffffff15}.profileSection h3{font-size:14px}
+.profileBio{padding:13px;border-radius:15px;background:#ffffff09;white-space:pre-wrap;font-size:13px}
+.profileOptions{display:flex;flex-direction:column;gap:8px}.profileOptions button{padding:13px;border-radius:14px;background:#ffffff10;border:1px solid #ffffff20;text-align:left}
+.profileOptions button span{margin-left:8px}.profileHint{font-size:11px;color:#bcaed0;margin-top:8px}
+.profileTap{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:2px;border:0;background:transparent;color:inherit;text-align:left}
+.chatIdentity{display:flex;flex-direction:column;min-width:0;flex:1}.chatTools{display:flex;gap:7px;margin-left:auto}
+.callAction{width:39px;height:39px;border-radius:14px;background:#ffffff16;border:1px solid #ffffff25}
+.bottomNav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:520px;margin:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);gap:6px;background:#171628ed;border:1px solid #ffffff25;border-radius:22px 22px 0 0;backdrop-filter:blur(20px)}
+.bottomNav.show{display:grid}.navTab{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:54px;padding:6px 2px;border:1px solid transparent;border-radius:15px;background:transparent;color:#a79dbf;font-size:11px;font-weight:bold}
+.navIcon{font-size:21px}.navTab.active{color:white;border-color:#a5bcff55;background:#687ff044}
+@media(prefers-reduced-motion:no-preference){button,.contact,.bubble{transition:transform .15s ease}.smallBtn:active,.navTab:active{transform:scale(.97)}}
 </style>
 </head>
 <body>
-<div id="authArea" class="container">
- <div class="logo">GUAN</div><div class="tag">Your space. Your people. Your connection.</div>
- <section id="welcome" class="page active panel center"><h1>Welcome to GUAN</h1><p>A new space to connect and stay close to the people who matter.</p><button type="button" class="primary" id="getStarted">Get Started</button><div class="small">Already have an account? <a href="#" id="goLogin">Log in</a></div></section>
- <section id="register" class="page panel"><h1>Create your account</h1><p>Join GUAN using your email address.</p><form id="registerForm"><input id="regEmail" type="email" placeholder="Email address" required><input id="regUsername" placeholder="Choose a username" minlength="3" maxlength="20" required><input id="regPassword" type="password" placeholder="Create password (8 characters minimum)" minlength="8" required><button type="submit" class="primary" id="registerButton">Create Account</button></form><div id="registerMessage" class="message"></div><div class="small"><a href="#" id="backWelcome">Back</a> · Already registered? <a href="#" id="registerLogin">Log in</a></div></section>
- <section id="confirmation" class="page panel center"><h1>Check your email</h1><p>Open your confirmation email and tap the link to confirm your address.</p><p id="confirmationEmail"></p><div id="confirmationMessage" class="message success"></div><button type="button" class="primary secondary" id="confirmationLogin">Go to Login</button></section>
- <section id="login" class="page panel"><h1>Welcome back</h1><p>Log in to continue to GUAN.</p><form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><input id="loginPassword" type="password" placeholder="Password" required><button type="submit" class="primary" id="loginButton">Log In</button></form><div id="loginMessage" class="message"></div><div class="small"><a href="#" id="loginWelcome">Back</a> · New to GUAN? <a href="#" id="loginRegister">Create account</a></div></section>
-</div>
-<section id="homePage" class="page home"><header class="header"><button type="button" class="profile" id="profileButton">G</button><div class="homeLogo">GUAN</div><button type="button" class="add" id="addButton">+</button></header><div id="addPanel" class="panelExtra addPanelTop"><h3>Add a contact</h3><p>Search by their exact GUAN username.</p><form id="addContactForm"><input id="contactUsername" placeholder="Enter username" minlength="3" maxlength="20" required><button type="submit" class="primary" id="findButton">Find account</button></form><div id="contactMessage" class="message"></div><button type="button" class="primary secondary" id="closeAddButton">Close</button></div><input id="chatSearch" type="search" placeholder="Search conversations and contacts"><div class="section">Messages</div><div id="contactList" class="contactList"></div><div id="emptyState" class="empty"><h3>Your space starts here</h3><p>Your conversations will appear here when someone messages you or you start a chat.</p></div><div id="accountPanel" class="panelExtra"><p id="accountEmail"></p><button type="button" class="primary secondary" id="logoutButton">Log Out</button><div id="appMessage" class="message"></div></div></section>
-<nav id="bottomNav" class="bottomNav" aria-label="GUAN navigation"><button type="button" class="navTab active" id="navChats" data-tab="chats" aria-current="page"><span class="navIcon" aria-hidden="true">▤</span><span>Chats</span></button><button type="button" class="navTab" id="navStatus" data-tab="status"><span class="navIcon" aria-hidden="true">◷</span><span>Status</span></button><button type="button" class="navTab" id="navConnect" data-tab="connect"><span class="navIcon" aria-hidden="true">⌁</span><span>Connect</span></button><button type="button" class="navTab" id="navSettings" data-tab="settings"><span class="navIcon" aria-hidden="true">⚙</span><span>Settings</span></button></nav>
 
-<div id="statusScreen" class="statusScreen"><div class="statusTop"><button type="button" class="back" id="closeStatus">‹</button><h2>GUAN Status</h2><button type="button" class="smallBtn" id="savedStatusesButton">Saved</button></div><div class="statusCard statusCompose"><h3>Your status</h3><form id="statusForm"><textarea id="statusContent" maxlength="700" placeholder="What's happening?" required></textarea><button type="submit" class="primary" id="postStatusButton">Post status</button></form><div id="statusMessage" class="message"></div></div><div class="section">Status updates</div><div id="statusBar" class="statusBar" aria-label="Recent status updates"></div><div class="section">Recent updates</div><div id="statusFeed"></div><div id="savedStatusArea" style="display:none"><div class="section">Your saved posts</div><div id="savedStatusList"></div></div><div id="statusDetail" style="display:none"></div></div>
-<div id="statusViewer" class="statusViewerScreen" aria-hidden="true"><div id="statusProgress" class="statusProgress"></div><div class="statusViewerHeader"><button type="button" id="statusViewerClose" aria-label="Close status">×</button><div><b id="statusViewerName">Status</b><small id="statusViewerTime"></small></div></div><div id="statusViewerContent" class="statusViewerContent"></div><div class="statusTapZones"><button type="button" id="statusPrevious" aria-label="Previous status"></button><button type="button" id="statusNext" aria-label="Next status"></button></div></div>
-<div id="chatScreen" class="chat"><header class="chatHeader"><button type="button" class="back" id="backToHome" aria-label="Back to chats">‹</button><button type="button" class="profileTap" id="openChatProfile" aria-label="Open contact profile"><div class="avatar" id="chatAvatar">?</div><span class="chatIdentity"><span class="chatTitle" id="chatName">Contact</span><span class="username">@<span id="chatUsername"></span></span></span></button><div class="chatTools"><button type="button" class="callAction" id="voiceCallButton" aria-label="Voice call" title="Voice call">☎</button><button type="button" class="callAction" id="videoCallButton" aria-label="Video call" title="Video call">▣</button></div></header><div id="chatMessages" class="chatMessages"></div><div id="chatError" class="message" style="padding:0 15px"></div><form id="sendForm" class="compose"><input id="messageInput" placeholder="Write a message..." autocomplete="off" required><button type="submit" class="send" id="sendButton" aria-label="Send">➤</button></form></div>
+<div id="authArea" class="container">
+<div class="logo">GUAN</div><div class="tag">Your space. Your people. Your connection.</div>
+<section id="welcome" class="page active panel center"><h1>Welcome to GUAN</h1><p>A new space to connect and stay close to the people who matter.</p><button class="primary" id="getStarted">Get Started</button><div class="small">Already have an account? <a href="#" id="goLogin">Log in</a></div></section>
+<section id="register" class="page panel"><h1>Create your account</h1><p>Join GUAN using your email address.</p><form id="registerForm"><input id="regEmail" type="email" placeholder="Email address" required><input id="regUsername" placeholder="Choose a username" minlength="3" maxlength="20" required><input id="regPassword" type="password" placeholder="Create password (8 characters minimum)" minlength="8" required><button class="primary" id="registerButton">Create Account</button></form><div id="registerMessage" class="message"></div><div class="small"><a href="#" id="backWelcome">Back</a> · Already registered? <a href="#" id="registerLogin">Log in</a></div></section>
+<section id="confirmation" class="page panel center"><h1>Check your email</h1><p>Open your confirmation email and tap the link to confirm your address.</p><p id="confirmationEmail"></p><div id="confirmationMessage" class="message success"></div><button class="primary secondary" id="confirmationLogin">Go to Login</button></section>
+<section id="login" class="page panel"><h1>Welcome back</h1><p>Log in to continue to GUAN.</p><form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><input id="loginPassword" type="password" placeholder="Password" required><button class="primary" id="loginButton">Log In</button></form><div id="loginMessage" class="message"></div><div class="small"><a href="#" id="loginWelcome">Back</a> · New to GUAN? <a href="#" id="loginRegister">Create account</a></div></section>
+</div>
+
+<section id="homePage" class="page home">
+<header class="header"><button class="profile" id="profileButton">G</button><div class="homeLogo">GUAN</div><button class="add" id="addButton">+</button></header>
+<div id="addPanel" class="panelExtra"><h3>Add a contact</h3><p>Search by their exact GUAN username.</p><form id="addContactForm"><input id="contactUsername" placeholder="Enter username" minlength="3" maxlength="20" required><button class="primary" id="findButton">Find account</button></form><div id="contactMessage" class="message"></div><button class="primary secondary" id="closeAddButton">Close</button></div>
+<input id="chatSearch" type="search" placeholder="Search conversations and contacts"><div class="section">Messages</div><div id="contactList" class="contactList"></div>
+<div id="emptyState" class="empty"><h3>Your space starts here</h3><p>Your conversations will appear here when someone messages you or you start a chat.</p></div>
+<div id="accountPanel" class="panelExtra"><p id="accountEmail"></p><button class="primary secondary" id="logoutButton">Log Out</button><div id="appMessage" class="message"></div></div>
+</section>
+
+<nav id="bottomNav" class="bottomNav">
+<button class="navTab active" id="navChats" data-tab="chats"><span class="navIcon">▤</span>Chats</button>
+<button class="navTab" id="navStatus" data-tab="status"><span class="navIcon">◷</span>Status</button>
+<button class="navTab" id="navConnect" data-tab="connect"><span class="navIcon">⌁</span>Connect</button>
+<button class="navTab" id="navSettings" data-tab="settings"><span class="navIcon">⚙</span>Settings</button>
+</nav>
+
+<div id="statusScreen" class="statusScreen">
+<div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2><button class="smallBtn" id="savedStatusesButton">Saved</button></div>
+<div class="statusCard">
+<h3>Your status</h3>
+<div class="statusComposerTabs"><button class="statusMode active" id="textModeButton">✎ Text</button><button class="statusMode" id="photoModeButton">▧ Photo</button></div>
+<div id="textComposer">
+<textarea id="statusContent" maxlength="700" placeholder="What's happening?"></textarea>
+<div class="statusColors" id="statusColors">
+<button type="button" class="colorPick selected" data-color="#273c73" style="background:#273c73" aria-label="Blue"></button>
+<button type="button" class="colorPick" data-color="#51306e" style="background:#51306e" aria-label="Purple"></button>
+<button type="button" class="colorPick" data-color="#702e49" style="background:#702e49" aria-label="Wine"></button>
+<button type="button" class="colorPick" data-color="#24564f" style="background:#24564f" aria-label="Green"></button>
+<button type="button" class="colorPick" data-color="#75472d" style="background:#75472d" aria-label="Brown"></button>
+<button type="button" class="colorPick" data-color="#303844" style="background:#303844" aria-label="Grey"></button>
+</div>
+<div id="textStatusPreview" class="textStatusPreview" style="background:#273c73">Your status preview</div>
+<button class="primary" id="postTextStatusButton">Post text status</button>
+</div>
+<div id="photoComposer" style="display:none">
+<p>Choose a photo from your gallery or take a new picture.</p>
+<div class="photoTools"><button type="button" class="smallBtn" id="cameraButton">📷 Camera</button><button type="button" class="smallBtn" id="galleryButton">▧ Gallery</button></div>
+<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="galleryInput" accept="image/*" hidden>
+<img id="photoPreview" class="photoPreview" alt="Selected status photo">
+<textarea id="photoCaption" maxlength="300" placeholder="Add a caption (optional)"></textarea>
+<button class="primary" id="postPhotoStatusButton">Post photo status</button>
+</div>
+<div id="statusMessage" class="message"></div>
+</div>
+<div class="section">Status updates</div><div id="statusBar" class="statusBar"></div>
+<div class="section">Recent updates</div><div id="statusFeed"></div>
+<div id="savedStatusArea" style="display:none"><div class="section">Your saved posts</div><div id="savedStatusList"></div></div>
+</div>
+
+<div id="statusViewer" class="statusViewerScreen" aria-hidden="true">
+<div id="statusProgress" class="statusProgress"></div>
+<div class="statusViewerHeader"><button id="statusViewerClose">×</button><div><b id="statusViewerName">Status</b><small id="statusViewerTime"></small></div></div>
+<div id="statusViewerContent" class="statusViewerContent"></div>
+<div class="statusTapZones"><button id="statusPrevious" aria-label="Previous status"></button><button id="statusNext" aria-label="Next status"></button></div>
+</div>
+
+<div id="chatScreen" class="chat">
+<header class="chatHeader"><button class="back" id="backToHome">‹</button>
+<button class="profileTap" id="openChatProfile"><div class="avatar" id="chatAvatar">?</div><span class="chatIdentity"><span class="chatTitle" id="chatName">Contact</span><span class="username">@<span id="chatUsername"></span></span></span></button>
+<div class="chatTools"><button class="callAction" id="voiceCallButton">☎</button><button class="callAction" id="videoCallButton">▣</button></div></header>
+<div id="chatMessages" class="chatMessages"></div><div id="chatError" class="message" style="padding:0 15px"></div>
+<form id="sendForm" class="compose"><input id="messageInput" placeholder="Write a message..." autocomplete="off" required><button class="send" id="sendButton">➤</button></form>
+</div>
+
 <div id="profileSheet" class="profileSheet"><section class="profileCard">
-<button type="button" class="profileClose" id="closeUserProfile" aria-label="Close profile">✕</button>
+<button class="profileClose" id="closeUserProfile">✕</button>
 <div class="profileHero"><div class="avatar" id="profileAvatar">?</div><h2 id="profileUsername">User</h2><div class="username" id="profileHandle"></div><div class="profileLastSeen" id="profileLastSeen">Last seen unavailable</div></div>
 <div class="profileSection"><h3>About</h3><div class="profileBio" id="profileBio">No bio added yet.</div></div>
-<div class="profileSection"><h3>Personal nickname</h3><input id="nicknameInput" class="nicknameInput" maxlength="30" placeholder="Add a nickname"><button type="button" class="primary" id="saveNickname">Save nickname</button><div class="profileHint">Only you can see this nickname.</div></div>
-<div class="profileSection"><h3>Media, links and documents</h3><div class="profileMediaEmpty">Shared photos, links and documents will appear here.</div></div>
-<div class="profileSection profileOptions"><button type="button" id="muteUser">🔕 <span>Mute notifications</span></button><button type="button" id="clearUserChat">🧹 <span>Clear chat</span></button><button type="button" id="reportUser">⚑ <span>Report user</span></button><button type="button" id="blockUser" class="dangerOption">🚫 <span>Block user</span></button></div>
+<div class="profileSection"><h3>Personal nickname</h3><input id="nicknameInput" maxlength="30" placeholder="Add a nickname"><button class="primary" id="saveNickname">Save nickname</button><div class="profileHint">Only you can see this nickname.</div></div>
+<div class="profileSection"><h3>Media, links and documents</h3><div class="profileBio">Shared photos, links and documents will appear here.</div></div>
+<div class="profileSection profileOptions"><button id="muteUser">🔕 <span>Mute notifications</span></button><button id="clearUserChat">🧹 <span>Clear chat</span></button><button id="reportUser">⚑ <span>Report user</span></button><button id="blockUser">🚫 <span>Block user</span></button></div>
 <div id="profileMessage" class="message"></div></section></div>
+
 <script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://hvroxslxsiuizknevxgt.supabase.co';
 const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);const $=id=>document.getElementById(id);
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const BUCKET='guan-status',PREFIX='GUAN_STATUS_V1:';
 let currentUser=null,contacts=[],inbox=[],activeConversation=null,activePerson=null,profilePerson=null;
-let messageSubscription=null,inboxSubscription=null,presenceChannel=null,readSubscription=null,onlineUsers=new Set(),lastSeenTimer=null;
-function nicknameKey(id){return 'guan-nickname-'+currentUser.id+'-'+id}function getNickname(id){return currentUser?localStorage.getItem(nicknameKey(id))||'':''}
+let messageSubscription=null,inboxSubscription=null,presenceChannel=null,readSubscription=null,statusSubscription=null,lastSeenTimer=null;
+let onlineUsers=new Set(),statusRows=[],statusNames={},statusGroups=[],statusGroupIndex=0,statusItemIndex=0,statusTimer=null,statusStartedAt=0,statusRemaining=5000,statusPaused=false,statusSeenIds=new Set(),statusLikedIds=new Set();
+let statusBackground='#273c73',composerMode='text',selectedPhoto=null,photoPreviewUrl=null,signedUrlCache=new Map();
+
+function say(id,text,type=''){$(id).textContent=text;$(id).className='message '+type}
+function busy(id,on,label){$(id).disabled=on;$(id).textContent=on?'Please wait...':label}
+function validUsername(v){return/^[a-zA-Z0-9_]{3,20}$/.test(v)}
+function ms(v){return v?new Date(v).getTime():0}
+function escapeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nicknameKey(id){return'guan-nickname-'+currentUser.id+'-'+id}
+function getNickname(id){return currentUser?localStorage.getItem(nicknameKey(id))||'':''}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');$('authArea').style.display=id==='homePage'?'none':'block';updateNav()}
-function go(id){showPage(id)}function say(id,text,type=''){$(id).textContent=text;$(id).className='message '+type}function busy(id,on,label){$(id).disabled=on;$(id).textContent=on?'Please wait...':label}function validUsername(v){return /^[a-zA-Z0-9_]{3,20}$/.test(v)}function ms(v){return v?new Date(v).getTime():0}
-$('getStarted').onclick=()=>go('register');$('goLogin').onclick=e=>{e.preventDefault();go('login')};$('backWelcome').onclick=e=>{e.preventDefault();go('welcome')};$('registerLogin').onclick=e=>{e.preventDefault();go('login')};$('confirmationLogin').onclick=()=>go('login');$('loginWelcome').onclick=e=>{e.preventDefault();go('welcome')};$('loginRegister').onclick=e=>{e.preventDefault();go('register')};
-$('registerForm').addEventListener('submit',async e=>{e.preventDefault();let email=$('regEmail').value.trim(),username=$('regUsername').value.trim(),password=$('regPassword').value;say('registerMessage','');if(!validUsername(username)){say('registerMessage','Use 3–20 letters, numbers or underscores.','error');return}busy('registerButton',true,'Create Account');try{let {data:available,error:ce}=await supabase.rpc('is_username_available',{input_username:username});if(ce)throw ce;if(available!==true){say('registerMessage','That username is already taken.','error');return}let {error}=await supabase.auth.signUp({email,password,options:{data:{username},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;$('confirmationEmail').textContent=email;$('confirmationMessage').textContent='A confirmation link has been sent to your email.';go('confirmation')}catch(err){say('registerMessage',err.message,'error')}finally{busy('registerButton',false,'Create Account')}});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();say('loginMessage','');busy('loginButton',true,'Log In');try{let {data,error}=await supabase.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){say('loginMessage',err.message,'error')}finally{busy('loginButton',false,'Log In')}});
-async function showAccount(session){currentUser=session.user;await updateMyLastSeen();if(lastSeenTimer)clearInterval(lastSeenTimer);lastSeenTimer=setInterval(()=>{if(currentUser&&!document.hidden)updateMyLastSeen()},60000);$('accountEmail').textContent=currentUser.email||'Your account';$('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();go('homePage');await startPresence();await loadContacts();await loadInbox();subscribeToInboxChanges();subscribeToReadChanges();subscribeToStatuses()}
-async function startPresence(){if(presenceChannel)await supabase.removeChannel(presenceChannel);presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}}});presenceChannel.on('presence',{event:'sync'},()=>{onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));renderInbox();if(profilePerson&&$('profileSheet').classList.contains('open'))refreshProfileLastSeen(profilePerson.id)}).subscribe(async s=>{if(s==='SUBSCRIBED')await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})})}
-async function loadContacts(){let {data,error}=await supabase.from('contacts').select('id,contact_id,profiles!contacts_contact_id_fkey(id,username)').eq('user_id',currentUser.id);if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}contacts=data||[]}
-async function getReadRow(cid,uid){let {data,error}=await supabase.from('conversation_reads').select('last_read_at,last_delivered_at').eq('conversation_id',cid).eq('user_id',uid).maybeSingle();if(error)throw error;return data||null}
-async function setReadRow(cid,fields){let {error}=await supabase.from('conversation_reads').upsert({conversation_id:cid,user_id:currentUser.id,...fields},{onConflict:'conversation_id,user_id'});if(error)throw error}
+function go(id){showPage(id)}
+$('getStarted').onclick=()=>go('register');
+$('goLogin').onclick=e=>{e.preventDefault();go('login')};
+$('backWelcome').onclick=e=>{e.preventDefault();go('welcome')};
+$('registerLogin').onclick=e=>{e.preventDefault();go('login')};
+$('confirmationLogin').onclick=()=>go('login');
+$('loginWelcome').onclick=e=>{e.preventDefault();go('welcome')};
+$('loginRegister').onclick=e=>{e.preventDefault();go('register')};
+
+$('registerForm').addEventListener('submit',async e=>{
+e.preventDefault();let email=$('regEmail').value.trim(),username=$('regUsername').value.trim(),password=$('regPassword').value;
+say('registerMessage','');if(!validUsername(username)){say('registerMessage','Use 3–20 letters, numbers or underscores.','error');return}
+busy('registerButton',true,'Create Account');
+try{let{data:available,error:ce}=await supabase.rpc('is_username_available',{input_username:username});if(ce)throw ce;if(available!==true){say('registerMessage','That username is already taken.','error');return}
+let{error}=await supabase.auth.signUp({email,password,options:{data:{username},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+$('confirmationEmail').textContent=email;$('confirmationMessage').textContent='A confirmation link has been sent to your email.';go('confirmation')
+}catch(err){say('registerMessage',err.message,'error')}finally{busy('registerButton',false,'Create Account')}
+});
+$('loginForm').addEventListener('submit',async e=>{
+e.preventDefault();say('loginMessage','');busy('loginButton',true,'Log In');
+try{let{data,error}=await supabase.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;if(data.session)await showAccount(data.session)}
+catch(err){say('loginMessage',err.message,'error')}finally{busy('loginButton',false,'Log In')}
+});
+async function showAccount(session){
+currentUser=session.user;await updateMyLastSeen();if(lastSeenTimer)clearInterval(lastSeenTimer);
+lastSeenTimer=setInterval(()=>{if(currentUser&&!document.hidden)updateMyLastSeen()},60000);
+$('accountEmail').textContent=currentUser.email||'Your account';$('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();
+go('homePage');await startPresence();await loadContacts();await loadInbox();subscribeToInboxChanges();subscribeToReadChanges();subscribeToStatuses()
+}
+async function startPresence(){
+if(presenceChannel)await supabase.removeChannel(presenceChannel);
+presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}}});
+presenceChannel.on('presence',{event:'sync'},()=>{onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));renderInbox();if(profilePerson&&$('profileSheet').classList.contains('open'))refreshProfileLastSeen(profilePerson.id)});
+presenceChannel.subscribe(async s=>{if(s==='SUBSCRIBED')await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})})
+}
+async function loadContacts(){
+let{data,error}=await supabase.from('contacts').select('id,contact_id,profiles!contacts_contact_id_fkey(id,username)').eq('user_id',currentUser.id);
+if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}contacts=data||[]
+}
+async function getReadRow(cid,uid){let{data,error}=await supabase.from('conversation_reads').select('last_read_at,last_delivered_at').eq('conversation_id',cid).eq('user_id',uid).maybeSingle();if(error)throw error;return data||null}
+async function setReadRow(cid,fields){let{error}=await supabase.from('conversation_reads').upsert({conversation_id:cid,user_id:currentUser.id,...fields},{onConflict:'conversation_id,user_id'});if(error)throw error}
 async function markDelivered(cid,at){let old=await getReadRow(cid,currentUser.id);if(ms(old?.last_delivered_at)>=ms(at))return;await setReadRow(cid,{last_delivered_at:at})}
 async function markRead(cid,at){if(at)await setReadRow(cid,{last_read_at:at,last_delivered_at:at})}
-async function loadInbox(){if(!currentUser)return;say('appMessage','');try{let {data:cs,error}=await supabase.from('conversations').select('id,user_one,user_two').or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);if(error)throw error;let rows=cs||[],ids=[...new Set(rows.map(c=>c.user_one===currentUser.id?c.user_two:c.user_one))],byId={};if(ids.length){let r=await supabase.from('profiles').select('id,username').in('id',ids);if(r.error)throw r.error;(r.data||[]).forEach(p=>byId[p.id]=p)}let next=[];for(let c of rows){let other=c.user_one===currentUser.id?c.user_two:c.user_one,p=byId[other];if(!p)continue;let r=await supabase.from('messages').select('id,content,created_at,sender_id').eq('conversation_id',c.id).order('created_at',{ascending:false}).limit(1);if(r.error)throw r.error;let last=r.data?.[0]||null,own=null,otherRead=null,unread=0;try{own=await getReadRow(c.id,currentUser.id);otherRead=await getReadRow(c.id,other);if(last&&last.sender_id!==currentUser.id){await markDelivered(c.id,last.created_at);own=await getReadRow(c.id,currentUser.id)}let q=supabase.from('messages').select('id',{count:'exact',head:true}).eq('conversation_id',c.id).neq('sender_id',currentUser.id);if(own?.last_read_at)q=q.gt('created_at',own.last_read_at);let cr=await q;if(cr.error)throw cr.error;unread=cr.count||0}catch(err){console.error('Read status:',err)}next.push({conversationId:c.id,person:p,latest:last,unread,otherRead})}next.sort((a,b)=>ms(b.latest?.created_at)-ms(a.latest?.created_at));inbox=next;renderInbox()}catch(err){say('appMessage','Could not load messages: '+err.message,'error')}}
-function renderInbox(){let query=$('chatSearch').value.trim().toLowerCase(),ids=new Set(inbox.map(x=>x.person.id)),all=[...inbox,...contacts.filter(c=>c.profiles&&!ids.has(c.profiles.id)).map(c=>({conversationId:null,person:c.profiles,latest:null,unread:0}))],shown=all.filter(x=>(x.person.username||'').toLowerCase().includes(query));$('contactList').innerHTML='';$('emptyState').style.display=shown.length?'none':'block';shown.forEach(item=>{let p=item.person,row=document.createElement('div');row.className='contact';let av=document.createElement('div');av.className='avatar';av.textContent=(p.username||'?')[0].toUpperCase();let info=document.createElement('div');info.className='contactInfo';let name=document.createElement('div');name.textContent=getNickname(p.id)||p.username;let handle=document.createElement('div');handle.className='username';handle.textContent='@'+p.username;let st=document.createElement('div');st.className='status '+(onlineUsers.has(p.id)?'online':'');st.textContent=onlineUsers.has(p.id)?'● Online':'○ Offline';let prev=document.createElement('div');prev.className='preview';prev.textContent=item.latest?(item.latest.sender_id===currentUser.id?'You: ':'')+item.latest.content:'Start a conversation';info.append(name,handle,st,prev);row.append(av,info);if(item.unread){let badge=document.createElement('div');badge.className='unread';badge.textContent=item.unread>99?'99+':item.unread;row.append(badge)}row.onclick=()=>openChat(p,item.conversationId);$('contactList').append(row)})}
+async function loadInbox(){
+if(!currentUser)return;say('appMessage','');
+try{
+let{data:cs,error}=await supabase.from('conversations').select('id,user_one,user_two').or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);if(error)throw error;
+let rows=cs||[],ids=[...new Set(rows.map(c=>c.user_one===currentUser.id?c.user_two:c.user_one))],byId={};
+if(ids.length){let r=await supabase.from('profiles').select('id,username').in('id',ids);if(r.error)throw r.error;(r.data||[]).forEach(p=>byId[p.id]=p)}
+let next=[];
+for(let c of rows){let other=c.user_one===currentUser.id?c.user_two:c.user_one,p=byId[other];if(!p)continue;
+let r=await supabase.from('messages').select('id,content,created_at,sender_id').eq('conversation_id',c.id).order('created_at',{ascending:false}).limit(1);if(r.error)throw r.error;
+let last=r.data?.[0]||null,own=null,otherRead=null,unread=0;
+try{own=await getReadRow(c.id,currentUser.id);otherRead=await getReadRow(c.id,other);if(last&&last.sender_id!==currentUser.id){await markDelivered(c.id,last.created_at);own=await getReadRow(c.id,currentUser.id)}
+let q=supabase.from('messages').select('id',{count:'exact',head:true}).eq('conversation_id',c.id).neq('sender_id',currentUser.id);if(own?.last_read_at)q=q.gt('created_at',own.last_read_at);let cr=await q;if(cr.error)throw cr.error;unread=cr.count||0}catch(err){console.error('Read status:',err)}
+next.push({conversationId:c.id,person:p,latest:last,unread,otherRead})
+}
+next.sort((a,b)=>ms(b.latest?.created_at)-ms(a.latest?.created_at));inbox=next;renderInbox()
+}catch(err){say('appMessage','Could not load messages: '+err.message,'error')}
+}
+function renderInbox(){
+let query=$('chatSearch').value.trim().toLowerCase(),ids=new Set(inbox.map(x=>x.person.id));
+let all=[...inbox,...contacts.filter(c=>c.profiles&&!ids.has(c.profiles.id)).map(c=>({conversationId:null,person:c.profiles,latest:null,unread:0}))];
+let shown=all.filter(x=>(x.person.username||'').toLowerCase().includes(query));$('contactList').innerHTML='';$('emptyState').style.display=shown.length?'none':'block';
+shown.forEach(item=>{let p=item.person,row=document.createElement('div');row.className='contact';
+let av=document.createElement('div');av.className='avatar';av.textContent=(p.username||'?')[0].toUpperCase();
+let info=document.createElement('div');info.className='contactInfo';let name=document.createElement('div');name.textContent=getNickname(p.id)||p.username;
+let handle=document.createElement('div');handle.className='username';handle.textContent='@'+p.username;
+let st=document.createElement('div');st.className='status '+(onlineUsers.has(p.id)?'online':'');st.textContent=onlineUsers.has(p.id)?'● Online':'○ Offline';
+let prev=document.createElement('div');prev.className='preview';prev.textContent=item.latest?(item.latest.sender_id===currentUser.id?'You: ':'')+item.latest.content:'Start a conversation';
+info.append(name,handle,st,prev);row.append(av,info);
+if(item.unread){let badge=document.createElement('div');badge.className='unread';badge.textContent=item.unread>99?'99+':item.unread;row.append(badge)}
+row.onclick=()=>openChat(p,item.conversationId);$('contactList').append(row)
+})
+}
 $('chatSearch').addEventListener('input',renderInbox);
-function subscribeToInboxChanges(){if(inboxSubscription)supabase.removeChannel(inboxSubscription);inboxSubscription=supabase.channel('guan-inbox-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{await loadInbox();if(activeConversation===payload.new.conversation_id&&payload.new.sender_id!==currentUser.id){await markRead(activeConversation,payload.new.created_at);await refreshMessageStatuses()}}).subscribe()}
-function subscribeToReadChanges(){if(readSubscription)supabase.removeChannel(readSubscription);readSubscription=supabase.channel('guan-read-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'conversation_reads'},async()=>{await loadInbox();await refreshMessageStatuses()}).subscribe()}
-$('addContactForm').addEventListener('submit',async e=>{e.preventDefault();let username=$('contactUsername').value.trim();say('contactMessage','');if(!validUsername(username)){say('contactMessage','Enter a valid username.','error');return}busy('findButton',true,'Find account');try{let {data:p,error}=await supabase.from('profiles').select('id,username').ilike('username',username.replace(/_/g,'\\_')).maybeSingle();if(error)throw error;if(!p){say('contactMessage','No GUAN account found with that username.','error');return}if(p.id===currentUser.id){say('contactMessage',"You can't add your own account.",'error');return}let {error:ae}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:p.id});if(ae){if(ae.code==='23505'){say('contactMessage','This person is already in your contacts.','error');return}throw ae}say('contactMessage','Contact added successfully.','success');$('contactUsername').value='';await loadContacts();renderInbox()}catch(err){say('contactMessage',err.message,'error')}finally{busy('findButton',false,'Find account')}});
-async function openChat(person,existingId=null){if(!person||!currentUser)return;activePerson=person;$('chatName').textContent=getNickname(person.id)||person.username;$('chatUsername').textContent=person.username;$('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();$('chatMessages').innerHTML='';say('chatError','');$('chatScreen').classList.add('open');updateNav();try{if(existingId)activeConversation=existingId;else{let first=currentUser.id<person.id?currentUser.id:person.id,second=currentUser.id<person.id?person.id:currentUser.id;let r=await supabase.from('conversations').select('id').eq('user_one',first).eq('user_two',second).maybeSingle();if(r.error)throw r.error;let c=r.data;if(!c){let made=await supabase.from('conversations').insert({user_one:first,user_two:second}).select('id').single();if(made.error)throw made.error;c=made.data}activeConversation=c.id}await loadMessages();subscribeToMessages()}catch(err){say('chatError','Could not open conversation: '+err.message,'error')}}
-async function loadMessages(){let {data,error}=await supabase.from('messages').select('id,sender_id,content,created_at').eq('conversation_id',activeConversation).order('created_at',{ascending:true});if(error)throw error;$('chatMessages').innerHTML='';(data||[]).forEach(addMessageBubble);let incoming=(data||[]).filter(m=>m.sender_id!==currentUser.id);if(incoming.length)await markRead(activeConversation,incoming[incoming.length-1].created_at);await refreshMessageStatuses();scrollMessages()}
-function addMessageBubble(m){if($('chatMessages').querySelector('[data-message-id="'+m.id+'"]'))return;let b=document.createElement('div');b.className='bubble '+(m.sender_id===currentUser.id?'mine':'');b.dataset.messageId=m.id;let content=document.createElement('div');content.textContent=m.content;let t=document.createElement('div');t.className='time';t.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});b.append(content,t);$('chatMessages').append(b);scrollMessages()}
-async function refreshMessageStatuses(){if(!activeConversation||!activePerson)return;try{let read=await getReadRow(activeConversation,activePerson.id),r=await supabase.from('messages').select('id,created_at').eq('conversation_id',activeConversation).eq('sender_id',currentUser.id);if(r.error)throw r.error;(r.data||[]).forEach(m=>{let b=$('chatMessages').querySelector('[data-message-id="'+m.id+'"]');if(!b)return;let t=b.querySelector('.tick');if(!t){t=document.createElement('span');t.className='tick';b.querySelector('.time').append(t)}let seen=ms(read?.last_read_at)>=ms(m.created_at),delivered=ms(read?.last_delivered_at)>=ms(m.created_at);t.className='tick '+(seen?'seen':'');t.textContent=seen?'✓✓':delivered?'✓✓':'✓';t.title=seen?'Seen':delivered?'Delivered':'Sent'})}catch(err){console.error('Tick status:',err)}}
+function subscribeToInboxChanges(){
+if(inboxSubscription)supabase.removeChannel(inboxSubscription);
+inboxSubscription=supabase.channel('guan-inbox-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{await loadInbox();if(activeConversation===payload.new.conversation_id&&payload.new.sender_id!==currentUser.id){await markRead(activeConversation,payload.new.created_at);await refreshMessageStatuses()}}).subscribe()
+}
+function subscribeToReadChanges(){
+if(readSubscription)supabase.removeChannel(readSubscription);
+readSubscription=supabase.channel('guan-read-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'conversation_reads'},async()=>{await loadInbox();await refreshMessageStatuses()}).subscribe()
+}
+$('addContactForm').addEventListener('submit',async e=>{
+e.preventDefault();let username=$('contactUsername').value.trim();say('contactMessage','');
+if(!validUsername(username)){say('contactMessage','Enter a valid username.','error');return}
+busy('findButton',true,'Find account');
+try{let{data:p,error}=await supabase.from('profiles').select('id,username').ilike('username',username.replace(/_/g,'\\_')).maybeSingle();if(error)throw error;
+if(!p){say('contactMessage','No GUAN account found with that username.','error');return}
+if(p.id===currentUser.id){say('contactMessage',"You can't add your own account.",'error');return}
+let{error:ae}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:p.id});
+if(ae){if(ae.code==='23505'){say('contactMessage','This person is already in your contacts.','error');return}throw ae}
+say('contactMessage','Contact added successfully.','success');$('contactUsername').value='';await loadContacts();renderInbox()
+}catch(err){say('contactMessage',err.message,'error')}finally{busy('findButton',false,'Find account')}
+});
+async function openChat(person,existingId=null){
+if(!person||!currentUser)return;activePerson=person;$('chatName').textContent=getNickname(person.id)||person.username;$('chatUsername').textContent=person.username;$('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();
+$('chatMessages').innerHTML='';say('chatError','');$('chatScreen').classList.add('open');updateNav();
+try{if(existingId)activeConversation=existingId;else{
+let first=currentUser.id<person.id?currentUser.id:person.id,second=currentUser.id<person.id?person.id:currentUser.id;
+let r=await supabase.from('conversations').select('id').eq('user_one',first).eq('user_two',second).maybeSingle();if(r.error)throw r.error;
+let c=r.data;if(!c){let made=await supabase.from('conversations').insert({user_one:first,user_two:second}).select('id').single();if(made.error)throw made.error;c=made.data}activeConversation=c.id}
+await loadMessages();subscribeToMessages()
+}catch(err){say('chatError','Could not open conversation: '+err.message,'error')}
+}
+async function loadMessages(){
+let{data,error}=await supabase.from('messages').select('id,sender_id,content,created_at').eq('conversation_id',activeConversation).order('created_at',{ascending:true});if(error)throw error;
+$('chatMessages').innerHTML='';(data||[]).forEach(addMessageBubble);let incoming=(data||[]).filter(m=>m.sender_id!==currentUser.id);if(incoming.length)await markRead(activeConversation,incoming[incoming.length-1].created_at);await refreshMessageStatuses();scrollMessages()
+}
+function addMessageBubble(m){
+if($('chatMessages').querySelector('[data-message-id="'+m.id+'"]'))return;
+let b=document.createElement('div');b.className='bubble '+(m.sender_id===currentUser.id?'mine':'');b.dataset.messageId=m.id;
+let content=document.createElement('div');content.textContent=m.content;let t=document.createElement('div');t.className='time';t.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});b.append(content,t);$('chatMessages').append(b);scrollMessages()
+}
+async function refreshMessageStatuses(){
+if(!activeConversation||!activePerson)return;
+try{let read=await getReadRow(activeConversation,activePerson.id),r=await supabase.from('messages').select('id,created_at').eq('conversation_id',activeConversation).eq('sender_id',currentUser.id);if(r.error)throw r.error;
+(r.data||[]).forEach(m=>{let b=$('chatMessages').querySelector('[data-message-id="'+m.id+'"]');if(!b)return;let t=b.querySelector('.tick');if(!t){t=document.createElement('span');t.className='tick';b.querySelector('.time').append(t)}
+let seen=ms(read?.last_read_at)>=ms(m.created_at),delivered=ms(read?.last_delivered_at)>=ms(m.created_at);t.className='tick '+(seen?'seen':'');t.textContent=seen?'✓✓':delivered?'✓✓':'✓';t.title=seen?'Seen':delivered?'Delivered':'Sent'})
+}catch(err){console.error('Tick status:',err)}
+}
 function scrollMessages(){$('chatMessages').scrollTop=$('chatMessages').scrollHeight}
-function subscribeToMessages(){if(messageSubscription)supabase.removeChannel(messageSubscription);messageSubscription=supabase.channel('chat-'+activeConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+activeConversation},async payload=>{if(payload.new.conversation_id!==activeConversation)return;addMessageBubble(payload.new);if(payload.new.sender_id!==currentUser.id)await markRead(activeConversation,payload.new.created_at);await loadInbox();await refreshMessageStatuses()}).subscribe()}
-$('sendForm').addEventListener('submit',async e=>{e.preventDefault();let content=$('messageInput').value.trim();if(!content||!activeConversation||!currentUser)return;busy('sendButton',true,'➤');try{let {data,error}=await supabase.from('messages').insert({conversation_id:activeConversation,sender_id:currentUser.id,content}).select('id,sender_id,content,created_at').single();if(error)throw error;$('messageInput').value='';addMessageBubble(data);await loadInbox();await refreshMessageStatuses()}catch(err){say('chatError','Message not sent: '+err.message,'error')}finally{busy('sendButton',false,'➤')}});
-function formatLastSeen(value){if(!value)return 'Last seen unavailable';let d=new Date(value);if(Number.isNaN(d.getTime()))return 'Last seen unavailable';let diff=Date.now()-d.getTime();if(diff<60000)return 'Last seen just now';if(diff<3600000)return 'Last seen '+Math.floor(diff/60000)+' minutes ago';if(diff<86400000)return 'Last seen today at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return 'Last seen '+d.toLocaleDateString([],{day:'numeric',month:'short'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
-async function updateMyLastSeen(){if(!currentUser)return;try{await supabase.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',currentUser.id)}catch(e){console.warn('Last-seen update unavailable',e)}}
-async function refreshProfileLastSeen(userId){if(!userId)return;let {data,error}=await supabase.from('profiles').select('last_seen').eq('id',userId).maybeSingle();if(error){$('profileLastSeen').textContent='Last seen unavailable';return}if(onlineUsers.has(userId))$('profileLastSeen').textContent='● Online now';else $('profileLastSeen').textContent=formatLastSeen(data?.last_seen)}
-async function openUserProfile(person){if(!person)return;profilePerson=person;$('profileUsername').textContent=getNickname(person.id)||person.username;$('profileHandle').textContent='@'+person.username;$('profileAvatar').textContent=(person.username||'?')[0].toUpperCase();$('nicknameInput').value=getNickname(person.id);$('profileBio').textContent='Loading bio…';$('profileLastSeen').textContent=onlineUsers.has(person.id)?'● Online now':'Loading last seen…';say('profileMessage','');updateMuteButton();$('profileSheet').classList.add('open');let result=await supabase.from('profiles').select('id,username,bio,last_seen').eq('id',person.id).maybeSingle();if(result.error&&/bio|last_seen|column/i.test(result.error.message)){result=await supabase.from('profiles').select('id,username,bio').eq('id',person.id).maybeSingle();if(result.error){$('profileBio').textContent='Bio is unavailable.';return}$('profileBio').textContent=result.data?.bio?.trim()||'This user has not added a bio yet.';$('profileLastSeen').textContent=onlineUsers.has(person.id)?'● Online now':'Last seen unavailable';return}if(result.error){$('profileBio').textContent='Could not load bio.';return}$('profileBio').textContent=result.data?.bio?.trim()||'This user has not added a bio yet.';$('profileLastSeen').textContent=onlineUsers.has(person.id)?'● Online now':formatLastSeen(result.data?.last_seen)}
-$('openChatProfile').addEventListener('click',()=>{if(activePerson)openUserProfile(activePerson)});$('closeUserProfile').onclick=()=>$('profileSheet').classList.remove('open');$('profileSheet').addEventListener('click',e=>{if(e.target===$('profileSheet'))$('profileSheet').classList.remove('open')});$('saveNickname').onclick=()=>{if(!profilePerson)return;let value=$('nicknameInput').value.trim();if(value)localStorage.setItem(nicknameKey(profilePerson.id),value);else localStorage.removeItem(nicknameKey(profilePerson.id));$('profileUsername').textContent=value||profilePerson.username;if(activePerson?.id===profilePerson.id)$('chatName').textContent=value||profilePerson.username;say('profileMessage','Nickname saved on this device.','success');renderInbox()};
+function subscribeToMessages(){
+if(messageSubscription)supabase.removeChannel(messageSubscription);
+messageSubscription=supabase.channel('chat-'+activeConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+activeConversation},async payload=>{
+if(payload.new.conversation_id!==activeConversation)return;addMessageBubble(payload.new);if(payload.new.sender_id!==currentUser.id)await markRead(activeConversation,payload.new.created_at);await loadInbox();await refreshMessageStatuses()
+}).subscribe()
+}
+$('sendForm').addEventListener('submit',async e=>{
+e.preventDefault();let content=$('messageInput').value.trim();if(!content||!activeConversation||!currentUser)return;busy('sendButton',true,'➤');
+try{let{data,error}=await supabase.from('messages').insert({conversation_id:activeConversation,sender_id:currentUser.id,content}).select('id,sender_id,content,created_at').single();if(error)throw error;$('messageInput').value='';addMessageBubble(data);await loadInbox();await refreshMessageStatuses()}
+catch(err){say('chatError','Message not sent: '+err.message,'error')}finally{busy('sendButton',false,'➤')}
+});
+function formatLastSeen(value){
+if(!value)return'Last seen unavailable';let d=new Date(value);if(Number.isNaN(d.getTime()))return'Last seen unavailable';let diff=Date.now()-d.getTime();
+if(diff<60000)return'Last seen just now';if(diff<3600000)return'Last seen '+Math.floor(diff/60000)+' minutes ago';if(diff<86400000)return'Last seen today at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+return'Last seen '+d.toLocaleDateString([],{day:'numeric',month:'short'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+}
+async function updateMyLastSeen(){if(!currentUser)return;try{await supabase.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',currentUser.id)}catch(e){console.warn(e)}}
+async function refreshProfileLastSeen(userId){
+if(!userId)return;let{data,error}=await supabase.from('profiles').select('last_seen').eq('id',userId).maybeSingle();
+if(error){$('profileLastSeen').textContent='Last seen unavailable';return}
+$('profileLastSeen').textContent=onlineUsers.has(userId)?'● Online now':formatLastSeen(data?.last_seen)
+}
+async function openUserProfile(person){
+if(!person)return;profilePerson=person;$('profileUsername').textContent=getNickname(person.id)||person.username;$('profileHandle').textContent='@'+person.username;$('profileAvatar').textContent=(person.username||'?')[0].toUpperCase();
+$('nicknameInput').value=getNickname(person.id);$('profileBio').textContent='Loading bio…';$('profileLastSeen').textContent=onlineUsers.has(person.id)?'● Online now':'Loading last seen…';say('profileMessage','');updateMuteButton();$('profileSheet').classList.add('open');
+let result=await supabase.from('profiles').select('id,username,bio,last_seen').eq('id',person.id).maybeSingle();
+if(result.error&&/bio|last_seen|column/i.test(result.error.message)){result=await supabase.from('profiles').select('id,username,bio').eq('id',person.id).maybeSingle();if(result.error){$('profileBio').textContent='Bio is unavailable.';return}$('profileBio').textContent=result.data?.bio?.trim()||'This user has not added a bio yet.';$('profileLastSeen').textContent=onlineUsers.has(person.id)?'● Online now':'Last seen unavailable';return}
+if(result.error){$('profileBio').textContent='Could not load bio.';return}
+$('profileBio').textContent=result.data?.bio?.trim()||'This user has not added a bio yet.';$('profileLastSeen').textContent=onlineUsers.has(person.id)?'● Online now':formatLastSeen(result.data?.last_seen)
+}
+$('openChatProfile').onclick=()=>{if(activePerson)openUserProfile(activePerson)};
+$('closeUserProfile').onclick=()=>$('profileSheet').classList.remove('open');
+$('profileSheet').onclick=e=>{if(e.target===$('profileSheet'))$('profileSheet').classList.remove('open')};
+$('saveNickname').onclick=()=>{
+if(!profilePerson)return;let value=$('nicknameInput').value.trim();if(value)localStorage.setItem(nicknameKey(profilePerson.id),value);else localStorage.removeItem(nicknameKey(profilePerson.id));
+$('profileUsername').textContent=value||profilePerson.username;if(activePerson?.id===profilePerson.id)$('chatName').textContent=value||profilePerson.username;say('profileMessage','Nickname saved on this device.','success');renderInbox()
+};
 function profileNotice(message,type='error'){say('profileMessage',message,type)}
-function muteKey(id){return 'guan_muted_'+id}
-function updateMuteButton(){if(!profilePerson)return;let muted=localStorage.getItem(muteKey(profilePerson.id))==='1';$('muteUser').querySelector('span').textContent=muted?'Unmute notifications':'Mute notifications';$('muteUser').firstChild.textContent=muted?'🔔 ':'🔕 '}
+function muteKey(id){return'guan_muted_'+id}
+function updateMuteButton(){if(!profilePerson)return;let muted=localStorage.getItem(muteKey(profilePerson.id))==='1';$('muteUser').querySelector('span').textContent=muted?'Unmute notifications':'Mute notifications'}
 $('muteUser').onclick=()=>{if(!profilePerson)return;let key=muteKey(profilePerson.id),muted=localStorage.getItem(key)==='1';if(muted)localStorage.removeItem(key);else localStorage.setItem(key,'1');updateMuteButton();profileNotice(muted?'Notifications unmuted on this device.':'Muted preference saved on this device.','success')};
-$('clearUserChat').onclick=()=>{if(!activeConversation||!activePerson||activePerson.id!==profilePerson?.id){profileNotice('Open this contact’s chat first.');return}profileNotice('Chat clearing is not enabled yet. I need to add the secure chat-clear database action before messages can be removed.')};
-$('reportUser').onclick=()=>{if(!profilePerson)return;if(!confirm('Report @'+profilePerson.username+'?'))return;profileNotice('Reporting is not connected yet. The report database and secure submission policy must be added before a report can be sent.')};
-$('blockUser').onclick=()=>{if(!profilePerson)return;if(!confirm('Block @'+profilePerson.username+'?'))return;profileNotice('Blocking is not connected yet. The secure block database rules must be added before this user can be blocked. No block has been applied.')};
+$('clearUserChat').onclick=()=>profileNotice('Chat clearing is not enabled yet. A secure database action is needed before messages can be removed.');
+$('reportUser').onclick=()=>{if(profilePerson&&confirm('Report @'+profilePerson.username+'?'))profileNotice('Reporting is not connected yet. No report has been sent.')};
+$('blockUser').onclick=()=>{if(profilePerson&&confirm('Block @'+profilePerson.username+'?'))profileNotice('Blocking is not connected yet. No block has been applied.')};
+function callNotReady(kind){say('chatError',kind+' calling needs a secure realtime calling service before it can connect. No call has been placed.','error')}
+$('voiceCallButton').onclick=()=>callNotReady('Voice');$('videoCallButton').onclick=()=>callNotReady('Video');
+$('backToHome').onclick=()=>{$('chatScreen').classList.remove('open');updateNav();activeConversation=null;activePerson=null;if(messageSubscription){supabase.removeChannel(messageSubscription);messageSubscription=null}loadInbox()};
+$('addButton').onclick=()=>{$('addPanel').style.display='block';$('accountPanel').style.display='none';setNav('connect');$('addPanel').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('contactUsername').focus(),150)};
+$('closeAddButton').onclick=()=>{$('addPanel').style.display='none';setNav('chats')};
+$('profileButton').onclick=()=>{$('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';$('addPanel').style.display='none';setNav($('accountPanel').style.display==='block'?'settings':'chats')};
 
-function callNotReady(kind){say('chatError',kind+' calling buttons are ready in the chat, but live calls need a secure realtime calling/signalling service before they can connect. No call has been placed.','error')}$('voiceCallButton').onclick=()=>callNotReady('Voice');$('videoCallButton').onclick=()=>callNotReady('Video');
-$('backToHome').onclick=()=>{$('chatScreen').classList.remove('open');updateNav();activeConversation=null;activePerson=null;if(messageSubscription){supabase.removeChannel(messageSubscription);messageSubscription=null}loadInbox()};$('addButton').onclick=()=>{$('addPanel').style.display='block';$('accountPanel').style.display='none';setNav('connect');$('addPanel').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('contactUsername').focus(),150)};$('closeAddButton').onclick=()=>{$('addPanel').style.display='none';setNav('chats')};$('profileButton').onclick=()=>{$('accountPanel').style.display=$('accountPanel').style.display==='block'?'none':'block';$('addPanel').style.display='none';setNav($('accountPanel').style.display==='block'?'settings':'chats')};
-
-let statusSubscription=null,activeStatus=null,statusMode='feed',statusRows=[],statusNames={},statusGroups=[],statusGroupIndex=0,statusItemIndex=0,statusTimer=null,statusStartedAt=0,statusRemaining=5000,statusPaused=false,statusSeenIds=new Set(),statusLikedIds=new Set();
+/* STATUS DATA FORMAT AND PHOTO STORAGE */
+function parseStatus(st){
+let raw=st.content||'';if(!raw.startsWith(PREFIX))return{type:'text',text:raw,background:'#273c73'};
+try{return JSON.parse(raw.slice(PREFIX.length))}catch{return{type:'text',text:raw,background:'#273c73'}}
+}
+function encodeStatus(data){return PREFIX+JSON.stringify(data)}
+function statusAge(ts){
+let n=Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/60000));return n<60?n+'m ago':n<1440?Math.floor(n/60)+'h ago':'Expired'
+}
+async function getStatusImage(path){
+if(!path)return null;let cached=signedUrlCache.get(path);if(cached&&cached.expires>Date.now())return cached.url;
+let{data,error}=await supabase.storage.from(BUCKET).createSignedUrl(path,3600);if(error)throw error;
+signedUrlCache.set(path,{url:data.signedUrl,expires:Date.now()+3500000});return data.signedUrl
+}
+async function removeStatusImage(path){
+if(!path)return;let{error}=await supabase.storage.from(BUCKET).remove([path]);if(error)console.warn('Photo cleanup:',error.message);signedUrlCache.delete(path)
+}
 function statusError(msg){say('statusMessage',msg,'error')}
-function statusAge(ts){let n=Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/60000));return n<60?n+'m ago':n<1440?Math.floor(n/60)+'h ago':'Expired'}
-function escapeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function openStatus(){if(!currentUser)return;$('statusScreen').classList.add('open');$('savedStatusArea').style.display='none';$('statusDetail').style.display='none';$('statusFeed').style.display='block';$('statusBar').style.display='flex';$('statusForm').reset();say('statusMessage','');await loadStatusFeed()}
-$('closeStatus').onclick=()=>{$('statusScreen').classList.remove('open');closeStatusViewer();setNav('chats')};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('statusViewer').classList.contains('open'))closeStatusViewer()});
-async function loadStatusFeed(){if(!currentUser)return;let {data:acceptedChats,error:chatErr}=await supabase.from('conversations').select('user_one,user_two').eq('request_status','accepted').or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);if(chatErr){$('statusFeed').innerHTML='<div class="statusEmpty">Could not load connections: '+escapeText(chatErr.message)+'</div>';return}let conversationFriends=(acceptedChats||[]).map(c=>c.user_one===currentUser.id?c.user_two:c.user_one);let friendIds=[...new Set([...contacts.map(c=>c.contact_id),...conversationFriends])];let allowed=[currentUser.id,...friendIds];let cutoff=new Date(Date.now()-24*60*60*1000).toISOString();try{let {data,error}=await supabase.from('statuses').select('id,user_id,content,created_at').in('user_id',allowed).gt('created_at',cutoff).order('created_at',{ascending:true});if(error)throw error;let rows=data||[];let ids=[...new Set(rows.map(x=>x.user_id))];let names={};if(ids.length){let pr=await supabase.from('profiles').select('id,username').in('id',ids);if(pr.error)throw pr.error;(pr.data||[]).forEach(x=>names[x.id]=x.username)}let hidden=await supabase.from('status_hides').select('status_id').eq('user_id',currentUser.id);if(hidden.error)throw hidden.error;let hiddenIds=new Set((hidden.data||[]).map(x=>x.status_id));rows=rows.filter(x=>x.user_id===currentUser.id||!hiddenIds.has(x.id));let seen=await supabase.from('status_views').select('status_id').eq('viewer_id',currentUser.id);if(seen.error){console.warn('Could not load viewed-status markers:',seen.error.message);statusSeenIds=new Set()}else statusSeenIds=new Set((seen.data||[]).map(x=>x.status_id));let liked=await supabase.from('status_likes').select('status_id').eq('user_id',currentUser.id);if(liked.error){console.warn('Could not load liked-status markers:',liked.error.message);statusLikedIds=new Set()}else statusLikedIds=new Set((liked.data||[]).map(x=>x.status_id));statusRows=rows;statusNames=names;statusGroups=buildStatusGroups(rows,names);renderStatusBar();let mine=rows.filter(x=>x.user_id===currentUser.id),friends=rows.filter(x=>x.user_id!==currentUser.id);$('statusFeed').innerHTML='';if(!rows.length){$('statusFeed').innerHTML='<div class="statusEmpty">No recent statuses yet. Post yours or check back when your friends share updates.</div>';return}if(mine.length){let h=document.createElement('h3');h.textContent='My updates';$('statusFeed').append(h);for(let x of mine)await renderStatusCard(x,names[x.user_id]||'You',true)}if(friends.length){let h=document.createElement('h3');h.textContent='Friends';$('statusFeed').append(h);for(let x of friends)await renderStatusCard(x,names[x.user_id]||'Friend',false)}}catch(e){$('statusFeed').innerHTML='<div class="statusEmpty">Could not load statuses: '+escapeText(e.message)+'</div>'}}
-function buildStatusGroups(rows,names){let map=new Map();for(let st of rows){if(!map.has(st.user_id))map.set(st.user_id,{userId:st.user_id,name:names[st.user_id]||(st.user_id===currentUser.id?'You':'Friend'),items:[]});map.get(st.user_id).items.push(st)}return [...map.values()]}
-function renderStatusBar(){$('statusBar').innerHTML='';if(!statusGroups.length){$('statusBar').style.display='none';return}$('statusBar').style.display='flex';for(let group of statusGroups){let unseen=group.userId!==currentUser.id&&group.items.some(x=>!statusSeenIds.has(x.id));let b=document.createElement('button');b.type='button';b.className='statusBubble';b.innerHTML='<span class="statusRing '+(unseen?'unseen':'seen')+'"><span class="statusInitial">'+escapeText((group.name||'?')[0].toUpperCase())+'</span></span><small>'+escapeText(group.userId===currentUser.id?'My status':group.name)+'</small>';b.onclick=()=>openStatusViewer(group.userId);$('statusBar').append(b)}}
-function closeStatusViewer(){if(statusTimer){clearTimeout(statusTimer);statusTimer=null}$('statusViewer').classList.remove('open','paused');$('statusViewer').setAttribute('aria-hidden','true');statusPaused=false;statusRemaining=5000}
-async function openStatusViewer(userId){let idx=statusGroups.findIndex(g=>g.userId===userId);if(idx<0)return;statusGroupIndex=idx;let group=statusGroups[idx];let first=group.items.findIndex(x=>!statusSeenIds.has(x.id));statusItemIndex=first<0?0:first;$('statusViewer').classList.add('open');$('statusViewer').setAttribute('aria-hidden','false');await showCurrentStatus()}
-async function showCurrentStatus(){if(statusTimer){clearTimeout(statusTimer);statusTimer=null}let group=statusGroups[statusGroupIndex];if(!group||!group.items[statusItemIndex]){closeStatusViewer();return}let st=group.items[statusItemIndex];activeStatus=st;statusPaused=false;statusRemaining=5000;$('statusViewer').classList.remove('paused');$('statusViewerName').textContent=group.userId===currentUser.id?'My status':group.name;$('statusViewerTime').textContent=statusAge(st.created_at);$('statusViewerContent').textContent=st.content||'';let progress=$('statusProgress');progress.innerHTML='';group.items.forEach((item,i)=>{let bar=document.createElement('span');let fill=document.createElement('i');if(i<statusItemIndex)fill.style.width='100%';bar.append(fill);progress.append(bar)});let fill=progress.children[statusItemIndex]?.firstElementChild;if(fill){fill.style.transition='width 5s linear';requestAnimationFrame(()=>fill.style.width='100%')}if(group.userId!==currentUser.id){let viewed=await supabase.from('status_views').upsert({status_id:st.id,viewer_id:currentUser.id},{onConflict:'status_id,viewer_id'});if(viewed.error){console.warn('Status view could not be recorded:',viewed.error.message)}else statusSeenIds.add(st.id)}if(activeStatus!==st||!$('statusViewer').classList.contains('open'))return;renderStatusBar();statusStartedAt=Date.now();statusTimer=setTimeout(()=>advanceStatus(1),5000)}
-async function advanceStatus(direction){let group=statusGroups[statusGroupIndex];if(!group)return;let next=statusItemIndex+direction;if(next<0){statusItemIndex=0;await showCurrentStatus();return}if(next>=group.items.length){closeStatusViewer();return}statusItemIndex=next;await showCurrentStatus()}
-$('statusNext').onclick=()=>{if(!statusPaused)advanceStatus(1)};$('statusPrevious').onclick=()=>{if(!statusPaused)advanceStatus(-1)};$('statusViewerClose').onclick=closeStatusViewer;
-function pauseStatus(){if(statusPaused||!statusTimer)return;statusPaused=true;clearTimeout(statusTimer);statusTimer=null;statusRemaining=Math.max(0,statusRemaining-(Date.now()-statusStartedAt));let fill=$('statusProgress').children[statusItemIndex]?.firstElementChild;if(fill){fill.style.transition='none';fill.style.width=(100-statusRemaining/5000*100)+'%'}$('statusViewer').classList.add('paused')}
-function resumeStatus(){if(!statusPaused)return;statusPaused=false;$('statusViewer').classList.remove('paused');let fill=$('statusProgress').children[statusItemIndex]?.firstElementChild;if(fill){fill.style.transition='width '+statusRemaining+'ms linear';requestAnimationFrame(()=>fill.style.width='100%')}statusStartedAt=Date.now();statusTimer=setTimeout(()=>advanceStatus(1),statusRemaining)}
-$('statusViewer').addEventListener('touchstart',pauseStatus,{passive:true});$('statusViewer').addEventListener('touchend',resumeStatus,{passive:true});$('statusViewer').addEventListener('touchcancel',resumeStatus,{passive:true});$('statusViewer').addEventListener('mousedown',pauseStatus);$('statusViewer').addEventListener('mouseup',resumeStatus);$('statusViewer').addEventListener('mouseleave',resumeStatus);
-async function renderStatusCard(st,username,isMine){let card=document.createElement('article');card.className='statusCard';card.dataset.statusId=st.id;let metrics='';if(isMine){let [v,l]=await Promise.all([supabase.from('status_views').select('viewer_id,created_at').eq('status_id',st.id),supabase.from('status_likes').select('user_id').eq('status_id',st.id)]);if(v.error)throw v.error;if(l.error)throw l.error;let viewers=v.data||[],likes=l.data||[];let viewerNames={};let personIds=[...new Set([...viewers.map(x=>x.viewer_id),...likes.map(x=>x.user_id)])];if(personIds.length){let pr=await supabase.from('profiles').select('id,username').in('id',personIds);if(pr.error)throw pr.error;(pr.data||[]).forEach(p=>viewerNames[p.id]=p.username)}metrics='<div class="statusMeta">'+viewers.length+' views · '+likes.length+' likes</div>'+(viewers.length?'<div class="statusViewer"><b>Viewed by:</b> '+viewers.map(x=>escapeText(viewerNames[x.viewer_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No views yet</div>')+(likes.length?'<div class="statusViewer"><b>Liked by:</b> '+likes.map(x=>escapeText(viewerNames[x.user_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No likes yet</div>')}
-card.innerHTML='<div class="statusRow"><div class="avatar">'+escapeText((username||'?')[0].toUpperCase())+'</div><div style="flex:1"><b>'+escapeText(isMine?'You':username)+'</b><div class="statusMeta">'+statusAge(st.created_at)+' · disappears after 24 hours</div></div></div><div class="statusText">'+escapeText(st.content)+'</div>'+metrics+'<div class="statusActions"></div>';let statusIdentity=card.querySelector('.statusRow');statusIdentity.style.cursor=isMine?'default':'pointer';if(!isMine)statusIdentity.onclick=async()=>{let r=await supabase.from('profiles').select('id,username').eq('username',username).maybeSingle();if(r.data)openUserProfile(r.data)};
-let actions=card.querySelector('.statusActions');if(isMine){let del=document.createElement('button');del.className='smallBtn';del.textContent='Delete';del.onclick=()=>deleteStatus(st.id);actions.append(del);let save=document.createElement('button');save.className='smallBtn';save.textContent='Save';save.onclick=()=>saveStatus(st.id);actions.append(save)}else{let like=document.createElement('button');like.className='smallBtn';try{like.textContent=likeLabel(await getLikeState(st.id))}catch(e){console.warn('Like count unavailable:',e.message);like.textContent=statusLikedIds.has(st.id)?'♥ Liked':'♡ Like'}like.onclick=()=>likeStatus(st.id,like);actions.append(like);let hold=document.createElement('span');hold.className='statusMeta';hold.textContent='Touch and hold to hide';hold.style.margin='auto 0 auto auto';actions.append(hold);let timer;card.addEventListener('touchstart',()=>{timer=setTimeout(()=>hideStatus(st.id),650)},{passive:true});['touchend','touchmove','touchcancel'].forEach(ev=>card.addEventListener(ev,()=>clearTimeout(timer),{passive:true}));card.addEventListener('contextmenu',e=>{e.preventDefault();hideStatus(st.id)})} $('statusFeed').append(card)}
-$('statusForm').addEventListener('submit',async e=>{e.preventDefault();let content=$('statusContent').value.trim();if(!content)return;busy('postStatusButton',true,'Post status');try{let {error}=await supabase.from('statuses').insert({user_id:currentUser.id,content});if(error)throw error;$('statusContent').value='';say('statusMessage','Your status is live for 24 hours.','success');await loadStatusFeed()}catch(err){statusError('Could not post: '+err.message)}finally{busy('postStatusButton',false,'Post status')}});
-async function deleteStatus(id){if(!confirm('Delete this status?'))return;let {error}=await supabase.from('statuses').delete().eq('id',id).eq('user_id',currentUser.id);if(error){statusError(error.message);return}await loadStatusFeed()}
-async function saveStatus(id){let {error}=await supabase.from('status_saves').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});if(error){statusError(error.message);return}say('statusMessage','Saved to your status archive.','success')}
-async function getLikeState(id){let r=await supabase.from('status_likes').select('user_id',{count:'exact'}).eq('status_id',id);if(r.error)throw r.error;let rows=r.data||[];return {liked:rows.some(x=>x.user_id===currentUser.id),count:r.count??rows.length}}
-function likeLabel(state){return (state.liked?'♥ Liked':'♡ Like')+' · '+state.count}
-async function likeStatus(id,button){button.disabled=true;try{let {data:existing,error:check}=await supabase.from('status_likes').select('id').eq('status_id',id).eq('user_id',currentUser.id).maybeSingle();if(check)throw check;if(existing){let {error}=await supabase.from('status_likes').delete().eq('id',existing.id);if(error)throw error;statusLikedIds.delete(id)}else{let {error}=await supabase.from('status_likes').insert({status_id:id,user_id:currentUser.id});if(error)throw error;statusLikedIds.add(id)}button.textContent=likeLabel(await getLikeState(id))}catch(err){statusError(err.message)}finally{button.disabled=false}}
-async function hideStatus(id){let {error}=await supabase.from('status_hides').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});if(error){statusError(error.message);return}await loadStatusFeed()}
-$('savedStatusesButton').onclick=async()=>{try{$('statusFeed').style.display='none';$('savedStatusArea').style.display='block';$('savedStatusList').innerHTML='';let {data,error}=await supabase.from('status_saves').select('status_id,statuses(id,user_id,content,created_at)').eq('user_id',currentUser.id).order('created_at',{ascending:false});if(error)throw error;let saved=(data||[]).map(x=>x.statuses).filter(Boolean);if(!saved.length){$('savedStatusList').innerHTML='<div class="statusEmpty">No saved posts yet.</div>';return}for(let st of saved){let card=document.createElement('div');card.className='statusCard';card.innerHTML='<div class="statusMeta">Saved post · '+statusAge(st.created_at)+'</div><div class="statusText">'+escapeText(st.content)+'</div><button class="smallBtn">Remove from saved</button>';card.querySelector('button').onclick=async()=>{let r=await supabase.from('status_saves').delete().eq('user_id',currentUser.id).eq('status_id',st.id);if(r.error)statusError(r.error.message);else card.remove()};$('savedStatusList').append(card)}}catch(e){$('savedStatusList').textContent='Could not load saved posts: '+e.message}};
-function subscribeToStatuses(){if(statusSubscription)supabase.removeChannel(statusSubscription);statusSubscription=supabase.channel('guan-status-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'statuses'},async()=>{if($('statusScreen').classList.contains('open'))await loadStatusFeed()}).on('postgres_changes',{event:'*',schema:'public',table:'status_views'},async()=>{if($('statusScreen').classList.contains('open'))await loadStatusFeed()}).on('postgres_changes',{event:'*',schema:'public',table:'status_likes'},async()=>{if($('statusScreen').classList.contains('open'))await loadStatusFeed()}).subscribe()}
+function resetPhoto(){
+selectedPhoto=null;if(photoPreviewUrl){URL.revokeObjectURL(photoPreviewUrl);photoPreviewUrl=null}
+$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('cameraInput').value='';$('galleryInput').value='';$('photoCaption').value=''
+}
+function setComposerMode(mode){
+composerMode=mode;$('textComposer').style.display=mode==='text'?'block':'none';$('photoComposer').style.display=mode==='photo'?'block':'none';
+$('textModeButton').classList.toggle('active',mode==='text');$('photoModeButton').classList.toggle('active',mode==='photo');say('statusMessage','')
+}
+$('textModeButton').onclick=()=>setComposerMode('text');$('photoModeButton').onclick=()=>setComposerMode('photo');
+$('statusColors').querySelectorAll('.colorPick').forEach(b=>b.onclick=()=>{
+statusBackground=b.dataset.color;$('statusColors').querySelectorAll('.colorPick').forEach(x=>x.classList.toggle('selected',x===b));updateTextPreview()
+});
+function updateTextPreview(){
+let text=$('statusContent').value.trim();$('textStatusPreview').textContent=text||'Your status preview';$('textStatusPreview').style.background=statusBackground
+}
+$('statusContent').addEventListener('input',updateTextPreview);
+$('cameraButton').onclick=()=>$('cameraInput').click();$('galleryButton').onclick=()=>$('galleryInput').click();
+function choosePhoto(file){
+if(!file)return;if(!file.type.startsWith('image/')){statusError('Please select an image file.');return}
+if(file.size>12*1024*1024){statusError('Choose a photo smaller than 12 MB.');return}
+if(photoPreviewUrl)URL.revokeObjectURL(photoPreviewUrl);selectedPhoto=file;photoPreviewUrl=URL.createObjectURL(file);
+$('photoPreview').src=photoPreviewUrl;$('photoPreview').style.display='block';say('statusMessage','Photo ready to post.','success')
+}
+$('cameraInput').onchange=e=>choosePhoto(e.target.files?.[0]);$('galleryInput').onchange=e=>choosePhoto(e.target.files?.[0]);
+$('postTextStatusButton').onclick=async()=>{
+let text=$('statusContent').value.trim();if(!text){statusError('Write something before posting.');return}
+busy('postTextStatusButton',true,'Posting…');
+try{let content=encodeStatus({type:'text',text,background:statusBackground});let{error}=await supabase.from('statuses').insert({user_id:currentUser.id,content});if(error)throw error;
+$('statusContent').value='';updateTextPreview();say('statusMessage','Your text status is live for 24 hours.','success');await loadStatusFeed()
+}catch(e){statusError('Could not post: '+e.message)}finally{busy('postTextStatusButton',false,'Post text status')}
+};
+$('postPhotoStatusButton').onclick=async()=>{
+if(!selectedPhoto){statusError('Choose or take a photo first.');return}
+busy('postPhotoStatusButton',true,'Uploading photo…');let path=null;
+try{
+let ext=(selectedPhoto.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+let{error:uploadError}=await supabase.storage.from(BUCKET).upload(path,selectedPhoto,{contentType:selectedPhoto.type,upsert:false});
+if(uploadError)throw uploadError;
+let content=encodeStatus({type:'image',path,caption:$('photoCaption').value.trim()});
+let{error}=await supabase.from('statuses').insert({user_id:currentUser.id,content});
+if(error)throw error;
+resetPhoto();say('statusMessage','Your photo status is live for 24 hours.','success');await loadStatusFeed()
+}catch(e){if(path)await removeStatusImage(path);statusError('Could not post photo: '+e.message)}
+finally{busy('postPhotoStatusButton',false,'Post photo status')}
+};
+async function openStatus(){
+if(!currentUser)return;$('statusScreen').classList.add('open');$('savedStatusArea').style.display='none';$('statusFeed').style.display='block';$('statusBar').style.display='flex';
+$('statusContent').value='';updateTextPreview();resetPhoto();setComposerMode('text');say('statusMessage','');await loadStatusFeed()
+}
+$('closeStatus').onclick=()=>{$('statusScreen').classList.remove('open');closeStatusViewer();setNav('chats')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('statusViewer').classList.contains('open'))closeStatusViewer()});
+async function loadStatusFeed(){
+if(!currentUser)return;
+let{data:acceptedChats,error:chatErr}=await supabase.from('conversations').select('user_one,user_two').eq('request_status','accepted').or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);
+if(chatErr){$('statusFeed').innerHTML='<div class="statusEmpty">Could not load connections: '+escapeText(chatErr.message)+'</div>';return}
+let conversationFriends=(acceptedChats||[]).map(c=>c.user_one===currentUser.id?c.user_two:c.user_one);
+let friendIds=[...new Set([...contacts.map(c=>c.contact_id),...conversationFriends])],allowed=[currentUser.id,...friendIds];
+let cutoff=new Date(Date.now()-86400000).toISOString();
+try{
+let{data,error}=await supabase.from('statuses').select('id,user_id,content,created_at').in('user_id',allowed).gt('created_at',cutoff).order('created_at',{ascending:true});if(error)throw error;
+let rows=data||[],ids=[...new Set(rows.map(x=>x.user_id))],names={};
+if(ids.length){let pr=await supabase.from('profiles').select('id,username').in('id',ids);if(pr.error)throw pr.error;(pr.data||[]).forEach(x=>names[x.id]=x.username)}
+let hidden=await supabase.from('status_hides').select('status_id').eq('user_id',currentUser.id);if(hidden.error)throw hidden.error;
+let hiddenIds=new Set((hidden.data||[]).map(x=>x.status_id));rows=rows.filter(x=>x.user_id===currentUser.id||!hiddenIds.has(x.id));
+let seen=await supabase.from('status_views').select('status_id').eq('viewer_id',currentUser.id);statusSeenIds=new Set(seen.error?[]:(seen.data||[]).map(x=>x.status_id));
+let liked=await supabase.from('status_likes').select('status_id').eq('user_id',currentUser.id);statusLikedIds=new Set(liked.error?[]:(liked.data||[]).map(x=>x.status_id));
+statusRows=rows;statusNames=names;statusGroups=buildStatusGroups(rows,names);renderStatusBar();
+let mine=rows.filter(x=>x.user_id===currentUser.id),friends=rows.filter(x=>x.user_id!==currentUser.id);$('statusFeed').innerHTML='';
+if(!rows.length){$('statusFeed').innerHTML='<div class="statusEmpty">No recent statuses yet. Post yours or check back when your friends share updates.</div>';return}
+if(mine.length){let h=document.createElement('h3');h.textContent='My updates';$('statusFeed').append(h);for(let x of mine)await renderStatusCard(x,names[x.user_id]||'You',true)}
+if(friends.length){let h=document.createElement('h3');h.textContent='Friends';$('statusFeed').append(h);for(let x of friends)await renderStatusCard(x,names[x.user_id]||'Friend',false)}
+}catch(e){$('statusFeed').innerHTML='<div class="statusEmpty">Could not load statuses: '+escapeText(e.message)+'</div>'}
+}
+function buildStatusGroups(rows,names){
+let map=new Map();for(let st of rows){if(!map.has(st.user_id))map.set(st.user_id,{userId:st.user_id,name:names[st.user_id]||(st.user_id===currentUser.id?'You':'Friend'),items:[]});map.get(st.user_id).items.push(st)}
+return[...map.values()]
+}
+function renderStatusBar(){
+$('statusBar').innerHTML='';if(!statusGroups.length){$('statusBar').style.display='none';return}$('statusBar').style.display='flex';
+for(let group of statusGroups){let unseen=group.userId!==currentUser.id&&group.items.some(x=>!statusSeenIds.has(x.id));let b=document.createElement('button');b.className='statusBubble';
+b.innerHTML='<span class="statusRing '+(unseen?'unseen':'seen')+'"><span class="statusInitial">'+escapeText((group.name||'?')[0].toUpperCase())+'</span></span><small>'+escapeText(group.userId===currentUser.id?'My status':group.name)+'</small>';
+b.onclick=()=>openStatusViewer(group.userId);$('statusBar').append(b)}
+}
+async function renderStatusCard(st,username,isMine){
+let card=document.createElement('article');card.className='statusCard';card.dataset.statusId=st.id;
+let data=parseStatus(st),body='';
+if(data.type==='image'){
+let img=document.createElement('img');img.className='statusImage';img.alt='Status photo';try{img.src=await getStatusImage(data.path)}catch(e){img.alt='Photo unavailable';img.src=''}
+card.append(img);if(data.caption){let cap=document.createElement('div');cap.className='statusText';cap.textContent=data.caption;card.append(cap)}
+}else{
+let t=document.createElement('div');t.className='textStatusPreview';t.style.minHeight='120px';t.style.background=data.background||'#273c73';t.textContent=data.text||'';card.append(t)
+}
+let head=document.createElement('div');head.className='statusRow';
+let av=document.createElement('div');av.className='avatar';av.textContent=(username||'?')[0].toUpperCase();
+let details=document.createElement('div');details.style.flex='1';details.innerHTML='<b>'+escapeText(isMine?'You':username)+'</b><div class="statusMeta">'+statusAge(st.created_at)+' · disappears after 24 hours</div>';
+head.append(av,details);card.prepend(head);
+let metrics=document.createElement('div');
+if(isMine){
+let[v,l]=await Promise.all([supabase.from('status_views').select('viewer_id,created_at').eq('status_id',st.id),supabase.from('status_likes').select('user_id').eq('status_id',st.id)]);
+if(v.error)throw v.error;if(l.error)throw l.error;
+let viewers=v.data||[],likes=l.data||[],personIds=[...new Set([...viewers.map(x=>x.viewer_id),...likes.map(x=>x.user_id)])],viewerNames={};
+if(personIds.length){let pr=await supabase.from('profiles').select('id,username').in('id',personIds);if(pr.error)throw pr.error;(pr.data||[]).forEach(p=>viewerNames[p.id]=p.username)}
+metrics.innerHTML='<div class="statusMeta">'+viewers.length+' views · '+likes.length+' likes</div>'+
+(viewers.length?'<div class="statusViewer"><b>Viewed by:</b> '+viewers.map(x=>escapeText(viewerNames[x.viewer_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No views yet</div>')+
+(likes.length?'<div class="statusViewer"><b>Liked by:</b> '+likes.map(x=>escapeText(viewerNames[x.user_id]||'User')).join(', ')+'</div>':'<div class="statusViewer">No likes yet</div>');
+}
+card.append(metrics);let actions=document.createElement('div');actions.className='statusActions';card.append(actions);
+if(isMine){
+let del=document.createElement('button');del.className='smallBtn';del.textContent='Delete';del.onclick=()=>deleteStatus(st.id);actions.append(del);
+let save=document.createElement('button');save.className='smallBtn';save.textContent='Save';save.onclick=()=>saveStatus(st.id);actions.append(save)
+}else{
+let like=document.createElement('button');like.className='smallBtn';try{like.textContent=likeLabel(await getLikeState(st.id))}catch{like.textContent='♡ Like'}
+like.onclick=()=>likeStatus(st.id,like);actions.append(like);
+let hold=document.createElement('span');hold.className='statusMeta';hold.textContent='Touch and hold to hide';hold.style.margin='auto 0 auto auto';actions.append(hold);
+let timer;card.addEventListener('touchstart',()=>{timer=setTimeout(()=>hideStatus(st.id),650)},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(ev=>card.addEventListener(ev,()=>clearTimeout(timer),{passive:true}));
+card.addEventListener('contextmenu',e=>{e.preventDefault();hideStatus(st.id)})
+}
+$('statusFeed').append(card)
+}
+function updateTextPreview(){
+let text=$('statusContent').value.trim();$('textStatusPreview').textContent=text||'Your status preview';$('textStatusPreview').style.background=statusBackground
+}
+async function openStatusViewer(userId){
+let idx=statusGroups.findIndex(g=>g.userId===userId);if(idx<0)return;statusGroupIndex=idx;let group=statusGroups[idx];
+let first=group.items.findIndex(x=>!statusSeenIds.has(x.id));statusItemIndex=first<0?0:first;
+$('statusViewer').classList.add('open');$('statusViewer').setAttribute('aria-hidden','false');await showCurrentStatus()
+}
+function closeStatusViewer(){
+if(statusTimer){clearTimeout(statusTimer);statusTimer=null}
+$('statusViewer').classList.remove('open','paused');$('statusViewer').setAttribute('aria-hidden','true');statusPaused=false;statusRemaining=5000;activeStatus=null
+}
+async function showCurrentStatus(){
+if(statusTimer){clearTimeout(statusTimer);statusTimer=null}
+let group=statusGroups[statusGroupIndex],st=group?.items[statusItemIndex];if(!st){closeStatusViewer();return}
+activeStatus=st;statusPaused=false;statusRemaining=5000;$('statusViewer').classList.remove('paused');
+$('statusViewerName').textContent=group.userId===currentUser.id?'My status':group.name;$('statusViewerTime').textContent=statusAge(st.created_at);
+let content=$('statusViewerContent');content.innerHTML='';let data=parseStatus(st);
+if(data.type==='image'){
+content.style.background='#090710';let img=document.createElement('img');img.alt='Status photo';try{img.src=await getStatusImage(data.path)}catch(e){img.alt='Photo could not be loaded'}content.append(img);
+if(data.caption){let cap=document.createElement('div');cap.style.fontSize='16px';cap.textContent=data.caption;content.append(cap)}
+}else{content.style.background=data.background||'#273c73';content.style.borderRadius='18px';content.style.padding='28px';content.textContent=data.text||''}
+let progress=$('statusProgress');progress.innerHTML='';
+group.items.forEach((item,i)=>{let bar=document.createElement('span'),fill=document.createElement('i');if(i<statusItemIndex)fill.style.width='100%';bar.append(fill);progress.append(bar)});
+let fill=progress.children[statusItemIndex]?.firstElementChild;if(fill){fill.style.transition='width 5s linear';requestAnimationFrame(()=>fill.style.width='100%')}
+if(group.userId!==currentUser.id){
+let viewed=await supabase.from('status_views').upsert({status_id:st.id,viewer_id:currentUser.id},{onConflict:'status_id,viewer_id'});
+if(viewed.error)console.warn('Status view could not be recorded:',viewed.error.message);else statusSeenIds.add(st.id)
+}
+if(activeStatus!==st||!$('statusViewer').classList.contains('open'))return;
+renderStatusBar();statusStartedAt=Date.now();statusTimer=setTimeout(()=>advanceStatus(1),5000)
+}
+async function advanceStatus(direction){
+let group=statusGroups[statusGroupIndex];if(!group)return;let next=statusItemIndex+direction;
+if(next<0){statusItemIndex=0;await showCurrentStatus();return}
+if(next>=group.items.length){closeStatusViewer();return}
+statusItemIndex=next;await showCurrentStatus()
+}
+$('statusNext').onclick=()=>{if(!statusPaused)advanceStatus(1)};
+$('statusPrevious').onclick=()=>{if(!statusPaused)advanceStatus(-1)};
+$('statusViewerClose').onclick=closeStatusViewer;
+function pauseStatus(){
+if(statusPaused||!statusTimer)return;statusPaused=true;clearTimeout(statusTimer);statusTimer=null;
+statusRemaining=Math.max(0,statusRemaining-(Date.now()-statusStartedAt));let fill=$('statusProgress').children[statusItemIndex]?.firstElementChild;
+if(fill){fill.style.transition='none';fill.style.width=(100-statusRemaining/5000*100)+'%'}$('statusViewer').classList.add('paused')
+}
+function resumeStatus(){
+if(!statusPaused)return;statusPaused=false;$('statusViewer').classList.remove('paused');let fill=$('statusProgress').children[statusItemIndex]?.firstElementChild;
+if(fill){fill.style.transition='width '+statusRemaining+'ms linear';requestAnimationFrame(()=>fill.style.width='100%')}
+statusStartedAt=Date.now();statusTimer=setTimeout(()=>advanceStatus(1),statusRemaining)
+}
+$('statusViewer').addEventListener('touchstart',pauseStatus,{passive:true});
+$('statusViewer').addEventListener('touchend',resumeStatus,{passive:true});
+$('statusViewer').addEventListener('touchcancel',resumeStatus,{passive:true});
+$('statusViewer').addEventListener('mousedown',pauseStatus);$('statusViewer').addEventListener('mouseup',resumeStatus);$('statusViewer').addEventListener('mouseleave',resumeStatus);
 
-function updateNav(){$('bottomNav').classList.toggle('show',$('homePage').classList.contains('active')&&!$('chatScreen').classList.contains('open'))}
-function setNav(tab){document.querySelectorAll('.navTab').forEach(b=>{let on=b.dataset.tab===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-function closeNavPanels(){$('statusScreen').classList.remove('open');closeStatusViewer();$('addPanel').style.display='none';$('accountPanel').style.display='none'}
+async function deleteStatus(id){
+if(!confirm('Delete this status?'))return;let st=statusRows.find(x=>x.id===id),data=st?parseStatus(st):null;
+let{error}=await supabase.from('statuses').delete().eq('id',id).eq('user_id',currentUser.id);
+if(error){statusError(error.message);return}
+if(data?.type==='image')await removeStatusImage(data.path);await loadStatusFeed()
+}
+async function saveStatus(id){
+let{error}=await supabase.from('status_saves').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});
+if(error){statusError(error.message);return}say('statusMessage','Saved to your status archive.','success')
+}
+async function getLikeState(id){
+let r=await supabase.from('status_likes').select('user_id',{count:'exact'}).eq('status_id',id);if(r.error)throw r.error;
+let rows=r.data||[];return{liked:rows.some(x=>x.user_id===currentUser.id),count:r.count??rows.length}
+}
+function likeLabel(state){return(state.liked?'♥ Liked':'♡ Like')+' · '+state.count}
+async function likeStatus(id,button){
+button.disabled=true;
+try{let{data:existing,error:check}=await supabase.from('status_likes').select('id').eq('status_id',id).eq('user_id',currentUser.id).maybeSingle();if(check)throw check;
+if(existing){let{error}=await supabase.from('status_likes').delete().eq('id',existing.id);if(error)throw error;statusLikedIds.delete(id)}
+else{let{error}=await supabase.from('status_likes').insert({status_id:id,user_id:currentUser.id});if(error)throw error;statusLikedIds.add(id)}
+button.textContent=likeLabel(await getLikeState(id))
+}catch(err){statusError(err.message)}finally{button.disabled=false}
+}
+async function hideStatus(id){
+let{error}=await supabase.from('status_hides').upsert({user_id:currentUser.id,status_id:id},{onConflict:'user_id,status_id'});if(error){statusError(error.message);return}await loadStatusFeed()
+}
+$('savedStatusesButton').onclick=async()=>{
+try{
+$('statusFeed').style.display='none';$('savedStatusArea').style.display='block';$('savedStatusList').innerHTML='';
+let{data,error}=await supabase.from('status_saves').select('status_id,statuses(id,user_id,content,created_at)').eq('user_id',currentUser.id).order('created_at',{ascending:false});if(error)throw error;
+let saved=(data||[]).map(x=>x.statuses).filter(Boolean);if(!saved.length){$('savedStatusList').innerHTML='<div class="statusEmpty">No saved posts yet.</div>';return}
+for(let st of saved){
+let card=document.createElement('div');card.className='statusCard';let d=parseStatus(st);
+let title=document.createElement('div');title.className='statusMeta';title.textContent='Saved post · '+statusAge(st.created_at);card.append(title);
+if(d.type==='image'){let img=document.createElement('img');img.className='statusImage';img.alt='Saved status photo';try{img.src=await getStatusImage(d.path)}catch{}card.append(img);if(d.caption){let cap=document.createElement('div');cap.className='statusText';cap.textContent=d.caption;card.append(cap)}}
+else{let t=document.createElement('div');t.className='textStatusPreview';t.style.background=d.background||'#273c73';t.textContent=d.text||'';card.append(t)}
+let remove=document.createElement('button');remove.className='smallBtn';remove.textContent='Remove from saved';remove.onclick=async()=>{let r=await supabase.from('status_saves').delete().eq('user_id',currentUser.id).eq('status_id',st.id);if(r.error)statusError(r.error.message);else card.remove()};card.append(remove);$('savedStatusList').append(card)
+}
+}catch(e){$('savedStatusList').textContent='Could not load saved posts: '+e.message}
+};
+function subscribeToStatuses(){
+if(statusSubscription)supabase.removeChannel(statusSubscription);
+statusSubscription=supabase.channel('guan-status-'+currentUser.id)
+.on('postgres_changes',{event:'*',schema:'public',table:'statuses'},async()=>{if($('statusScreen').classList.contains('open'))await loadStatusFeed()})
+.on('postgres_changes',{event:'*',schema:'public',table:'status_views'},async()=>{if($('statusScreen').classList.contains('open'))await loadStatusFeed()})
+.on('postgres_changes',{event:'*',schema:'public',table:'status_likes'},async()=>{if($('statusScreen').classList.contains('open'))await loadStatusFeed()}).subscribe()
+}
+function updateNav(){
+$('bottomNav').classList.toggle('show',$('homePage').classList.contains('active')&&!$('chatScreen').classList.contains('open'))
+}
+function setNav(tab){
+document.querySelectorAll('.navTab').forEach(b=>{let on=b.dataset.tab===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+}
+function closeNavPanels(){
+$('statusScreen').classList.remove('open');closeStatusViewer();$('addPanel').style.display='none';$('accountPanel').style.display='none'
+}
 $('navChats').onclick=()=>{closeNavPanels();setNav('chats');window.scrollTo({top:0,behavior:'smooth'})};
 $('navStatus').onclick=()=>{closeNavPanels();setNav('status');openStatus()};
 $('navConnect').onclick=()=>{closeNavPanels();setNav('connect');$('addPanel').style.display='block';$('addPanel').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('contactUsername').focus(),150)};
 $('navSettings').onclick=()=>{closeNavPanels();setNav('settings');$('accountPanel').style.display='block';$('accountPanel').scrollIntoView({behavior:'smooth',block:'nearest'})};
-
-document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)updateMyLastSeen()});window.addEventListener('pagehide',()=>{if(currentUser)updateMyLastSeen()});
-$('logoutButton').onclick=async()=>{if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}await updateMyLastSeen();for(let ch of [presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;await supabase.auth.signOut();currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();setNav('chats');go('welcome')};
-async function startApp(){try{let {data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}}
-supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}});startApp();
+document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)updateMyLastSeen()});
+window.addEventListener('pagehide',()=>{if(currentUser)updateMyLastSeen()});
+$('logoutButton').onclick=async()=>{
+if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}await updateMyLastSeen();
+for(let ch of[presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);
+presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;
+await supabase.auth.signOut();currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;
+$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();setNav('chats');go('welcome')
+};
+async function startApp(){
+try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}
+}
+supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}});
+startApp();
 </script>
 </body>
 </html>
