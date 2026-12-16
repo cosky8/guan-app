@@ -63,10 +63,10 @@ jobs:
           const adaptive = 'android/app/src/main/res/mipmap-anydpi-v26';
           await mkdir(adaptive,{recursive:true});
           const fs = await import('node:fs/promises');
-          await fs.writeFile(`${adaptive}/ic_launcher.xml`, '<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/guan_icon_background"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>');
-          await fs.writeFile(`${adaptive}/ic_launcher_round.xml`, '<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/guan_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_round"/></adaptive-icon>');
+          await fs.writeFile(`${adaptive}/ic_launcher.xml`, '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/guan_icon_background"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>');
+          await fs.writeFile(`${adaptive}/ic_launcher_round.xml`, '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/guan_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_round"/></adaptive-icon>');
           const colors = 'android/app/src/main/res/values/guan_icon_colors.xml';
-          await fs.writeFile(colors, '<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="guan_icon_background">#180B2C</color></resources>');
+          await fs.writeFile(colors, '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="guan_icon_background">#180B2C</color></resources>');
           NODE
       - name: Sync GUAN into Android
         run: npx cap sync android
