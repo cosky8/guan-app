@@ -357,6 +357,13 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 #statusScreen>.statusComposerLauncher{margin:0 0 14px!important}
 #statusScreen>.section{margin:0 0 7px!important}
 
+/* Status screen order: GUAN logo, title, share action, then status list */
+#statusScreen{display:flex;flex-direction:column;align-items:stretch}
+#statusScreen>.homeLogo{order:0;margin:0 0 12px!important}
+#statusScreen>.statusTop{order:1}
+#statusScreen>#statusComposerLauncher{order:2}
+#statusScreen>.section{order:3}
+#statusScreen>#statusBar{order:4}
 </style>
 </head>
 <body>
@@ -406,6 +413,7 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 <button class="navTab" id="navSettings" data-tab="settings"><span class="navIcon">⚙</span>Settings</button>
 </nav>
 <div id="statusScreen" class="statusScreen">
+<div class="homeLogo" aria-label="GUAN">GUAN</div>
 <div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2></div>
 <div class="statusComposerLauncher" id="statusComposerLauncher"><span>Share a status update</span><button class="penButton" id="openStatusComposer" aria-label="Write a status">✎</button></div>
 <div class="section">Status updates</div><div id="statusBar" class="statusBar"></div>
