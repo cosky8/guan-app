@@ -433,7 +433,115 @@ function attachMessageHold(b,m){let timer=null,startX=0,startY=0,wasSelecting=fa
 $('chatSearch').addEventListener('input',renderInbox);
 function subscribeToInboxChanges(){if(inboxSubscription)supabase.removeChannel(inboxSubscription);inboxSubscription=supabase.channel('guan-inbox-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{const m=payload.new;if(m.sender_id!==currentUser.id&&settingsPrefs().messageNotifications&&typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('New GUAN message',{body:'You have received a new message.',icon:'/favicon.ico'})}catch(e){}}const item=inbox.find(x=>x.conversationId===m.conversation_id);if(item){item.latest=m;item.unread=m.sender_id===currentUser.id?item.unread:(item.unread||0)+1;inbox.sort((a,b)=>ms(b.latest?.created_at)-ms(a.latest?.created_at));renderInbox()}if(activeConversation===m.conversation_id){addMessageBubble(m);if(m.sender_id!==currentUser.id){markRead(m.conversation_id,m.created_at).catch(e=>console.warn('Read receipt:',e));refreshMessageStatuses()}}loadInbox()}).subscribe()}
 function subscribeToReadChanges(){if(readSubscription)supabase.removeChannel(readSubscription);readSubscription=supabase.channel('guan-read-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'conversation_reads'},async()=>{await loadInbox();await refreshMessageStatuses()}).subscribe()}
-let contactSearchTimer=null,contactSearchRun=0;$('contactUsername').addEventListener('input',()=>{clearTimeout(contactSearchTimer);const query=$('contactUsername').value.trim();const box=$('contactSearchResults');box.innerHTML='';if(query.length<2)return;const run=++contactSearchRun;const loading=document.createElement('div');loading.className='contactSearchHint';loading.textContent='Searching…';box.append(loading);contactSearchTimer=setTimeout(async()=>{try{const{data,error}=await supabase.from('profiles').select('id,username,avatar_path').ilike('username',query.replace(/[%_\\]/g,'\\$('addContactForm').addEventListener('submit',async e=>{e.preventDefault();let username=$('contactUsername').value.trim();say('contactMessage','');if(!validUsername(username)){say('contactMessage','Enter a valid username.','error');return}busy('findButton',true,'Find account');try{let{data:p,error}=await supabase.from('profiles').select('id,username').ilike('username',username.replace(/_/g,'\\_')).maybeSingle();if(error)throw error;if(!p){say('contactMessage','No GUAN account found with that username.','error');return}if(p.id===currentUser.id){say('contactMessage',"You can't add your own account.",'error');return}let{error:ae}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:p.id});if(ae){if(ae.code==='23505'){say('contactMessage','This person is already in your contacts.','error');return}throw ae}say('contactMessage','Contact added successfully.','success');$('contactUsername').value='';await loadContacts();renderInbox()}catch(err){say('contactMessage',err.message,'error')}finally{busy('findButton',false,'Find account')}});')+'%').neq('id',currentUser.id).order('username').limit(8);if(run!==contactSearchRun)return;if(error)throw error;box.innerHTML='';const people=data||[];if(!people.length){const empty=document.createElement('div');empty.className='contactSearchHint';empty.textContent='No users found.';box.append(empty);return}people.forEach(person=>{const item=document.createElement('button');item.type='button';item.className='contactSearchResult';const avatar=document.createElement('span');avatar.className='contactSearchAvatar';avatar.textContent=(person.username||'?')[0].toUpperCase();const name=document.createElement('span');name.className='contactSearchName';name.textContent='@'+person.username;item.append(avatar,name);item.onclick=async()=>{item.disabled=true;try{const already=contacts.some(c=>c.contact_id===person.id);if(!already){const{error:addError}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:person.id});if(addError&&addError.code!=='23505')throw addError;await loadContacts()}box.innerHTML='';$('contactUsername').value='';$('addUserPanel').style.display='none';$('chatListArea').style.display='block';setNav('chats');await openChat(person)}catch(err){item.disabled=false;box.innerHTML='';const error=document.createElement('div');error.className='contactSearchHint';error.textContent='Could not open this user: '+err.message;box.append(error)}};box.append(item)})}catch(err){if(run!==contactSearchRun)return;box.innerHTML='';const error=document.createElement('div');error.className='contactSearchHint';error.textContent='Search failed. Please try again.';box.append(error);console.warn('GUAN user search:',err.message)}},250)});
+let contactSearchTimer=null,contactSearchRun=0;
+$('contactUsername').addEventListener('input',()=>{
+  clearTimeout(contactSearchTimer);
+  const query=$('contactUsername').value.trim();
+  const box=$('contactSearchResults');
+  box.innerHTML='';
+  if(query.length<2)return;
+  const run=++contactSearchRun;
+  const loading=document.createElement('div');
+  loading.className='contactSearchHint';
+  loading.textContent='Searching…';
+  box.append(loading);
+  contactSearchTimer=setTimeout(async()=>{
+    try{
+      const{data,error}=await supabase.from('profiles').select('id,username,avatar_path').ilike('username','%'+query+'%').neq('id',currentUser.id).order('username').limit(8);
+      if(run!==contactSearchRun)return;
+      if(error)throw error;
+      box.innerHTML='';
+      const people=data||[];
+      if(!people.length){
+        const empty=document.createElement('div');
+        empty.className='contactSearchHint';
+        empty.textContent='No users found.';
+        box.append(empty);
+        return;
+      }
+      people.forEach(person=>{
+        const item=document.createElement('button');
+        item.type='button';
+        item.className='contactSearchResult';
+        const avatar=document.createElement('span');
+        avatar.className='contactSearchAvatar';
+        avatar.textContent=(person.username||'?')[0].toUpperCase();
+        const name=document.createElement('span');
+        name.className='contactSearchName';
+        name.textContent='@'+person.username;
+        item.append(avatar,name);
+        item.onclick=async()=>{
+          item.disabled=true;
+          try{
+            const already=contacts.some(c=>c.contact_id===person.id);
+            if(!already){
+              const{error:addError}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:person.id});
+              if(addError&&addError.code!=='23505')throw addError;
+              await loadContacts();
+            }
+            box.innerHTML='';
+            $('contactUsername').value='';
+            $('addUserPanel').style.display='none';
+            $('chatListArea').style.display='block';
+            setNav('chats');
+            await openChat(person);
+          }catch(err){
+            item.disabled=false;
+            box.innerHTML='';
+            const error=document.createElement('div');
+            error.className='contactSearchHint';
+            error.textContent='Could not open this user: '+err.message;
+            box.append(error);
+          }
+        };
+        box.append(item);
+      });
+    }catch(err){
+      if(run!==contactSearchRun)return;
+      box.innerHTML='';
+      const error=document.createElement('div');
+      error.className='contactSearchHint';
+      error.textContent='Search failed. Please try again.';
+      box.append(error);
+      console.warn('GUAN user search:',err.message);
+    }
+  },250);
+});
+if($('addContactForm')){
+  $('addContactForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const username=$('contactUsername').value.trim();
+    say('contactMessage','');
+    if(!validUsername(username)){
+      say('contactMessage','Enter a valid username.','error');
+      return;
+    }
+    busy('findButton',true,'Find account');
+    try{
+      const{data:person,error}=await supabase.from('profiles').select('id,username').eq('username',username).maybeSingle();
+      if(error)throw error;
+      if(!person){
+        say('contactMessage','No GUAN account found with that username.','error');
+        return;
+      }
+      if(person.id===currentUser.id){
+        say('contactMessage',"You can't add your own account.",'error');
+        return;
+      }
+      const{error:addError}=await supabase.from('contacts').insert({user_id:currentUser.id,contact_id:person.id});
+      if(addError&&addError.code!=='23505')throw addError;
+      say('contactMessage','Contact added successfully.','success');
+      $('contactUsername').value='';
+      $('contactSearchResults').innerHTML='';
+      await loadContacts();
+      renderInbox();
+    }catch(err){
+      say('contactMessage',err.message,'error');
+    }finally{
+      busy('findButton',false,'Find account');
+    }
+  });
+}
 async function openChat(person,existingId=null){if(!person||!currentUser)return;activePerson=person;$('chatName').textContent=getNickname(person.id)||person.username;$('chatUsername').textContent=person.username;$('chatAvatar').textContent=(person.username||'?')[0].toUpperCase();paintAvatar($('chatAvatar'),person);$('chatMessages').innerHTML='';say('chatError','');$('chatScreen').classList.add('open');updateNav();refreshChatLastSeen();if(chatLastSeenTimer)clearInterval(chatLastSeenTimer);chatLastSeenTimer=setInterval(refreshChatLastSeen,30000);try{if(existingId)activeConversation=existingId;else{let first=currentUser.id<person.id?currentUser.id:person.id,second=currentUser.id<person.id?person.id:currentUser.id;let r=await supabase.from('conversations').select('id').eq('user_one',first).eq('user_two',second).maybeSingle();if(r.error)throw r.error;let c=r.data;if(!c){let made=await supabase.from('conversations').insert({user_one:first,user_two:second}).select('id').single();if(made.error)throw made.error;c=made.data}activeConversation=c.id}await loadMessages();subscribeToMessages()}catch(err){say('chatError','Could not open conversation: '+err.message,'error')}}
 async function loadMessages(){let{data,error}=await supabase.from('messages').select('id,sender_id,content,created_at').eq('conversation_id',activeConversation).order('created_at',{ascending:true});if(error)throw error;let hidden=await supabase.from('message_hidden_for').select('message_id').eq('user_id',currentUser.id);if(hidden.error)throw new Error('Message hiding is not set up yet. Run the GUAN message deletion SQL setup. '+hidden.error.message);hiddenMessageIds=new Set((hidden.data||[]).map(x=>x.message_id));$('chatMessages').innerHTML='';let cleared=activePerson&&readSet('cleared').has(activePerson.id);(data||[]).filter(m=>!hiddenMessageIds.has(m.id)).filter(m=>!cleared||m.sender_id===currentUser.id&&false).forEach(addMessageBubble);let incoming=(data||[]).filter(m=>m.sender_id!==currentUser.id);if(incoming.length)await markRead(activeConversation,incoming[incoming.length-1].created_at);await refreshMessageStatuses();scrollMessages()}
 function addMessageBubble(m){if($('chatMessages').querySelector('[data-message-id="'+m.id+'"]'))return;let b=document.createElement('div');b.className='bubble '+(m.sender_id===currentUser.id?'mine':'');b.dataset.messageId=m.id;attachMessageHold(b,m);let t=document.createElement('div');t.className='time';t.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(typeof m.content==='string'&&m.content.startsWith(STATUS_REPLY_PREFIX)){let d;try{d=JSON.parse(m.content.slice(STATUS_REPLY_PREFIX.length))}catch{}if(d?.statusId){let card=document.createElement('div');card.style.cssText='padding:10px;border-radius:13px;background:#08071055;border:1px solid #ffffff35;margin-bottom:7px';let label=document.createElement('div');label.textContent='↩ Replied to your status';label.style.cssText='font-size:12px;font-weight:bold;color:#d8c9ff;margin-bottom:6px';let excerpt=document.createElement('div');excerpt.textContent=d.statusPreview||'Status update';excerpt.style.cssText='font-size:12px;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';let reply=document.createElement('div');reply.textContent=d.reply||'';reply.style.marginTop='8px';let view=document.createElement('button');view.type='button';view.textContent='View original status';view.style.cssText='margin-top:9px;padding:7px 10px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff18;color:#fff;font-size:12px';view.onclick=()=>openStatusById(d.statusId);card.append(label,excerpt);contentAppend(card,reply,view);b.append(card,t);$('chatMessages').append(b);scrollMessages();return}}let content=document.createElement('div');if(typeof m.content==='string'&&m.content.startsWith(CHAT_MEDIA_PREFIX)){content.className='mediaMessage';let meta;try{meta=JSON.parse(m.content.slice(CHAT_MEDIA_PREFIX.length))}catch{}if(meta?.path){let link=document.createElement('a');link.textContent=meta.name||'Shared file';link.href='#';link.onclick=async e=>{e.preventDefault();try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;window.open(data.signedUrl,'_blank','noopener')}catch(err){say('chatError','Could not open file: '+err.message,'error')}};if(meta.type?.startsWith('image/')){b.classList.add('mediaOnly');const img=document.createElement('img');img.alt=meta.name||'Shared photo';link.textContent='Open photo';content.append(img);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;img.src=data.signedUrl;img.onclick=()=>window.open(data.signedUrl,'_blank','noopener')}catch(err){img.alt='Photo unavailable'}})()}else if(meta.type?.startsWith('video/')){b.classList.add('mediaOnly');const video=document.createElement('video');video.controls=true;video.playsInline=true;content.append(video);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;video.src=data.signedUrl}catch(err){video.poster=''}})()}else if(meta.type?.startsWith('audio/')){const isVoice=meta.name==='Voice note';if(isVoice){content.classList.add('voiceBubble');let label=document.createElement('div');label.className='voiceBubbleLabel';label.textContent='✦ Voice note'+(meta.duration?' · '+meta.duration:'');const audio=document.createElement('audio');audio.controls=true;audio.controlsList='nodownload';audio.setAttribute('controlsList','nodownload');audio.preload='metadata';content.append(label,audio);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;audio.src=data.signedUrl}catch(err){label.textContent='Voice note unavailable'}})();b.append(content,t);$('chatMessages').append(b);scrollMessages();return}else{const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';content.append(audio);(async()=>{try{const{data,error}=await supabase.storage.from(CHAT_MEDIA_BUCKET).createSignedUrl(meta.path,3600);if(error)throw error;audio.src=data.signedUrl}catch(err){audio.title='Audio unavailable'}})()}}if(!meta.type?.startsWith('image/'))content.append(link);if(meta.duration&&!meta.type?.startsWith('audio/')) {let duration=document.createElement('small');duration.textContent='Voice note · '+meta.duration;content.append(duration)}}else content.textContent='This attachment could not be displayed.'}else content.textContent=m.content;b.append(content,t);$('chatMessages').append(b);scrollMessages()}
