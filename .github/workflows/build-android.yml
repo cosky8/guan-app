@@ -100,17 +100,32 @@ jobs:
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
           marker = "<application"
-          permissions = """    <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-              <uses-permission android:name="android.permission.VIBRATE" />
-          """
+          permissions = [
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+              "android.permission.CAMERA",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.VIBRATE",
+              "android.permission.WAKE_LOCK",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.USE_FULL_SCREEN_INTENT",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+              "android.permission.FOREGROUND_SERVICE_CAMERA",
+          ]
           if marker not in s:
               raise SystemExit("Android manifest application tag not found")
-          if "android.permission.RECORD_AUDIO" not in s:
-              s = s.replace(marker, permissions + "\n    " + marker, 1)
+          existing = set()
+          for permission in permissions:
+              if f'android:name="{permission}"' not in s:
+                  existing.add(permission)
+          if existing:
+              block = "\\n".join(
+                  f'    <uses-permission android:name="{permission}" />'
+                  for permission in permissions if permission in existing
+              )
+              s = s.replace(marker, block + "\\n    " + marker, 1)
           p.write_text(s)
           PY
 
