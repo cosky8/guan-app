@@ -95,6 +95,14 @@ a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-to
 .bottomNav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:520px;margin:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);gap:6px;background:#171628ed;border:1px solid #ffffff25;border-radius:22px 22px 0 0;backdrop-filter:blur(20px)}
 .bottomNav.show{display:grid}.navTab{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:54px;padding:6px 2px;border:1px solid transparent;border-radius:15px;background:transparent;color:#a79dbf;font-size:11px;font-weight:bold}
 .navIcon{font-size:21px}.navTab.active{color:white;border-color:#a5bcff55;background:#687ff044}
+.statusComposerLauncher{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:4px 0 22px;border:1px solid #ffffff20;border-radius:17px;background:#ffffff0c}
+.statusComposerLauncher span{font-size:13px;color:#c5b6d8}
+.penButton{width:44px;height:44px;border:1px solid #ffffff30;border-radius:14px;background:linear-gradient(135deg,#536fc9,#8248c4);font-size:22px}
+.statusComposerCard{display:none}
+.statusComposerCard.open{display:block}
+.composerHeading{display:flex;align-items:center;justify-content:space-between}
+.composerHeading h3{margin:0}
+.closeComposer{width:35px;height:35px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff12;font-size:19px}
 @media(prefers-reduced-motion:no-preference){button,.contact,.bubble{transition:transform .15s ease}.smallBtn:active,.navTab:active{transform:scale(.97)}}
 </style>
 </head>
@@ -125,8 +133,14 @@ a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-to
 
 <div id="statusScreen" class="statusScreen">
 <div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2><button class="smallBtn" id="savedStatusesButton">Saved</button></div>
-<div class="statusCard">
-<h3>Your status</h3>
+
+<div class="statusComposerLauncher" id="statusComposerLauncher">
+<span>Share a status update</span>
+<button class="penButton" id="openStatusComposer" aria-label="Write a status">✎</button>
+</div>
+
+<div class="statusCard statusComposerCard" id="statusComposerCard">
+<div class="composerHeading"><h3>Your status</h3><button class="closeComposer" id="closeStatusComposer" aria-label="Close composer">×</button></div>
 <div class="statusComposerTabs"><button class="statusMode active" id="textModeButton">✎ Text</button><button class="statusMode" id="photoModeButton">▧ Photo</button></div>
 <div id="textComposer">
 <textarea id="statusContent" maxlength="700" placeholder="What's happening?"></textarea>
@@ -152,6 +166,7 @@ a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-to
 </div>
 <div id="statusMessage" class="message"></div>
 </div>
+
 <div class="section">Status updates</div><div id="statusBar" class="statusBar"></div>
 <div class="section">Recent updates</div><div id="statusFeed"></div>
 <div id="savedStatusArea" style="display:none"><div class="section">Your saved posts</div><div id="savedStatusList"></div></div>
@@ -397,6 +412,17 @@ function resetPhoto(){
 selectedPhoto=null;if(photoPreviewUrl){URL.revokeObjectURL(photoPreviewUrl);photoPreviewUrl=null}
 $('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('cameraInput').value='';$('galleryInput').value='';$('photoCaption').value=''
 }
+function openComposer(){
+$('statusComposerCard').classList.add('open');
+$('statusComposerLauncher').style.display='none';
+$('statusMessage').textContent='';
+}
+function closeComposer(){
+$('statusComposerCard').classList.remove('open');
+$('statusComposerLauncher').style.display='flex';
+}
+$('openStatusComposer').onclick=openComposer;
+$('closeStatusComposer').onclick=closeComposer;
 function setComposerMode(mode){
 composerMode=mode;$('textComposer').style.display=mode==='text'?'block':'none';$('photoComposer').style.display=mode==='photo'?'block':'none';
 $('textModeButton').classList.toggle('active',mode==='text');$('photoModeButton').classList.toggle('active',mode==='photo');say('statusMessage','')
@@ -421,7 +447,7 @@ $('postTextStatusButton').onclick=async()=>{
 let text=$('statusContent').value.trim();if(!text){statusError('Write something before posting.');return}
 busy('postTextStatusButton',true,'Posting…');
 try{let content=encodeStatus({type:'text',text,background:statusBackground});let{error}=await supabase.from('statuses').insert({user_id:currentUser.id,content});if(error)throw error;
-$('statusContent').value='';updateTextPreview();say('statusMessage','Your text status is live for 24 hours.','success');await loadStatusFeed()
+$('statusContent').value='';updateTextPreview();say('statusMessage','Your text status is live for 24 hours.','success');await loadStatusFeed();closeComposer()
 }catch(e){statusError('Could not post: '+e.message)}finally{busy('postTextStatusButton',false,'Post text status')}
 };
 $('postPhotoStatusButton').onclick=async()=>{
@@ -435,16 +461,22 @@ if(uploadError)throw uploadError;
 let content=encodeStatus({type:'image',path,caption:$('photoCaption').value.trim()});
 let{error}=await supabase.from('statuses').insert({user_id:currentUser.id,content});
 if(error)throw error;
-resetPhoto();say('statusMessage','Your photo status is live for 24 hours.','success');await loadStatusFeed()
+resetPhoto();say('statusMessage','Your photo status is live for 24 hours.','success');await loadStatusFeed();closeComposer()
 }catch(e){if(path)await removeStatusImage(path);statusError('Could not post photo: '+e.message)}
 finally{busy('postPhotoStatusButton',false,'Post photo status')}
 };
 async function openStatus(){
-if(!currentUser)return;$('statusScreen').classList.add('open');$('savedStatusArea').style.display='none';$('statusFeed').style.display='block';$('statusBar').style.display='flex';
-$('statusContent').value='';updateTextPreview();resetPhoto();setComposerMode('text');say('statusMessage','');await loadStatusFeed()
+if(!currentUser)return;
+$('statusScreen').classList.add('open');
+$('savedStatusArea').style.display='none';
+$('statusFeed').style.display='block';
+$('statusBar').style.display='flex';
+closeComposer();
+$('statusContent').value='';updateTextPreview();resetPhoto();setComposerMode('text');say('statusMessage','');
+await loadStatusFeed()
 }
-$('closeStatus').onclick=()=>{$('statusScreen').classList.remove('open');closeStatusViewer();setNav('chats')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('statusViewer').classList.contains('open'))closeStatusViewer()});
+$('closeStatus').onclick=()=>{$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();setNav('chats')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('statusViewer').classList.contains('open'))closeStatusViewer();else if(e.key==='Escape'&&$('statusComposerCard').classList.contains('open'))closeComposer()});
 async function loadStatusFeed(){
 if(!currentUser)return;
 let{data:acceptedChats,error:chatErr}=await supabase.from('conversations').select('user_one,user_two').eq('request_status','accepted').or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);
@@ -479,7 +511,7 @@ b.onclick=()=>openStatusViewer(group.userId);$('statusBar').append(b)}
 }
 async function renderStatusCard(st,username,isMine){
 let card=document.createElement('article');card.className='statusCard';card.dataset.statusId=st.id;
-let data=parseStatus(st),body='';
+let data=parseStatus(st);
 if(data.type==='image'){
 let img=document.createElement('img');img.className='statusImage';img.alt='Status photo';try{img.src=await getStatusImage(data.path)}catch(e){img.alt='Photo unavailable';img.src=''}
 card.append(img);if(data.caption){let cap=document.createElement('div');cap.className='statusText';cap.textContent=data.caption;card.append(cap)}
@@ -621,7 +653,7 @@ function setNav(tab){
 document.querySelectorAll('.navTab').forEach(b=>{let on=b.dataset.tab===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
 }
 function closeNavPanels(){
-$('statusScreen').classList.remove('open');closeStatusViewer();$('addPanel').style.display='none';$('accountPanel').style.display='none'
+$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();$('addPanel').style.display='none';$('accountPanel').style.display='none'
 }
 $('navChats').onclick=()=>{closeNavPanels();setNav('chats');window.scrollTo({top:0,behavior:'smooth'})};
 $('navStatus').onclick=()=>{closeNavPanels();setNav('status');openStatus()};
@@ -634,7 +666,7 @@ if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}await updateMy
 for(let ch of[presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);
 presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;
 await supabase.auth.signOut();currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;
-$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();setNav('chats');go('welcome')
+$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();setNav('chats');go('welcome')
 };
 async function startApp(){
 try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}
