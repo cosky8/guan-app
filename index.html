@@ -254,8 +254,44 @@ a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-to
 <div id="chatContextMenu" class="contextMenu">
 <button data-action="favorite">☆ Add to favourites</button><button data-action="archive">Archive chat</button><button data-action="unread">Mark as unread</button><button data-action="clear">Clear messages</button><button data-action="delete">Delete chat</button><button data-action="block">Block user</button>
 </div>
+<script>
+/* GUAN navigation safety net: keep welcome and account screens usable
+   even if the external Supabase module takes time to load. */
+(function(){
+  const pages=['welcome','register','login','confirmation'];
+  function show(id){
+    pages.forEach(function(name){
+      const page=document.getElementById(name);
+      if(page) page.classList.toggle('active',name===id);
+    });
+    const auth=document.getElementById('authArea');
+    if(auth) auth.style.display='block';
+  }
+  document.addEventListener('click',function(event){
+    const link=event.target.closest('#goLogin,#backWelcome,#registerLogin,#confirmationLogin,#loginWelcome,#loginRegister');
+    if(!link) return;
+    event.preventDefault();
+    if(link.id==='goLogin'||link.id==='registerLogin'||link.id==='confirmationLogin') show('login');
+    else if(link.id==='loginRegister') show('register');
+    else show('welcome');
+  });
+  window.addEventListener('error',function(event){
+    if(event.message && /module|import|fetch/i.test(event.message)){
+      const note=document.getElementById('appMessage');
+      if(note){note.textContent='GUAN could not load a required app component. Refresh the page or try Chrome again.';note.className='message error';}
+    }
+  });
+  window.addEventListener('unhandledrejection',function(event){
+    const reason=event.reason;
+    if(reason && /fetch|module|import/i.test(String(reason.message||reason))){
+      const note=document.getElementById('appMessage');
+      if(note){note.textContent='GUAN could not connect to a required app component. Check your internet connection and refresh.';note.className='message error';}
+    }
+  });
+})();
+</script>
 <script type="module">
-import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
+import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://hvroxslxsiuizknevxgt.supabase.co';
 const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
