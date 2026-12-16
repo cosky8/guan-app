@@ -378,6 +378,12 @@ body[data-guan-theme] .chatMessages{padding:14px 12px!important;gap:8px!importan
 body[data-guan-theme] .bubble{max-width:78%!important;padding:9px 12px!important;font-size:13px!important;line-height:1.45!important;border-radius:19px 19px 19px 7px!important}
 body[data-guan-theme] .bubble.mine{border-radius:19px 19px 7px 19px!important}
 
+/* Keep every opened conversation as a full-screen interface above the app and bottom navigation */
+body[data-guan-theme] #chatScreen{position:fixed!important;inset:0!important;z-index:1200!important;width:100vw!important;height:100dvh!important;max-width:520px!important;margin:0 auto!important;display:none;flex-direction:column!important;overflow:hidden!important}
+body[data-guan-theme] #chatScreen.open{display:flex!important}
+body[data-guan-theme] #chatScreen>.chatHeader{position:relative!important;flex:0 0 auto!important;padding-top:max(15px,env(safe-area-inset-top))!important}
+body[data-guan-theme] #chatScreen>.chatMessages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+body[data-guan-theme] #chatScreen>.composeWrap{position:relative!important;flex:0 0 auto!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
 /* Keep the Edit Profile screen above the messaging interface */
 body[data-guan-theme] #myProfileSheet{position:fixed!important;inset:0!important;z-index:1000!important;width:100vw!important;height:100dvh!important;display:none;align-items:stretch!important;justify-content:center!important}
 body[data-guan-theme] #myProfileSheet.open{display:flex!important}
