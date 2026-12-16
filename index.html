@@ -740,6 +740,84 @@ button:active,.contact:active{transform:scale(.975)}
 @media(min-width:600px){.callOverlay.video-mode{padding:0!important}.callOverlay.video-mode .callPanel{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;border-radius:0!important}.callOverlay.video-mode .callVideos{max-height:none!important}}
 @media(max-height:520px){.callOverlay.video-mode .callPanel{padding-top:calc(8px + env(safe-area-inset-top))!important;padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;gap:6px}.callOverlay.video-mode .callVideos video.local{top:calc(58px + env(safe-area-inset-top));height:112px}.callOverlay.video-mode .callControlTray{padding:7px}.callOverlay.video-mode .callButtons button{min-height:44px}}
 
+
+/* GUAN LIQUID SURFACE PASS — extend the glossy, rounded liquid feel to every key control */
+body[data-guan-theme] .navTab,
+body[data-guan-theme] .headerSearchButton,
+body[data-guan-theme] .addFab,
+body[data-guan-theme] .penButton,
+body[data-guan-theme] .statusMode,
+body[data-guan-theme] .statusActions button,
+body[data-guan-theme] .viewerActions button,
+body[data-guan-theme] .chatTools button,
+body[data-guan-theme] .chatHeader button,
+body[data-guan-theme] .smallBtn,
+body[data-guan-theme] .attachButton,
+body[data-guan-theme] .voiceNoteButton,
+body[data-guan-theme] .sendButton,
+body[data-guan-theme] .callAction,
+body[data-guan-theme] .profileOptions button,
+body[data-guan-theme] .contextMenu button {
+  position:relative!important;
+  overflow:hidden;
+  border:1px solid #ffffff42!important;
+  border-radius:19px!important;
+  background:linear-gradient(145deg,#ffffff30 0%,#ffffff13 34%,#ffffff06 66%,color-mix(in srgb,var(--g-glow) 18%,#ffffff0b) 100%)!important;
+  box-shadow:inset 0 1.5px 1px #ffffff80,inset 0 -1px 0 #ffffff12,0 9px 22px #0006,0 0 14px color-mix(in srgb,var(--g-glow) 16%,transparent)!important;
+  backdrop-filter:blur(24px) saturate(175%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(175%)!important;
+}
+body[data-guan-theme] .navTab::before,
+body[data-guan-theme] .headerSearchButton::before,
+body[data-guan-theme] .addFab::before,
+body[data-guan-theme] .penButton::before,
+body[data-guan-theme] .statusMode::before,
+body[data-guan-theme] .statusActions button::before,
+body[data-guan-theme] .viewerActions button::before,
+body[data-guan-theme] .chatTools button::before,
+body[data-guan-theme] .chatHeader button::before,
+body[data-guan-theme] .smallBtn::before,
+body[data-guan-theme] .attachButton::before,
+body[data-guan-theme] .voiceNoteButton::before,
+body[data-guan-theme] .sendButton::before,
+body[data-guan-theme] .callAction::before,
+body[data-guan-theme] .profileOptions button::before {
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(118deg,#ffffff35 0%,#ffffff0c 18%,transparent 43%,transparent 72%,#ffffff12 100%);
+  opacity:.9;
+}
+body[data-guan-theme] .navTab{min-height:58px!important;border-radius:20px!important;background:linear-gradient(145deg,#ffffff20,#ffffff08 55%,#ffffff12)!important;border:1px solid #ffffff32!important}
+body[data-guan-theme] .navTab.active{background:linear-gradient(145deg,color-mix(in srgb,var(--g-glow) 52%,#ffffff35),color-mix(in srgb,var(--g-mid) 70%,#ffffff0d))!important;border-color:color-mix(in srgb,var(--g-glow) 70%,#ffffff75)!important;box-shadow:inset 0 1px 2px #ffffffa0,0 7px 22px color-mix(in srgb,var(--g-glow) 35%,transparent)!important}
+body[data-guan-theme] .statusBubble{border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
+body[data-guan-theme] .statusRing{position:relative;border:1px solid #ffffff70!important;padding:3px!important;background:linear-gradient(145deg,#ffffff48,#ffffff0a 55%,color-mix(in srgb,var(--g-glow) 28%,#080b16))!important;box-shadow:inset 0 1px 2px #ffffffa0,inset 0 -4px 10px #0008,0 7px 20px #0006,0 0 16px color-mix(in srgb,var(--g-glow) 35%,transparent)!important}
+body[data-guan-theme] .statusRing::after{content:"";position:absolute;inset:2px;border-radius:50%;pointer-events:none;background:linear-gradient(135deg,#ffffff30,transparent 42%,#ffffff0b)}
+body[data-guan-theme] .statusRing.unseen{border:2px solid var(--g-glow)!important;box-shadow:inset 0 1px 2px #ffffffa0,0 0 0 2px color-mix(in srgb,var(--g-glow) 30%,transparent),0 0 20px color-mix(in srgb,var(--g-glow) 65%,transparent)!important}
+body[data-guan-theme] .statusInitial{border:1px solid #ffffff55;box-shadow:inset 0 1px 1px #ffffff70,0 5px 15px #0005;background:linear-gradient(145deg,color-mix(in srgb,var(--g-glow) 58%,#ffffff35),var(--g-base) 90%)!important}
+body[data-guan-theme] .statusCard,
+body[data-guan-theme] .statusComposerLauncher,
+body[data-guan-theme] .statusMode,
+body[data-guan-theme] .statusEmpty,
+body[data-guan-theme] .statusViewerFooter,
+body[data-guan-theme] .chatHeader,
+body[data-guan-theme] .composeWrap,
+body[data-guan-theme] .bubble,
+body[data-guan-theme] .contact,
+body[data-guan-theme] .profileCard,
+body[data-guan-theme] .settingsOption,
+body[data-guan-theme] .settingsToggle {
+  box-shadow:inset 0 1.5px 1px #ffffff65,inset 0 -1px 0 #ffffff10,0 12px 30px #0006!important;
+}
+body[data-guan-theme] .statusComposerLauncher .penButton{flex:0 0 46px;width:46px;height:46px;border-radius:17px!important}
+body[data-guan-theme] .chatHeader button{border-radius:16px!important}
+body[data-guan-theme] .statusActions button,
+body[data-guan-theme] .viewerActions button,
+body[data-guan-theme] .smallBtn{border-radius:15px!important;padding:10px 14px}
+body[data-guan-theme] .navTab:active,
+body[data-guan-theme] .statusBubble:active .statusRing,
+body[data-guan-theme] .headerSearchButton:active,
+body[data-guan-theme] .addFab:active{transform:scale(.95);filter:brightness(1.14)}
+@media(prefers-reduced-motion:reduce){body[data-guan-theme] .navTab,body[data-guan-theme] .statusBubble,body[data-guan-theme] .headerSearchButton,body[data-guan-theme] .addFab{transition:none!important}}
+
 </style>
 </head>
 <body>
