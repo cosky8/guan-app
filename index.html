@@ -337,6 +337,13 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 #statusScreen>.section{margin:4px 0 6px!important}
 #statusScreen #statusBar{margin:0 0 12px!important;padding:4px 2px 8px!important}
 
+
+/* STATUS CONTENT STARTS AT THE VERY TOP — reserve room below for future features */
+#statusScreen{padding-top:calc(2px + env(safe-area-inset-top))!important}
+#statusScreen>.section{margin:0 0 5px!important;text-align:left!important}
+#statusScreen>#statusBar{margin:0 0 8px!important;padding:2px 2px 6px!important}
+#statusScreen>.statusTop{margin:0 0 12px!important}
+
 </style>
 </head>
 <body>
@@ -386,8 +393,9 @@ body[data-guan-theme] #emptyState{margin-top:0!important}
 <button class="navTab" id="navSettings" data-tab="settings"><span class="navIcon">⚙</span>Settings</button>
 </nav>
 <div id="statusScreen" class="statusScreen">
-<div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2></div>
 <div class="section">Status updates</div><div id="statusBar" class="statusBar"></div>
+<div class="statusTop"><button class="back" id="closeStatus">‹</button><h2>GUAN Status</h2></div>
+
 <div class="statusComposerLauncher" id="statusComposerLauncher"><span>Share a status update</span><button class="penButton" id="openStatusComposer" aria-label="Write a status">✎</button></div>
 <div class="statusCard statusComposerCard" id="statusComposerCard">
 <div class="composerHeading"><h3>Your status</h3><button class="closeComposer" id="closeStatusComposer" aria-label="Close composer">×</button></div>
