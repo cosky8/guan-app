@@ -290,8 +290,35 @@ a{color:#c99bff;cursor:pointer}.message{font-size:13px;line-height:1.5;margin-to
   });
 })();
 </script>
+<script>
+(function(){
+  function report(message){
+    let box=document.getElementById('guanBootDiagnostic');
+    if(!box){
+      box=document.createElement('div');
+      box.id='guanBootDiagnostic';
+      box.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;padding:14px 16px;border:1px solid #ff6b83;border-radius:12px;background:#210d19;color:#fff;font:14px/1.45 Arial,sans-serif;white-space:pre-wrap;box-shadow:0 8px 30px #0009';
+      document.body.appendChild(box);
+    }
+    box.textContent='GUAN STARTUP ERROR\n'+message+'\n\nPlease send me a screenshot of this message.';
+  }
+  window.addEventListener('error',function(e){
+    if(e.message) report(e.message+(e.filename?'\nFile: '+e.filename:'')+(e.lineno?'\nLine: '+e.lineno:''));
+    else if(e.target && (e.target.tagName==='SCRIPT'||e.target.tagName==='LINK')) report('A required app file failed to load: '+(e.target.src||e.target.href||'unknown file'));
+  },true);
+  window.addEventListener('unhandledrejection',function(e){
+    const r=e.reason;
+    report(r && (r.stack||r.message) ? (r.stack||r.message) : String(r));
+  });
+  setTimeout(function(){
+    if(!window.__GUAN_MODULE_STARTED__) report('The main app module did not load. This usually means the JavaScript CDN/import was blocked or could not be reached.');
+    else if(!window.__GUAN_APP_READY__) report('The app JavaScript loaded but stopped before finishing setup. The error above should identify the cause.');
+  },7000);
+})();
+</script>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+window.__GUAN_MODULE_STARTED__=true;
 const SUPABASE_URL='https://hvroxslxsiuizknevxgt.supabase.co';
 const SUPABASE_KEY='sb_publishable_LqdzpK9Ya13BsulP8-KM-Q_VuifK3xV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -511,6 +538,7 @@ document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidd
 $('logoutButton').onclick=async()=>{if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}if(chatLastSeenTimer){clearInterval(chatLastSeenTimer);chatLastSeenTimer=null}await updateMyLastSeen();if(activeCall)await finishCall('ended',true);if(callSessionSubscription)await supabase.removeChannel(callSessionSubscription);callSessionSubscription=null;for(let ch of[presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;await supabase.auth.signOut();currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();setNav('chats');go('welcome')};
 async function startApp(){try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}}
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}});startApp();
+window.__GUAN_APP_READY__=true;
 </script>
 </body>
 </html>
