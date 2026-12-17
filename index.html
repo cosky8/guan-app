@@ -1395,71 +1395,38 @@ function formatLastSeen(value){if(!value)return'Last seen unavailable';let d=new
 async function updateMyLastSeen(){if(!currentUser)return;const{error}=await supabase.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',currentUser.id);if(error)console.warn('GUAN last-seen update failed:',error.message)}
 async function refreshChatLastSeen(){if(!activePerson)return;const label=$('chatLastSeen');if(onlineUsers.has(activePerson.id)){label.textContent='● Online now';return}label.textContent='Loading last seen…';const{data,error}=await supabase.from('profiles').select('last_seen').eq('id',activePerson.id).maybeSingle();if(activePerson?.id!==data?.id&&error){label.textContent='Last seen unavailable';console.warn('GUAN last seen lookup:',error.message);return}label.textContent=formatLastSeen(data?.last_seen)}
 async function refreshProfileLastSeen(userId){if(!userId)return;if(onlineUsers.has(userId)){$('profileLastSeen').textContent='● Online now';return}let{data,error}=await supabase.from('profiles').select('last_seen').eq('id',userId).maybeSingle();if(error){console.warn('GUAN profile last seen lookup:',error.message);$('profileLastSeen').textContent='Last seen unavailable';return}$('profileLastSeen').textContent=formatLastSeen(data?.last_seen)}
-const wallpaperNames=['nebula','velvet','ocean','amber','liquid','liquid-green'];function wallpaperKey(personId=profilePerson?.id||activePerson?.id){return'guan_wallpaper_'+(personId||'default')}function applyChatWallpaper(personId=profilePerson?.id){const card=$('profileSheet')?.querySelector('.profileCard');if(!card||!personId)return;let saved={};try{saved=JSON.parse(localStorage.getItem(wallpaperKey(personId))||'{}')}catch{}const hasWallpaper=!!saved.design||!!saved.image;card.classList.toggle('chatWallpaper',hasWallpaper);card.dataset.wallpaper=saved.design||'nebula';card.style.backgroundImage=saved.image?'linear-gradient(145deg,#100b1ddd,#100b1de8),url("'+saved.image+'")':'';card.style.backgroundSize=saved.image?'cover':'';card.style.backgroundPosition=saved.image?'center':'';card.dataset.messageStyle=saved.style||'round'}
+const wallpaperNames=['nebula','velvet','ocean','amber','liquid','liquid-green'];function wallpaperKey(personId=profilePerson?.id||activePerson?.id){return'guan_wallpaper_'+(personId||'default')}function readWallpaper(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return{}}}function applyChatWallpaper(personId=profilePerson?.id){const card=$('profileSheet')?.querySelector('.profileCard');if(!card||!personId)return;const own=readWallpaper(wallpaperKey(personId)),saved=(own.design||own.image)?own:readWallpaper(wallpaperKey('default'));const hasWallpaper=!!saved.design||!!saved.image;card.classList.toggle('chatWallpaper',hasWallpaper);card.dataset.wallpaper=saved.design||'nebula';card.style.backgroundImage=saved.image?'linear-gradient(145deg,#100b1ddd,#100b1de8),url("'+saved.image+'")':'';card.style.backgroundSize=saved.image?'cover':'';card.style.backgroundPosition=saved.image?'center':'';card.dataset.messageStyle=saved.style||'round'}
 function openChatWallpaperPicker(targetKey=wallpaperKey()){
- const key=targetKey;
- let saved={};
- try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
- let draft={...saved};
- const profileId=profilePerson?.id;
- const editsProfile=!!(profileId&&key===wallpaperKey(profileId)&&$('profileSheet')?.classList.contains('open'));
- const previewProfile=()=>{
-  if(!editsProfile)return;
-  const card=$('profileSheet')?.querySelector('.profileCard');
-  if(!card)return;
-  const hasWallpaper=!!draft.design||!!draft.image;
-  card.classList.toggle('chatWallpaper',hasWallpaper);
-  card.dataset.wallpaper=draft.design||'nebula';
-  card.style.backgroundImage=draft.image?'linear-gradient(145deg,#100b1ddd,#100b1de8),url("'+draft.image+'")':'';
-  card.style.backgroundSize=draft.image?'cover':'';
-  card.style.backgroundPosition=draft.image?'center':'';
-  card.dataset.messageStyle=draft.style||'round';
- };
- let modal=$('chatWallpaperPicker');
- if(modal)modal.remove();
- modal=document.createElement('dialog');
- modal.id='chatWallpaperPicker';
- modal.innerHTML='<div class="wallpaperPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Chat wallpaper</h3><button type="button" id="closeWallpaperPicker" class="smallBtn">×</button></div><p class="settingsNote">Choose a background or photo. Your profile preview updates as you choose.</p><div class="wallpaperChoices">'+wallpaperNames.map(n=>'<button type="button" class="wallpaperChoice" data-wallpaper="'+n+'">'+n[0].toUpperCase()+n.slice(1)+'</button>').join('')+'</div><button type="button" id="uploadChatWallpaper" class="smallBtn" style="width:100%">＋ Choose photo from phone</button><input id="chatWallpaperFile" type="file" accept="image/*" hidden><h3>Message shape</h3><div class="messageStyleChoices"><button type="button" class="messageStyleChoice" data-message-style="round">Round</button><button type="button" class="messageStyleChoice" data-message-style="box">Box</button><button type="button" class="messageStyleChoice" data-message-style="bubble">Bubble</button><button type="button" class="messageStyleChoice" data-message-style="glass">Glass</button><button type="button" class="messageStyleChoice" data-message-style="soft">Soft</button><button type="button" class="messageStyleChoice" data-message-style="capsule">Capsule</button></div><div class="guanBubbleStylePreview" aria-live="polite"><div class="guanPreviewBubble">Hey! This is your new chat style.</div><div class="guanPreviewBubble mine">Looks smooth and premium.</div></div><div class="voicePreviewActions"><button type="button" id="cancelWallpaperChanges">Cancel</button><button type="button" class="voiceSend" id="saveWallpaperChanges">Save</button></div></div>';
+ const key=targetKey,profileId=profilePerson?.id,editsProfile=!!(profileId&&key===wallpaperKey(profileId)&&$('profileSheet')?.classList.contains('open'));
+ const saved=readWallpaper(key),draft={...saved};
+ const people=new Map();
+ (inbox||[]).forEach(x=>{if(x.person?.id)people.set(x.person.id,x.person)});
+ (contacts||[]).forEach(x=>{if(x.profiles?.id)people.set(x.profiles.id,x.profiles)});
+ if(profilePerson?.id)people.set(profilePerson.id,profilePerson);
+ const options=[...people.values()].sort((x,y)=>(x.username||'').localeCompare(y.username||''));
+ let modal=$('chatWallpaperPicker');if(modal)modal.remove();
+ modal=document.createElement('dialog');modal.id='chatWallpaperPicker';
+ const targetOptions=options.map(p=>'<option value="'+escapeText(p.id)+'">'+escapeText(getNickname(p.id)||p.username||'GUAN user')+'</option>').join('');
+ const scopeMarkup='<div class="settingsSubheading">Apply wallpaper to</div><select id="wallpaperScope" class="settingsSelect"><option value="all" '+(!editsProfile?'selected':'')+'>All my chats — existing and new</option><option value="one" '+(editsProfile?'selected':'')+'>One specific chat</option></select><div id="wallpaperTargetWrap" style="'+(editsProfile?'':'display:none')+'"><label for="wallpaperTarget" class="settingsNote">Choose chat</label><select id="wallpaperTarget" class="settingsSelect">'+targetOptions+'</select></div><p class="settingsNote" id="wallpaperScopeHint">'+(editsProfile?'This wallpaper is currently for this conversation.':'The all-chats setting becomes the default for every existing and future conversation. A wallpaper saved for one chat can still override it.')+'</p>';
+ modal.innerHTML='<div class="wallpaperPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Chat wallpaper</h3><button type="button" id="closeWallpaperPicker" class="smallBtn">×</button></div><p class="settingsNote">Choose a background or photo, then decide where it should appear.</p>'+scopeMarkup+'<div class="wallpaperChoices">'+wallpaperNames.map(n=>'<button type="button" class="wallpaperChoice" data-wallpaper="'+n+'">'+n[0].toUpperCase()+n.slice(1)+'</button>').join('')+'</div><button type="button" id="uploadChatWallpaper" class="smallBtn" style="width:100%">＋ Choose photo from phone</button><input id="chatWallpaperFile" type="file" accept="image/*" hidden><h3>Message shape</h3><div class="messageStyleChoices"><button type="button" class="messageStyleChoice" data-message-style="round">Round</button><button type="button" class="messageStyleChoice" data-message-style="box">Box</button><button type="button" class="messageStyleChoice" data-message-style="bubble">Bubble</button><button type="button" class="messageStyleChoice" data-message-style="glass">Glass</button><button type="button" class="messageStyleChoice" data-message-style="soft">Soft</button><button type="button" class="messageStyleChoice" data-message-style="capsule">Capsule</button></div><div class="guanBubbleStylePreview" aria-live="polite"><div class="guanPreviewBubble">Hey! This is your new chat style.</div><div class="guanPreviewBubble mine">Looks smooth and premium.</div></div><div class="voicePreviewActions"><button type="button" id="cancelWallpaperChanges">Cancel</button><button type="button" class="voiceSend" id="saveWallpaperChanges">Save</button></div></div>';
  document.body.append(modal);
- const closeEditor=(restore=true)=>{
-  if(restore){draft={...saved};previewProfile()}
-  if(modal.open)modal.close();
-  modal.remove();
- };
- modal.addEventListener('cancel',e=>{e.preventDefault();closeEditor(true)});
- modal.querySelector('#closeWallpaperPicker').onclick=()=>closeEditor(true);
- modal.querySelector('#cancelWallpaperChanges').onclick=()=>closeEditor(true);
+ const previewProfile=()=>{if(!editsProfile)return;const card=$('profileSheet')?.querySelector('.profileCard');if(!card)return;const has=!!draft.design||!!draft.image;card.classList.toggle('chatWallpaper',has);card.dataset.wallpaper=draft.design||'nebula';card.style.backgroundImage=draft.image?'linear-gradient(145deg,#100b1ddd,#100b1de8),url("'+draft.image+'")':'';card.style.backgroundSize=draft.image?'cover':'';card.style.backgroundPosition=draft.image?'center':'';card.dataset.messageStyle=draft.style||'round'};
+ const closeEditor=()=>{if(modal.open)modal.close();modal.remove();if(editsProfile)applyChatWallpaper(profileId)};
+ const scope=modal.querySelector('#wallpaperScope'),targetWrap=modal.querySelector('#wallpaperTargetWrap'),target=modal.querySelector('#wallpaperTarget');
+ if(editsProfile&&profileId&&target)target.value=profileId;
+ scope.onchange=()=>{targetWrap.style.display=scope.value==='one'?'block':'none';const hint=modal.querySelector('#wallpaperScopeHint');hint.textContent=scope.value==='all'?'This will replace the wallpaper for all your existing chats and become the default for new chats.':'Choose one conversation to change only that chat.'};
+ modal.addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
+ modal.querySelector('#closeWallpaperPicker').onclick=closeEditor;
+ modal.querySelector('#cancelWallpaperChanges').onclick=closeEditor;
  modal.querySelector('#uploadChatWallpaper').onclick=()=>modal.querySelector('#chatWallpaperFile').click();
- modal.querySelector('#chatWallpaperFile').onchange=e=>{
-  const file=e.target.files?.[0];if(!file)return;
-  if(file.size>12*1024*1024){say('chatError','Choose a wallpaper under 12 MB.','error');return}
-  const reader=new FileReader();
-  reader.onload=()=>{draft.image=reader.result;draft.design='';modal.querySelectorAll('[data-wallpaper]').forEach(x=>x.classList.remove('selected'));previewProfile()};
-  reader.readAsDataURL(file)
- };
- modal.querySelector('#saveWallpaperChanges').onclick=()=>{
-  try{
-   localStorage.setItem(key,JSON.stringify(draft));
-   previewProfile();
-   closeEditor(false);
-   say(editsProfile?'profileMessage':'chatError','Chat wallpaper saved.','success')
-  }catch(err){say(editsProfile?'profileMessage':'chatError','Could not save this wallpaper on your phone. Choose a smaller photo.','error')}
- };
- modal.querySelectorAll('[data-wallpaper]').forEach(btn=>btn.onclick=()=>{
-  draft.design=btn.dataset.wallpaper;draft.image='';
-  modal.querySelectorAll('[data-wallpaper]').forEach(x=>x.classList.toggle('selected',x===btn));
-  previewProfile()
- });
- modal.querySelectorAll('[data-message-style]').forEach(btn=>btn.onclick=()=>{
-  draft.style=btn.dataset.messageStyle;
-  modal.querySelectorAll('[data-message-style]').forEach(x=>x.classList.toggle('selected',x===btn));
-  modal.querySelectorAll('.guanPreviewBubble').forEach(x=>x.dataset.messageStyle=draft.style)
- });
+ modal.querySelector('#chatWallpaperFile').onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>12*1024*1024){say('chatError','Choose a wallpaper under 12 MB.','error');return}const reader=new FileReader();reader.onload=()=>{draft.image=reader.result;draft.design='';modal.querySelectorAll('[data-wallpaper]').forEach(x=>x.classList.remove('selected'));previewProfile()};reader.onerror=()=>say('chatError','Could not read that photo. Please choose it again.','error');reader.readAsDataURL(file)};
+ modal.querySelector('#saveWallpaperChanges').onclick=()=>{try{const applyAll=scope.value==='all',selectedId=applyAll?null:(editsProfile?profileId:target?.value);if(!applyAll&&!selectedId){say('chatError','Choose a chat before saving.','error');return}if(applyAll){for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('guan_wallpaper_')&&k!=='guan_wallpaper_default')localStorage.removeItem(k)}localStorage.setItem(wallpaperKey('default'),JSON.stringify(draft))}else{localStorage.setItem(wallpaperKey(selectedId),JSON.stringify(draft))}closeEditor();if(profileId&&$('profileSheet')?.classList.contains('open'))applyChatWallpaper(profileId);say(editsProfile?'profileMessage':'appMessage',applyAll?'Wallpaper applied to all your existing and new chats.':'Wallpaper saved for the selected chat.','success')}catch(err){say(editsProfile?'profileMessage':'appMessage','Could not save this wallpaper on your phone. Choose a smaller photo.','error')}};
+ modal.querySelectorAll('[data-wallpaper]').forEach(btn=>btn.onclick=()=>{draft.design=btn.dataset.wallpaper;draft.image='';modal.querySelectorAll('[data-wallpaper]').forEach(x=>x.classList.toggle('selected',x===btn));previewProfile()});
+ modal.querySelectorAll('[data-message-style]').forEach(btn=>btn.onclick=()=>{draft.style=btn.dataset.messageStyle;modal.querySelectorAll('[data-message-style]').forEach(x=>x.classList.toggle('selected',x===btn));modal.querySelectorAll('.guanPreviewBubble').forEach(x=>x.dataset.messageStyle=draft.style)});
  modal.querySelectorAll('[data-wallpaper]').forEach(x=>x.classList.toggle('selected',x.dataset.wallpaper===(draft.design||'')));
  modal.querySelectorAll('[data-message-style]').forEach(x=>x.classList.toggle('selected',x.dataset.messageStyle===(draft.style||'round')));
  modal.querySelectorAll('.guanPreviewBubble').forEach(x=>x.dataset.messageStyle=draft.style||'round');
- if(typeof modal.showModal==='function')modal.showModal();
- else{modal.setAttribute('open','');modal.classList.add('open')}
+ if(typeof modal.showModal==='function')modal.showModal();else{modal.setAttribute('open','');modal.classList.add('open')}
 }
 $('profileWallpaperButton').onclick=()=>openChatWallpaperPicker('guan_wallpaper_'+(profilePerson?.id||activePerson?.id||'default'));
 function guanShowProfileFullscreen(id){const layer=$(id);if(!layer)return false;const card=layer.querySelector(id==='profileSheet'?'.profileCard':'.myProfileCard');if(!card)return false;/* Reparent on every open so no chat or app-panel layout can constrain the profile. */document.body.appendChild(layer);const set=(el,styles)=>{if(!el)return;for(const [k,v] of Object.entries(styles))el.style.setProperty(k,v,'important')};set(layer,{position:'fixed',inset:'0',top:'0',right:'0',bottom:'0',left:'0',width:'100vw',height:'100dvh','min-height':'100dvh','max-height':'100dvh',margin:'0',padding:'0',transform:'none','border-radius':'0','z-index':id==='profileSheet'?'2147483000':'2147483647',display:'flex','align-items':'stretch','justify-content':'stretch',overflow:'hidden','pointer-events':'auto'});set(card,{position:'relative',inset:'auto',display:'block',width:'100%','max-width':'none',height:'100%','min-height':'100%','max-height':'100%',margin:'0','border-radius':'0',transform:'none','box-sizing':'border-box','overflow-x':'hidden','overflow-y':'auto','-webkit-overflow-scrolling':'touch'});layer.classList.add('open');if(id==='myProfileSheet'&&typeof updateNav==='function')updateNav();return true}function guanHideProfileFullscreen(id){const layer=$(id);if(!layer)return;layer.classList.remove('open');layer.style.setProperty('display','none','important')}
