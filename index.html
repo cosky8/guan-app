@@ -1468,7 +1468,43 @@ async function setGuanNativeCallService(callType,enabled){
  catch(error){console.warn('GUAN native call service:',error)}
 }
 async function requestGuanCallPermissions(){return setupGuanPushNotifications()}
-async function showAccount(session){currentUser=session.user;requestGuanCallPermissions().catch(e=>console.warn('GUAN notification permission:',e));applyGuanTheme();go('homePage');$('chatListArea').style.display='block';$('accountPanel').style.display='none';$('accountEmail').textContent=currentUser.email||'Your account';$('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();paintOwnAvatar();if(lastSeenTimer)clearInterval(lastSeenTimer);lastSeenTimer=setInterval(()=>{if(currentUser&&!document.hidden)updateMyLastSeen()},30000);document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)updateMyLastSeen()});subscribeToInboxChanges();subscribeToReadChanges();subscribeToStatuses();subscribeToCallSessions().catch(e=>console.warn('Call setup:',e));subscribeToGroupInvites().catch(e=>console.warn('Group call invites:',e));const startupTasks=[loadMyProfilePhoto(),updateMyLastSeen(),startPresence(),loadContacts().then(()=>loadStatusFeed()),loadInbox()];Promise.allSettled(startupTasks).then(results=>results.forEach((result,index)=>{if(result.status==='rejected')console.warn('GUAN startup task '+index+' failed:',result.reason)}))}
+async function processGuanNativeNotificationAction(){
+ if(!currentUser||!window.Capacitor?.isNativePlatform?.())return;
+ const native=window.Capacitor?.Plugins?.GuanNativeActions;
+ if(!native?.consumePendingNotificationAction)return;
+ try{
+  const pending=await native.consumePendingNotificationAction();
+  if(!pending?.pending)return;
+  const action=pending.action||'';
+  if(action==='reply'){
+   const text=(pending.reply_text||'').trim(),conversationId=pending.conversation_id;
+   if(text&&conversationId){
+    const sent=await sendChatContent(text,conversationId);
+    if(sent){await loadInbox();const item=inbox.find(x=>x.conversationId===conversationId);if(item)await openChat(item.person,item.conversationId)}
+   }
+   return;
+  }
+  if(action==='accept'||action==='decline'||action==='open'){
+   if(pending.call_id){
+    const{data:session,error}=await supabase.from('call_sessions').select('*').eq('id',pending.call_id).eq('receiver_id',currentUser.id).maybeSingle();
+    if(error||!session||session.status!=='ringing')return;
+    if(action==='decline'){
+     await supabase.from('call_sessions').update({status:'rejected',ended_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',session.id);
+     return;
+    }
+    await showIncomingCall(session);
+    if(action==='accept'&&incomingCall?.id===session.id)await acceptIncomingCall();
+    return;
+   }
+   if(pending.conversation_id){
+    await loadInbox();
+    const item=inbox.find(x=>x.conversationId===pending.conversation_id);
+    if(item)await openChat(item.person,item.conversationId);
+   }
+  }
+ }catch(error){console.warn('GUAN notification action could not be processed:',error)}
+}
+async function showAccount(session){currentUser=session.user;requestGuanCallPermissions().catch(e=>console.warn('GUAN notification permission:',e));applyGuanTheme();go('homePage');$('chatListArea').style.display='block';$('accountPanel').style.display='none';$('accountEmail').textContent=currentUser.email||'Your account';$('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();paintOwnAvatar();if(lastSeenTimer)clearInterval(lastSeenTimer);lastSeenTimer=setInterval(()=>{if(currentUser&&!document.hidden)updateMyLastSeen()},30000);document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)updateMyLastSeen()});subscribeToInboxChanges();subscribeToReadChanges();subscribeToStatuses();subscribeToCallSessions().catch(e=>console.warn('Call setup:',e));processGuanNativeNotificationAction().catch(e=>console.warn('Notification action:',e));subscribeToGroupInvites().catch(e=>console.warn('Group call invites:',e));const startupTasks=[loadMyProfilePhoto(),updateMyLastSeen(),startPresence(),loadContacts().then(()=>loadStatusFeed()),loadInbox()];Promise.allSettled(startupTasks).then(results=>results.forEach((result,index)=>{if(result.status==='rejected')console.warn('GUAN startup task '+index+' failed:',result.reason)}))}
 function updateFounderDashboardPresence(){const el=$('founderOnlineNowCount');if(el)el.textContent=Number(onlineUsers.size||0).toLocaleString()}
 async function startPresence(){if(presenceChannel)await supabase.removeChannel(presenceChannel);presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}}});presenceChannel.on('presence',{event:'sync'},()=>{onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));updateFounderDashboardPresence();renderInbox();refreshChatLastSeen();if(profilePerson&&$('profileSheet').classList.contains('open'))refreshProfileLastSeen(profilePerson.id)});presenceChannel.subscribe(async s=>{if(s==='SUBSCRIBED')await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})})}
 async function loadContacts(){let{data,error}=await supabase.from('contacts').select('id,contact_id,profiles!contacts_contact_id_fkey(id,username,avatar_path)').eq('user_id',currentUser.id);if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}contacts=data||[];renderInbox()}
