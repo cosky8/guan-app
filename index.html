@@ -1413,6 +1413,7 @@ $('reportUser').onclick=()=>{if(profilePerson&&confirm('Report @'+profilePerson.
 $('blockUser').onclick=()=>{if(profilePerson&&confirm('Block @'+profilePerson.username+' on this device?')){let s=readSet('blocked');s.add(profilePerson.id);writeSet('blocked',s);$('profileSheet').classList.remove('open');renderInbox()}};
 function ensureProfilePhotoViewer(){let viewer=$('profilePhotoViewer');if(viewer)return viewer;viewer=document.createElement('div');viewer.id='profilePhotoViewer';viewer.className='profilePhotoViewer';viewer.setAttribute('aria-hidden','true');viewer.innerHTML='<button type="button" class="photoViewerExit" aria-label="Close full-screen profile picture">×</button><img alt="Full-size profile picture">';document.body.append(viewer);viewer.querySelector('.photoViewerExit').onclick=closeProfilePhotoViewer;viewer.onclick=e=>{if(e.target===viewer)closeProfilePhotoViewer()};return viewer}
 function openProfilePhotoViewer(url){if(!url)return;const viewer=ensureProfilePhotoViewer();viewer.querySelector('img').src=url;viewer.classList.add('open');viewer.setAttribute('aria-hidden','false')}
+window.openProfilePhotoViewer=openProfilePhotoViewer;
 function closeProfilePhotoViewer(){const viewer=$('profilePhotoViewer');if(!viewer)return;viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true');viewer.querySelector('img').src=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const chatViewer=$('chatImageViewer');if(chatViewer?.classList.contains('open'))chatViewer.classList.remove('open');closeProfilePhotoViewer()}});
 $('profileAvatar').classList.add('profileAvatarCanOpen');$('profileAvatar').setAttribute('role','button');$('profileAvatar').setAttribute('aria-label','View full-size profile picture');$('profileAvatar').onclick=()=>{const img=$('profileAvatar').querySelector('img');if(img)openProfilePhotoViewer(img.src)};
@@ -1838,24 +1839,7 @@ body[data-guan-theme] #addButton.visible,
 <script id="guan-corrective-layout-js">
 (function(){
  'use strict';
- /* The app's photo-viewer function is inside its module scope. Expose a safe
-    global bridge so classic scripts and event handlers never throw ReferenceError. */
- if(typeof window.openProfilePhotoViewer!=='function'){
-  window.openProfilePhotoViewer=function(url){
-   if(!url)return;
-   let viewer=document.getElementById('profilePhotoViewer');
-   if(!viewer){
-    viewer=document.createElement('div');viewer.id='profilePhotoViewer';
-    viewer.className='profilePhotoViewer';viewer.setAttribute('aria-hidden','true');
-    viewer.innerHTML='<button type="button" class="photoViewerExit" aria-label="Close full-size profile picture">×</button><img alt="Full-size profile picture">';
-    document.body.appendChild(viewer);
-    viewer.querySelector('.photoViewerExit').addEventListener('click',function(){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true')});
-    viewer.addEventListener('click',function(e){if(e.target===viewer){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true')}});
-   }
-   const image=viewer.querySelector('img');if(image)image.src=url;
-   viewer.classList.add('open');viewer.setAttribute('aria-hidden','false');
-  };
- }
+ /* The module exposes its original viewer function on window above. */
  /* Remove the duplicated Chats status strip from the DOM; the Status tab remains intact. */
  document.querySelector('#homePage .homeStatusSection')?.remove();
  /* Notifications may still cover messages and calls, but Status is managed only in its tab. */
