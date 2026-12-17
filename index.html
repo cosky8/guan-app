@@ -1769,7 +1769,46 @@ function clearVoicePreview(){if(pendingVoiceUrl)URL.revokeObjectURL(pendingVoice
 $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&settingsPrefs().enterToSend){e.preventDefault();$('sendButton').click()}});
 
 document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)updateMyLastSeen()});window.addEventListener('pagehide',()=>{if(currentUser)updateMyLastSeen()});
-$('logoutButton').onclick=async()=>{if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}if(chatLastSeenTimer){clearInterval(chatLastSeenTimer);chatLastSeenTimer=null}await updateMyLastSeen();if(activeCall)await finishCall('ended',true);if(callSessionSubscription)await supabase.removeChannel(callSessionSubscription);callSessionSubscription=null;for(let ch of[presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription])if(ch)await supabase.removeChannel(ch);presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;await supabase.auth.signOut();currentUser=null;contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;$('chatScreen').classList.remove('open');$('accountPanel').style.display='none';$('addPanel').style.display='none';$('statusScreen').classList.remove('open');closeStatusViewer();closeComposer();setNav('chats');go('welcome')};
+$('logoutButton').onclick=async()=>{
+ const button=$('logoutButton');
+ if(button.disabled)return;
+ button.disabled=true;
+ const originalLabel=button.textContent;
+ button.textContent='Logging out…';
+ try{
+  if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null}
+  if(chatLastSeenTimer){clearInterval(chatLastSeenTimer);chatLastSeenTimer=null}
+  // End the local authenticated session before attempting optional cleanup.
+  const{error:signOutError}=await supabase.auth.signOut({scope:'local'});
+  if(signOutError)throw signOutError;
+  currentUser=null;
+  contacts=[];inbox=[];onlineUsers=new Set();activeConversation=null;activePerson=null;
+  messageCache.clear();
+  if(activeCall){try{await finishCall('ended',true)}catch(e){console.warn('GUAN call cleanup after logout:',e)}}
+  const channels=[callSessionSubscription,presenceChannel,inboxSubscription,messageSubscription,readSubscription,statusSubscription];
+  callSessionSubscription=presenceChannel=inboxSubscription=messageSubscription=readSubscription=statusSubscription=null;
+  await Promise.allSettled(channels.filter(Boolean).map(ch=>supabase.removeChannel(ch)));
+  $('chatScreen').classList.remove('open');
+  $('accountPanel').style.display='none';
+  $('addPanel').style.display='none';
+  $('addUserPanel').style.display='none';
+  $('chatListArea').style.display='none';
+  $('statusScreen').classList.remove('open');
+  closeStatusViewer();closeComposer();
+  if(typeof closeOwnProfile==='function')closeOwnProfile();
+  document.body.style.overflow='';
+  $('homePage').classList.remove('active');
+  setNav('chats');
+  $('logoutButton').style.display='none';
+  go('welcome');
+ }catch(err){
+  console.error('GUAN logout failed:',err);
+  say('appMessage','Could not log out: '+(err?.message||'Please try again.'),'error');
+ }finally{
+  button.disabled=false;
+  button.textContent=originalLabel;
+ }
+};
 async function startApp(){try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}}
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}});startApp();
 
