@@ -38,7 +38,7 @@ public class GuanCallService extends Service {
             PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)
         );
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(getApplicationInfo().icon)
+            .setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle("GUAN call in progress")
             .setContentText(video ? "Your video call is active" : "Your voice call is active")
             .setCategory(NotificationCompat.CATEGORY_CALL)
