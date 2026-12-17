@@ -1875,11 +1875,12 @@ body[data-guan-theme] #addButton.visible,
   const chatOpen=document.getElementById('chatScreen')?.classList.contains('open');
   if(button&&chats&&home&&!chatOpen){
    button.classList.add('visible');
-   button.style.setProperty('position','fixed','important');
-   button.style.setProperty('left','auto','important');
-   button.style.setProperty('right','18px','important');
-   button.style.setProperty('bottom','calc(92px + env(safe-area-inset-bottom))','important');
-   button.style.setProperty('z-index','100','important');
+   const wanted={position:'fixed',left:'auto',right:'18px',bottom:'calc(92px + env(safe-area-inset-bottom))','z-index':'100'};
+   Object.entries(wanted).forEach(function(entry){
+    if(button.style.getPropertyValue(entry[0])!==entry[1]||button.style.getPropertyPriority(entry[0])!=='important'){
+     button.style.setProperty(entry[0],entry[1],'important');
+    }
+   });
   }
  }
  ['navChats','navStatus','navConnect','navSettings','backToHome'].forEach(function(id){
