@@ -1863,6 +1863,83 @@ body[data-guan-theme] #chatScreen .bubble.mine[data-message-style="capsule"]{bac
 .guanPreviewBubble[data-message-style="box"]{border-radius:8px!important}.guanPreviewBubble[data-message-style="bubble"]{border-radius:25px 25px 25px 8px!important}.guanPreviewBubble[data-message-style="glass"]{border-radius:20px 20px 20px 7px!important;background:linear-gradient(145deg,#ffffff3b,#ffffff08)!important;backdrop-filter:blur(12px);box-shadow:inset 0 1px #ffffff75,0 5px 16px #0005}.guanPreviewBubble.mine[data-message-style="glass"]{background:linear-gradient(145deg,#1aa98c99,#08745c88)!important}.guanPreviewBubble[data-message-style="soft"]{border-radius:15px!important}.guanPreviewBubble[data-message-style="capsule"]{border-radius:999px!important}
 </style>
 
+
+<!-- GUAN compact chat bubbles + hard viewport profile overlay correction -->
+<style id="guan-compact-bubbles-and-viewport-profiles">
+/* Messages: tighter padding and line spacing so each chat bubble takes less room. */
+html body #chatScreen .chatMessages .bubble,
+html body #chatScreen #chatMessages .bubble{
+  padding:8px 11px!important;
+  font-size:13px!important;
+  line-height:1.38!important;
+  max-width:78%!important;
+  border-radius:16px 16px 16px 6px!important;
+}
+html body #chatScreen .chatMessages .bubble.mine,
+html body #chatScreen #chatMessages .bubble.mine{
+  border-radius:16px 16px 6px 16px!important;
+}
+html body #chatScreen .bubble .time{margin-top:3px!important;font-size:9px!important;line-height:1.2!important}
+html body #chatScreen .bubble[data-message-style="capsule"]{padding:8px 13px!important}
+/* Profile preview and own profile are full-screen viewport layers, not sheets. */
+html body #profileSheet,
+html body #myProfileSheet{
+  position:fixed!important;inset:0!important;top:0!important;right:0!important;
+  bottom:0!important;left:0!important;width:100vw!important;height:100vh!important;
+  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;transform:none!important;
+  border:0!important;border-radius:0!important;z-index:2147483000!important;
+  overflow:hidden!important;align-items:stretch!important;justify-content:stretch!important;
+}
+html body #profileSheet.open,
+html body #myProfileSheet.open{display:flex!important}
+html body #profileSheet:not(.open),
+html body #myProfileSheet:not(.open){display:none!important}
+html body #profileSheet>.profileCard,
+html body #myProfileSheet>.myProfileCard{
+  position:relative!important;inset:auto!important;display:block!important;
+  width:100%!important;max-width:none!important;height:100%!important;
+  min-height:100%!important;max-height:100%!important;margin:0!important;
+  padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:0!important;transform:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+html body #myProfileSheet>.myProfileCard{padding-top:calc(66px + env(safe-area-inset-top))!important}
+</style>
+<script id="guan-profile-viewport-parent-guard">
+(function(){
+  const ids=['profileSheet','myProfileSheet'];
+  function lockProfileLayers(){
+    ids.forEach(id=>{
+      const layer=document.getElementById(id);
+      if(!layer)return;
+      if(layer.parentElement!==document.body)document.body.appendChild(layer);
+      if(!layer.classList.contains('open'))return;
+      Object.assign(layer.style,{
+        position:'fixed',inset:'0',top:'0',right:'0',bottom:'0',left:'0',
+        width:'100vw',height:'100dvh',minHeight:'100dvh',maxHeight:'100dvh',
+        margin:'0',padding:'0',transform:'none',borderRadius:'0',
+        zIndex:'2147483000',overflow:'hidden',
+        alignItems:'stretch',justifyContent:'stretch'
+      });
+      const card=layer.querySelector(':scope > .profileCard,:scope > .myProfileCard')||layer.firstElementChild;
+      if(card)Object.assign(card.style,{
+        position:'relative',inset:'auto',display:'block',width:'100%',
+        maxWidth:'none',height:'100%',minHeight:'100%',maxHeight:'100%',
+        margin:'0',borderRadius:'0',transform:'none',overflowX:'hidden',
+        overflowY:'auto',overscrollBehavior:'contain'
+      });
+    });
+  }
+  lockProfileLayers();
+  new MutationObserver(lockProfileLayers).observe(document.documentElement,{
+    subtree:true,childList:true,attributes:true,attributeFilter:['class','style']
+  });
+  document.addEventListener('click',()=>requestAnimationFrame(lockProfileLayers),true);
+})();
+</script>
+
 </body>
 </html>
 
