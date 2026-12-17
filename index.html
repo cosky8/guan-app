@@ -1441,8 +1441,7 @@ window.openProfilePhotoViewer=openProfilePhotoViewer;
 function closeProfilePhotoViewer(){const viewer=$('profilePhotoViewer');if(!viewer)return;viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true');viewer.querySelector('img').src=''}
 (function enableProfilePhotoSwipeDismiss(){const viewer=ensureProfilePhotoViewer();let startX=0,startY=0;viewer.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(!t)return;startX=t.clientX;startY=t.clientY},{passive:true});viewer.addEventListener('touchend',e=>{const t=e.changedTouches&&e.changedTouches[0];if(!t)return;const dx=t.clientX-startX,dy=t.clientY-startY;if(dy>95&&Math.abs(dy)>Math.abs(dx)*1.25)closeProfilePhotoViewer()},{passive:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const chatViewer=$('chatImageViewer');if(chatViewer?.classList.contains('open'))chatViewer.classList.remove('open');closeProfilePhotoViewer()}});
-$('profileAvatar').classList.add('profileAvatarCanOpen');$('profileAvatar').setAttribute('role','button');$('profileAvatar').setAttribute('aria-label','View full-size profile picture');$('profileAvatar').onclick=()=>{const img=$('profileAvatar').querySelector('img');if(img)openProfilePhotoViewer(img.src)};
-$('myProfilePreview').addEventListener('click',e=>{if(e.target.closest('.profilePhotoEditButton'))return;const img=$('myProfilePreview').querySelector('img');if(img)openProfilePhotoViewer(img.src)});
+/* Profile photos are not tappable for viewing. The own-photo edit control remains active. */
 const callOverlay=$('callOverlay');
 function stopIncomingCallAlert(){if(guanIncomingRingTimer){clearInterval(guanIncomingRingTimer);guanIncomingRingTimer=null}if(guanIncomingAudio){try{guanIncomingAudio.close()}catch(e){}guanIncomingAudio=null}if(navigator.vibrate)navigator.vibrate(0)}
 function startIncomingCallAlert(){stopIncomingCallAlert();if(navigator.vibrate)navigator.vibrate([500,300,500,700]);const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass){try{guanIncomingAudio=new AudioContextClass();const ring=()=>{if(!incomingCall||!guanIncomingAudio)return;const oscillator=guanIncomingAudio.createOscillator(),gain=guanIncomingAudio.createGain();oscillator.type='sine';oscillator.frequency.value=880;gain.gain.setValueAtTime(0.0001,guanIncomingAudio.currentTime);gain.gain.exponentialRampToValueAtTime(0.12,guanIncomingAudio.currentTime+0.03);gain.gain.setValueAtTime(0.12,guanIncomingAudio.currentTime+0.42);gain.gain.exponentialRampToValueAtTime(0.0001,guanIncomingAudio.currentTime+0.5);oscillator.connect(gain);gain.connect(guanIncomingAudio.destination);oscillator.start();oscillator.stop(guanIncomingAudio.currentTime+0.52)};guanIncomingAudio.resume().then(ring).catch(()=>{});guanIncomingRingTimer=setInterval(()=>{if(!incomingCall){stopIncomingCallAlert();return}ring();if(navigator.vibrate)navigator.vibrate([500,300,500,700])},2300)}catch(error){console.warn('GUAN incoming-call sound unavailable:',error)}}}
@@ -1697,19 +1696,8 @@ $('logoutButton').onclick=async()=>{if(lastSeenTimer){clearInterval(lastSeenTime
 async function startApp(){try{let{data,error}=await supabase.auth.getSession();if(error)throw error;if(data.session)await showAccount(data.session)}catch(err){console.error('GUAN session error:',err)}}
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){currentUser=null;go('welcome')}});startApp();
 
-/* Every profile photo opens as an overlay above the current screen. */
-document.addEventListener('click',function(e){
- const profilePhoto=e.target.closest('#profileAvatar img, #myProfilePreview img, #myProfileSheet img.profilePhoto');
- if(profilePhoto&&profilePhoto.src){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openProfilePhotoViewer(profilePhoto.currentSrc||profilePhoto.src)}
-},true);
 /* GUAN navigation correction: keep media viewers inside the current screen. */
 document.addEventListener('click',function(e){
- const avatar=e.target.closest('#profileAvatar');
- if(avatar){
-  const img=avatar.querySelector('img');
-  if(img&&img.src){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openProfilePhotoViewer(img.currentSrc||img.src)}
-  return;
- }
  const photo=e.target.closest('#chatMessages .chatPhotoTile img, #chatMessages .mediaMessage img');
  if(photo){
   const bubble=photo.closest('.bubble');
