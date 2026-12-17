@@ -1409,8 +1409,33 @@ $('saveNickname').onclick=()=>{if(!profilePerson)return;let value=$('nicknameInp
 function profileNotice(message,type='error'){say('profileMessage',message,type)}function muteKey(id){return'guan_muted_'+id}function updateMuteButton(){if(!profilePerson)return;let muted=localStorage.getItem(muteKey(profilePerson.id))==='1';$('muteUser').querySelector('span').textContent=muted?'Unmute notifications':'Mute notifications'}
 $('muteUser').onclick=()=>{if(!profilePerson)return;let key=muteKey(profilePerson.id),muted=localStorage.getItem(key)==='1';if(muted)localStorage.removeItem(key);else localStorage.setItem(key,'1');updateMuteButton();profileNotice(muted?'Notifications unmuted on this device.':'Muted preference saved on this device.','success')};
 $('clearUserChat').onclick=()=>{if(!profilePerson)return;let s=readSet('cleared');s.add(profilePerson.id);writeSet('cleared',s);if(activePerson?.id===profilePerson.id)$('chatMessages').innerHTML='';profileNotice('Messages hidden from your view on this device.','success')};
-$('reportUser').onclick=()=>{if(profilePerson&&confirm('Report @'+profilePerson.username+'?'))profileNotice('Reporting is not connected yet. No report has been sent.')};
-$('blockUser').onclick=()=>{if(profilePerson&&confirm('Block @'+profilePerson.username+' on this device?')){let s=readSet('blocked');s.add(profilePerson.id);writeSet('blocked',s);$('profileSheet').classList.remove('open');renderInbox()}};
+$('reportUser').onclick=()=>{
+ if(!profilePerson||!currentUser)return;
+ const reported={id:profilePerson.id,username:profilePerson.username};
+ const layer=document.createElement('div');layer.className='guanReportDialog';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.innerHTML='<section class="guanReportCard"><h3>Report @'+String(reported.username).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</h3><p>Tell us why you are reporting this account. Adding a reason is optional.</p><label for="guanReportReason">Reason (optional)</label><textarea id="guanReportReason" maxlength="2000" placeholder="Write a short explanation, or leave this blank."></textarea><div class="guanReportActions"><button type="button" class="guanReportCancel">Cancel</button><button type="button" class="guanReportSubmit">Submit report</button></div><div class="guanReportFeedback" aria-live="polite"></div></section>';
+ document.body.append(layer);
+ const reason=layer.querySelector('#guanReportReason'),submit=layer.querySelector('.guanReportSubmit'),feedback=layer.querySelector('.guanReportFeedback');
+ layer.querySelector('.guanReportCancel').onclick=()=>layer.remove();
+ layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});
+ submit.onclick=async()=>{
+  if(!currentUser||!reported.id||reported.id===currentUser.id){feedback.textContent='This account cannot be reported.';return}
+  submit.disabled=true;feedback.textContent='Submitting report…';
+  try{
+   const {error}=await supabase.from('user_reports').insert({reporter_id:currentUser.id,reported_user_id:reported.id,reason:reason.value.trim()||null});
+   if(error)throw error;
+   feedback.textContent='Report submitted. Thank you for helping keep GUAN safe.';
+   setTimeout(()=>{layer.remove();if(profilePerson?.id===reported.id)profileNotice('Your report was submitted.','success')},900);
+  }catch(err){console.error('GUAN report submit:',err);feedback.textContent='Could not submit the report. Please try again.';submit.disabled=false}
+ };
+ reason.focus();
+};
+$('blockUser').onclick=()=>{
+ if(!profilePerson||!currentUser)return;
+ const person=profilePerson;
+ if(!confirm('Block @'+person.username+'? They will be blocked from contacting you on this device. You can cancel if you changed your mind.'))return;
+ let blocked=readSet('blocked');blocked.add(person.id);writeSet('blocked',blocked);
+ $('profileSheet').classList.remove('open');renderInbox();
+};
 function ensureProfilePhotoViewer(){let viewer=$('profilePhotoViewer');if(viewer)return viewer;viewer=document.createElement('div');viewer.id='profilePhotoViewer';viewer.className='profilePhotoViewer';viewer.setAttribute('aria-hidden','true');viewer.innerHTML='<button type="button" class="photoViewerExit" aria-label="Close full-screen profile picture">×</button><img alt="Full-size profile picture">';document.body.append(viewer);viewer.querySelector('.photoViewerExit').onclick=closeProfilePhotoViewer;viewer.onclick=e=>{if(e.target===viewer)closeProfilePhotoViewer()};return viewer}
 function openProfilePhotoViewer(url){if(!url)return;const viewer=ensureProfilePhotoViewer();viewer.querySelector('img').src=url;viewer.classList.add('open');viewer.setAttribute('aria-hidden','false')}
 window.openProfilePhotoViewer=openProfilePhotoViewer;
@@ -1800,6 +1825,26 @@ window.__GUAN_APP_READY__=true;document.getElementById('guanBootDiagnostic')?.re
  }
  /* Avoid repeated event-listener installation when auth state or view changes. */
  syncAddContact();
+})();
+</script>
+
+
+<style id="guan-profile-true-fullscreen-and-report-dialog">
+/* Final override: overlays are direct viewport layers, not bottom sheets. */
+html body #myProfileSheet.myProfileSheet,html body #profileSheet.profileSheet{position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:0!important;z-index:2147483000!important;overflow:hidden!important;align-items:stretch!important;justify-content:stretch!important}
+html body #myProfileSheet.myProfileSheet.open,html body #profileSheet.profileSheet.open{display:flex!important}
+html body #myProfileSheet.myProfileSheet:not(.open),html body #profileSheet.profileSheet:not(.open){display:none!important}
+html body #myProfileSheet .myProfileCard,html body #profileSheet .profileCard{position:relative!important;inset:auto!important;display:block!important;width:100%!important;max-width:none!important;height:100%!important;min-height:100%!important;max-height:100%!important;margin:0!important;padding-top:calc(24px + env(safe-area-inset-top))!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;transform:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+html body #profileSheet .profileHero{padding-top:calc(24px + env(safe-area-inset-top))!important}
+.guanReportDialog{position:fixed!important;inset:0!important;z-index:2147483600!important;display:flex;align-items:center;justify-content:center;padding:20px;background:#05030bd9;backdrop-filter:blur(12px)}
+.guanReportCard{width:min(100%,430px);max-height:90dvh;overflow:auto;padding:22px;border:1px solid #ffffff35;border-radius:25px;background:linear-gradient(150deg,#28203d,#100c1c);box-shadow:0 25px 80px #000b;color:#fff}
+.guanReportCard h3{margin:0 0 8px;font-size:20px}.guanReportCard p{font-size:13px;color:#cbbfda;line-height:1.5}.guanReportCard label{display:block;margin:16px 0 4px;font-size:12px;color:#e5d9f2}.guanReportCard textarea{width:100%;min-height:115px;padding:13px;border:1px solid #ffffff30;border-radius:14px;background:#0c0915;color:#fff;resize:vertical}.guanReportActions{display:flex;gap:10px;margin-top:17px}.guanReportActions button{flex:1;padding:12px;border:1px solid #ffffff30;border-radius:13px;background:#ffffff13;color:#fff}.guanReportActions .guanReportSubmit{background:linear-gradient(135deg,#6658c9,#8248c4);font-weight:700}.guanReportActions button:disabled{opacity:.55}.guanReportFeedback{min-height:18px;margin-top:12px;color:#cdbde0;font-size:12px}
+</style>
+<script id="guan-profile-layer-guard">
+(function(){
+ const ids=['myProfileSheet','profileSheet'];
+ function enforce(){ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;if(el.parentElement!==document.body)document.body.appendChild(el);if(el.classList.contains('open')){Object.assign(el.style,{position:'fixed',inset:'0',top:'0',right:'0',bottom:'0',left:'0',width:'100%',height:'100dvh',minHeight:'100dvh',maxHeight:'100dvh',margin:'0',padding:'0',transform:'none',zIndex:'2147483000',alignItems:'stretch',justifyContent:'stretch',overflow:'hidden'});const card=el.firstElementChild;if(card)Object.assign(card.style,{position:'relative',inset:'auto',width:'100%',maxWidth:'none',height:'100%',minHeight:'100%',maxHeight:'100%',margin:'0',borderRadius:'0',transform:'none',overflowY:'auto'});}else{el.style.removeProperty('position');el.style.removeProperty('inset');}})}
+ enforce();new MutationObserver(enforce).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
 })();
 </script>
 
