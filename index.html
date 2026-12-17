@@ -1815,3 +1815,77 @@ window.__GUAN_APP_READY__=true;document.getElementById('guanBootDiagnostic')?.re
 
 </body>
 </html>
+
+
+<!-- GUAN corrective patch: dedicated Status tab, bottom-right Add Contact, safe photo viewer -->
+<style id="guan-corrective-layout">
+/* Status content must live only inside the dedicated Status tab. */
+#homePage .homeStatusSection{display:none!important}
+#addPanel .status,.connectStatus,.connectStatusSection,.statusSettings,.settingsStatus{display:none!important}
+/* Override older fixed-position rules that displaced the add button. */
+body[data-guan-theme] #addButton.visible,
+#homePage #addButton.visible,
+#addButton.visible{
+ position:fixed!important;left:auto!important;right:max(18px,calc((100vw - 480px)/2 + 18px))!important;
+ bottom:calc(94px + env(safe-area-inset-bottom))!important;z-index:100!important;
+ width:58px!important;height:58px!important;border-radius:19px!important;
+}
+#addButton.visible{display:grid!important;place-items:center!important}
+@media(max-width:560px){
+ body[data-guan-theme] #addButton.visible,#homePage #addButton.visible,#addButton.visible{
+  right:18px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;
+ }
+}
+</style>
+<script id="guan-corrective-layout-js">
+(function(){
+ 'use strict';
+ /* The app's photo-viewer function is inside its module scope. Expose a safe
+    global bridge so classic scripts and event handlers never throw ReferenceError. */
+ if(typeof window.openProfilePhotoViewer!=='function'){
+  window.openProfilePhotoViewer=function(url){
+   if(!url)return;
+   let viewer=document.getElementById('profilePhotoViewer');
+   if(!viewer){
+    viewer=document.createElement('div');viewer.id='profilePhotoViewer';
+    viewer.className='profilePhotoViewer';viewer.setAttribute('aria-hidden','true');
+    viewer.innerHTML='<button type="button" class="photoViewerExit" aria-label="Close full-size profile picture">×</button><img alt="Full-size profile picture">';
+    document.body.appendChild(viewer);
+    viewer.querySelector('.photoViewerExit').addEventListener('click',function(){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true')});
+    viewer.addEventListener('click',function(e){if(e.target===viewer){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true')}});
+   }
+   const image=viewer.querySelector('img');if(image)image.src=url;
+   viewer.classList.add('open');viewer.setAttribute('aria-hidden','false');
+  };
+ }
+ /* Remove the duplicated Chats status strip from the DOM; the Status tab remains intact. */
+ document.querySelector('#homePage .homeStatusSection')?.remove();
+ /* Notifications may still cover messages and calls, but Status is managed only in its tab. */
+ document.querySelectorAll('#settingsCategories .settingsOption').forEach(function(option){
+  const title=option.querySelector('strong')?.textContent?.trim().toLowerCase();
+  if(title==='status')option.remove();
+  const small=option.querySelector('small');
+  if(small&&/status/i.test(small.textContent))small.textContent='Messages and calls';
+ });
+ /* Keep the plus button at the bottom-right whenever Chats is active. */
+ function placeAddContact(){
+  const button=document.getElementById('addButton');
+  const chats=document.getElementById('navChats')?.classList.contains('active');
+  const home=document.getElementById('homePage')?.classList.contains('active');
+  const chatOpen=document.getElementById('chatScreen')?.classList.contains('open');
+  if(button&&chats&&home&&!chatOpen){
+   button.classList.add('visible');
+   button.style.setProperty('position','fixed','important');
+   button.style.setProperty('left','auto','important');
+   button.style.setProperty('right','18px','important');
+   button.style.setProperty('bottom','calc(92px + env(safe-area-inset-bottom))','important');
+   button.style.setProperty('z-index','100','important');
+  }
+ }
+ ['navChats','navStatus','navConnect','navSettings','backToHome'].forEach(function(id){
+  document.getElementById(id)?.addEventListener('click',function(){setTimeout(placeAddContact,80)});
+ });
+ new MutationObserver(placeAddContact).observe(document.getElementById('homePage')||document.body,{attributes:true,subtree:true,attributeFilter:['class','style']});
+ placeAddContact();
+})();
+</script>
