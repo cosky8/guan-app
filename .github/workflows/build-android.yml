@@ -8,6 +8,7 @@ on:
       - "package.json"
       - "capacitor.config.json"
       - ".github/workflows/build-android.yml"
+      - "android-native/**"
   workflow_dispatch:
 
 permissions:
@@ -165,6 +166,31 @@ jobs:
               )
               s = s.replace(marker, block + "\n    " + marker, 1)
           p.write_text(s)
+          PY
+
+      - name: Install GUAN native Android call service
+        run: |
+          set -euo pipefail
+          JAVA_DIR="android/app/src/main/java/com/guan/messaging"
+          mkdir -p "$JAVA_DIR"
+          cp android-native/MainActivity.java "$JAVA_DIR/MainActivity.java"
+          cp android-native/GuanNativeActionsPlugin.java "$JAVA_DIR/GuanNativeActionsPlugin.java"
+          cp android-native/GuanCallService.java "$JAVA_DIR/GuanCallService.java"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          if 'android:name=".GuanCallService"' not in s:
+              service = '''
+                  <service
+                      android:name=".GuanCallService"
+                      android:enabled="true"
+                      android:exported="false"
+                      android:foregroundServiceType="microphone|camera" />
+          '''
+              s = s.replace("</application>", service + "\n</application>", 1)
+          p.write_text(s)
+          print("Installed GUAN native foreground call service and Capacitor plugin.")
           PY
 
       - name: Build installable debug APK
