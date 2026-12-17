@@ -981,6 +981,148 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(max-width:350px){.guanFounderGrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){button,.contact,.settingsOption,.settingsToggle,.statusCard,.profileOptions button,input,textarea{transition:none!important}}
 </style>
+<style id="guan-liquid-glass-next">
+/* GUAN Liquid Glass vNext — material-only refinement.
+   Keep the existing layout, theme palette, controls, and interactions intact. */
+:root{
+ --guan-glass-edge-light:rgba(255,255,255,.62);
+ --guan-glass-edge-soft:rgba(255,255,255,.19);
+ --guan-glass-reflection:rgba(255,255,255,.17);
+ --guan-glass-depth:rgba(3,5,18,.34);
+}
+body[data-guan-theme] .contact,
+body[data-guan-theme] .settingsOption,
+body[data-guan-theme] .settingsToggle,
+body[data-guan-theme] .settingsInfo,
+body[data-guan-theme] .accountEmailBlock,
+body[data-guan-theme] .statusCard,
+body[data-guan-theme] .statusComposerLauncher,
+body[data-guan-theme] .profileCard,
+body[data-guan-theme] .myProfileCard,
+body[data-guan-theme] .composeWrap,
+body[data-guan-theme] .bottomNav,
+body[data-guan-theme] .navTab,
+body[data-guan-theme] .chatHeader,
+body[data-guan-theme] .bubble,
+body[data-guan-theme] .callPanel,
+body[data-guan-theme] .callControlTray{
+ -webkit-backdrop-filter:blur(calc(var(--guan-glass-blur,8px) + 16px)) saturate(185%) contrast(1.045);
+ backdrop-filter:blur(calc(var(--guan-glass-blur,8px) + 16px)) saturate(185%) contrast(1.045);
+}
+body[data-guan-theme] .contact,
+body[data-guan-theme] .settingsOption,
+body[data-guan-theme] .settingsToggle,
+body[data-guan-theme] .settingsInfo,
+body[data-guan-theme] .accountEmailBlock,
+body[data-guan-theme] .statusCard,
+body[data-guan-theme] .statusComposerLauncher,
+body[data-guan-theme] .profileCard,
+body[data-guan-theme] .myProfileCard,
+body[data-guan-theme] .composeWrap,
+body[data-guan-theme] .bottomNav,
+body[data-guan-theme] .chatHeader,
+body[data-guan-theme] .bubble,
+body[data-guan-theme] .callPanel,
+body[data-guan-theme] .callControlTray{
+ border-color:color-mix(in srgb,var(--g-edge,#d5b0ff) 24%,var(--guan-glass-edge-soft))!important;
+ box-shadow:
+  inset 0 1px 0 var(--guan-glass-edge-light),
+  inset 0 -1px 0 rgba(255,255,255,.075),
+  inset 1px 0 0 rgba(255,255,255,.11),
+  0 2px 5px rgba(0,0,0,.12),
+  0 14px 34px var(--guan-glass-depth),
+  0 0 22px color-mix(in srgb,var(--g-glow,#a855f7) 10%,transparent)!important;
+}
+/* A soft, curved reflection replaces the old single diagonal shine. */
+body[data-guan-theme] .contact::before,
+body[data-guan-theme] .settingsOption::before,
+body[data-guan-theme] .bubble::before{
+ background:
+  radial-gradient(125% 95% at 4% -18%,rgba(255,255,255,.27) 0%,rgba(255,255,255,.10) 23%,transparent 57%),
+  radial-gradient(75% 85% at 100% 0%,color-mix(in srgb,var(--g-glow,#a855f7) 13%,transparent) 0%,transparent 72%),
+  linear-gradient(116deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.025) 22%,transparent 47%,transparent 73%,rgba(255,255,255,.10) 100%)!important;
+ opacity:.88!important;
+ mix-blend-mode:screen;
+}
+/* Keep outgoing message colour and incoming message translucency; refine only the glass finish. */
+body[data-guan-theme] .bubble{
+ border-width:1px!important;
+ box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.48),
+  inset 0 -1px 0 rgba(255,255,255,.07),
+  0 5px 13px rgba(0,0,0,.16),
+  0 12px 25px rgba(0,0,0,.20)!important;
+}
+body[data-guan-theme] .bubble.mine{
+ box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.52),
+  inset 0 -1px 0 rgba(12,8,32,.12),
+  0 5px 14px color-mix(in srgb,var(--g-glow,#a855f7) 16%,transparent),
+  0 12px 25px rgba(0,0,0,.22)!important;
+}
+/* Modern edge glints on the main glass surfaces without adding moving animations. */
+body[data-guan-theme] .contact,
+body[data-guan-theme] .settingsOption,
+body[data-guan-theme] .settingsToggle,
+body[data-guan-theme] .settingsInfo,
+body[data-guan-theme] .accountEmailBlock,
+body[data-guan-theme] .statusCard,
+body[data-guan-theme] .statusComposerLauncher,
+body[data-guan-theme] .profileCard,
+body[data-guan-theme] .myProfileCard,
+body[data-guan-theme] .composeWrap,
+body[data-guan-theme] .bottomNav,
+body[data-guan-theme] .chatHeader,
+body[data-guan-theme] .callControlTray{
+ outline:1px solid rgba(255,255,255,.025);
+ outline-offset:-2px;
+}
+body[data-guan-theme] .navTab,
+body[data-guan-theme] .headerSearchButton,
+body[data-guan-theme] .addFab,
+body[data-guan-theme] .attachButton,
+body[data-guan-theme] .voiceNoteButton,
+body[data-guan-theme] .callAction,
+body[data-guan-theme] .smallBtn,
+body[data-guan-theme] .profileOptions button,
+body[data-guan-theme] .contextMenu button{
+ -webkit-backdrop-filter:blur(calc(var(--guan-glass-blur,8px) + 18px)) saturate(195%) contrast(1.05);
+ backdrop-filter:blur(calc(var(--guan-glass-blur,8px) + 18px)) saturate(195%) contrast(1.05);
+ box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.62),
+  inset 0 -1px 0 rgba(255,255,255,.08),
+  0 3px 7px rgba(0,0,0,.12),
+  0 10px 24px rgba(0,0,0,.22),
+  0 0 16px color-mix(in srgb,var(--g-glow,#a855f7) 12%,transparent)!important;
+}
+/* Preserve selected themes, but give white glass a clear bright specular edge too. */
+body.whiteLiquidGlass[data-guan-theme] .contact::before,
+body.whiteLiquidGlass[data-guan-theme] .settingsOption::before,
+body.whiteLiquidGlass[data-guan-theme] .bubble::before{
+ opacity:.55!important;
+ mix-blend-mode:soft-light;
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-guan-theme] .contact,
+ body[data-guan-theme] .settingsOption,
+ body[data-guan-theme] .settingsToggle,
+ body[data-guan-theme] .settingsInfo,
+ body[data-guan-theme] .accountEmailBlock,
+ body[data-guan-theme] .statusCard,
+ body[data-guan-theme] .statusComposerLauncher,
+ body[data-guan-theme] .profileCard,
+ body[data-guan-theme] .myProfileCard,
+ body[data-guan-theme] .composeWrap,
+ body[data-guan-theme] .bottomNav,
+ body[data-guan-theme] .navTab,
+ body[data-guan-theme] .chatHeader,
+ body[data-guan-theme] .bubble,
+ body[data-guan-theme] .callPanel,
+ body[data-guan-theme] .callControlTray{
+  animation:none!important;transition:none!important;
+ }
+}
+</style>
 </head>
 <body class="guan-auth-screen">
 <div id="guanSplash" aria-label="GUAN loading" role="status">
