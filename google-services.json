@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "425695590256",
+    "project_id": "guan-ec48d",
+    "storage_bucket": "guan-ec48d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:425695590256:android:ad3ce9825b190c81c841b5",
+        "android_client_info": {
+          "package_name": "com.guan.messaging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApZELvCuEslacxY0sfY8pta_fGvlukywI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
