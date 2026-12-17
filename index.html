@@ -1447,6 +1447,15 @@ async function setupGuanPushNotifications(){
     await openGuanNotificationTarget(data);
    });
   }
+  if(window.Capacitor?.getPlatform?.()==='android'){
+   const localApi=window.CapacitorLocalNotifications?.LocalNotifications;
+   if(localApi?.createChannel){
+    await Promise.all([
+     localApi.createChannel({id:'guan_messages',name:'GUAN messages',description:'New GUAN chat messages',importance:5,visibility:1,sound:'default',vibration:true}),
+     localApi.createChannel({id:'guan_calls',name:'GUAN calls',description:'Incoming GUAN voice and video calls',importance:5,visibility:1,sound:'default',vibration:true})
+    ]);
+   }else console.warn('GUAN Android notification channel plugin is unavailable.');
+  }
   await api.register();
   await persistGuanPushToken();
  }catch(error){console.warn('GUAN push notification setup:',error)}
