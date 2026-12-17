@@ -1743,5 +1743,75 @@ document.head.append(guanDuplicateStatusLauncherStyle);
 window.__GUAN_APP_READY__=true;document.getElementById('guanBootDiagnostic')?.remove();
 </script>
 <div id="chatPhotoChoice" class="chatPhotoChoice" aria-hidden="true"><div class="chatPhotoChoiceCard"><h3>Choose a photo</h3><div class="chatPhotoChoiceActions"><button type="button" id="chatChooseCamera">📷 Camera</button><button type="button" id="chatChooseGallery">▧ Gallery</button></div><button type="button" id="chatPhotoChoiceCancel" class="chatPhotoChoiceCancel">Cancel</button></div></div><div id="guanPhotoEditor" class="photoEditorOverlay" aria-hidden="true"><div class="photoEditorHeader"><button type="button" id="photoEditorCancel">Cancel</button><strong>Edit photo</strong><button type="button" id="photoEditorReset">Reset</button></div><div class="photoEditorStage" id="photoEditorStage"><canvas id="photoEditorCanvas"></canvas></div><div class="photoEditorTools"><button type="button" class="photoEditorTool active" data-tool="crop">Crop</button><button type="button" class="photoEditorTool" data-tool="text">Text</button><button type="button" class="photoEditorTool" data-tool="pen">Pen</button><button type="button" class="photoEditorTool" data-tool="blur">Blur</button><button type="button" class="photoEditorTool" id="photoEditorUndo">Undo</button></div><div class="photoEditorControls"><label for="photoEditorZoom">Crop / zoom</label><input id="photoEditorZoom" type="range" min="1" max="3" step="0.01" value="1"></div><div class="photoEditorFooter"><button type="button" id="photoEditorDone">Done</button></div></div><script src="./push-notifications.bundle.js"></script>
+
+<!-- GUAN stability and navigation pass: additive, guarded overrides -->
+<style id="guan-stability-pass">
+/* Presence belongs to the dedicated Status experience, not chat rows or Connect. */
+#contactList .status,#favoritesStrip .status{display:none!important}
+#addPanel .connectCallChoices{display:grid!important}
+#addPanel .connectCallChoices button{min-height:66px}
+#addButton{right:20px!important;left:auto!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}
+#profileButton img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+#profilePhotoViewer{z-index:9999!important}
+@media(prefers-reduced-motion:reduce){#homePage *,#statusScreen *,#accountPanel *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script id="guan-stability-pass-js">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ function openOwnProfilePhoto(){
+  const img=$('profileButton')?.querySelector('img');
+  if(img?.currentSrc||img?.src){openProfilePhotoViewer(img.currentSrc||img.src);return true}
+  return false;
+ }
+ const profileButton=$('profileButton');
+ if(profileButton){
+  profileButton.addEventListener('click',function(e){
+   if(openOwnProfilePhoto()){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+ }
+ /* Keep Connect intentionally limited to the two public call entry points. */
+ function normalizeConnect(){
+  const panel=$('addPanel');if(!panel)return;
+  const choices=panel.querySelector('.connectCallChoices');
+  if(choices){
+   const voice=$('publicVoiceCallButton'),video=$('publicVideoCallButton');
+   if(voice){const b=voice.querySelector('b'),sm=voice.querySelector('small');if(b)b.textContent='Public Call';if(sm)sm.textContent='Start a public voice call with GUAN contacts'}
+   if(video){const b=video.querySelector('b'),sm=video.querySelector('small');if(b)b.textContent='Public Video Call';if(sm)sm.textContent='Start a public video call with GUAN contacts'}
+   choices.querySelectorAll('button').forEach((button,i)=>{if(i>1)button.remove()});
+  }
+  panel.querySelectorAll(':scope > *').forEach(el=>{
+   if(el.id==='groupCallSetup'||el.classList.contains('connectCallChoices')||el.tagName==='H3'||el.tagName==='P'||el.id==='closeAddButton')return;
+   const t=(el.textContent||'').trim().toLowerCase();
+   if(/active users?|online users?|users online|active now|active viewer/.test(t))el.remove();
+  });
+ }
+ normalizeConnect();
+ if($('navConnect'))$('navConnect').addEventListener('click',()=>setTimeout(normalizeConnect,0));
+ /* Profile picture taps open an edge-to-edge viewer; camera/edit controls remain separate. */
+ const headerAvatar=$('profileButton');
+ if(headerAvatar){headerAvatar.setAttribute('aria-label','Open profile picture');headerAvatar.setAttribute('title','Open profile picture')}
+ /* Keep the add-contact affordance visible only on the Chats tab. */
+ function syncAddContact(){
+  const chats=$('navChats')?.classList.contains('active');
+  const onHome=$('homePage')?.classList.contains('active')&&!$('chatScreen')?.classList.contains('open');
+  $('addButton')?.classList.toggle('visible',!!(chats&&onHome));
+ }
+ ['navChats','navStatus','navConnect','navSettings'].forEach(id=>$(id)?.addEventListener('click',()=>setTimeout(syncAddContact,0)));
+ $('backToHome')?.addEventListener('click',()=>setTimeout(syncAddContact,0));
+ /* Pull down from the top of the chat list to refresh contacts and messages. */
+ const area=$('chatListArea');let startY=0,startX=0,tracking=false,refreshing=false;
+ if(area){
+  const hint=document.createElement('div');hint.id='guanPullRefreshHint';hint.textContent='Pull down to refresh';hint.style.cssText='height:0;overflow:hidden;text-align:center;color:#cdb9e8;font-size:12px;transition:height .16s ease;padding:0';
+  area.prepend(hint);
+  area.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;tracking=window.scrollY<=4&&!refreshing;startY=e.touches[0].clientY;startX=e.touches[0].clientX},{passive:true});
+  area.addEventListener('touchmove',e=>{if(!tracking||e.touches.length!==1)return;const dy=e.touches[0].clientY-startY,dx=e.touches[0].clientX-startX;if(dx>Math.abs(dy)||dy<0){tracking=false;hint.style.height='0';return}if(dy>12)hint.style.height=Math.min(44,dy*.35)+'px';if(dy>82)hint.textContent='Release to refresh'},{passive:true});
+  area.addEventListener('touchend',async e=>{if(!tracking)return;tracking=false;const dy=(e.changedTouches?.[0]?.clientY||startY)-startY;if(dy<82){hint.style.height='0';hint.textContent='Pull down to refresh';return}if(refreshing)return;refreshing=true;hint.textContent='Refreshing GUAN…';hint.style.height='38px';try{await loadContacts();await loadInbox();await loadStatusFeed();hint.textContent='Updated'}catch(err){hint.textContent='Could not refresh. Try again.';console.warn('GUAN pull refresh:',err)}finally{setTimeout(()=>{hint.style.height='0';hint.textContent='Pull down to refresh';refreshing=false},850)}},{passive:true});
+ }
+ /* Avoid repeated event-listener installation when auth state or view changes. */
+ syncAddContact();
+})();
+</script>
+
 </body>
 </html>
