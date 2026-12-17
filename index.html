@@ -953,6 +953,34 @@ body.guan-auth-register #bottomNav,body.guan-auth-register #addButton,body.guan-
 body.guan-auth-register #homePage,body.guan-auth-register #addPanel,body.guan-auth-register #addUserPanel,body.guan-auth-register #chatListArea,body.guan-auth-register #bottomNav,body.guan-auth-register #addButton{display:none!important}
 </style><style id="guan-fast-chat-and-full-profile-fix">\n/* GUAN full-screen navigation fix: profile surfaces must occupy the entire viewport, never collapse into bottom sheets. */\n/* Profile surfaces use the single canonical full-screen layout below. */
 #profilePhotoViewer{z-index:10000!important}\n.chatLoadingHint{align-self:center;margin:auto;color:#c9b9df;font-size:13px;padding:18px}\n</style>
+<style id="guan-premium-finish">
+/* GUAN refinement: preserve each selected theme and feature while improving finish. */
+:root{--guan-glass-edge:rgba(255,255,255,.16);--guan-glass-highlight:rgba(255,255,255,.075);--guan-glass-shadow:0 14px 34px rgba(0,0,0,.20)}
+.panel,.contact,.settingsInfo,.settingsToggle,.accountEmailBlock,.statusCard,.profileCard,.settingsOption{
+ box-shadow:inset 0 1px 0 var(--guan-glass-highlight),var(--guan-glass-shadow);
+}
+.contact,.settingsInfo,.settingsToggle,.accountEmailBlock,.statusCard,.settingsOption{
+ border-color:var(--guan-glass-edge);
+}
+button,.contact,.settingsOption,.settingsToggle,.statusCard,.profileOptions button,input,textarea{
+ transition:background-color .2s ease,border-color .2s ease,box-shadow .22s ease,transform .22s ease;
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible{
+ outline:2px solid #a9baff;outline-offset:3px;
+}
+@media(hover:hover){
+ .contact:hover,.settingsOption:hover,.statusCard:hover{
+  border-color:rgba(190,199,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 36px rgba(0,0,0,.25);
+ }
+}
+.guanFounderGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.guanFounderMetric{min-width:0;padding:15px 13px;border:1px solid rgba(255,255,255,.16);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 24px rgba(0,0,0,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.guanFounderMetric span{display:block;color:#c8bdd9;font-size:11px;line-height:1.45;min-height:32px}
+.guanFounderMetric strong{display:block;margin-top:7px;color:#fff;font-size:27px;line-height:1.1;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+@media(max-width:350px){.guanFounderGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){button,.contact,.settingsOption,.settingsToggle,.statusCard,.profileOptions button,input,textarea{transition:none!important}}
+</style>
 </head>
 <body class="guan-auth-screen">
 <div id="guanSplash" aria-label="GUAN loading" role="status">
@@ -1237,7 +1265,8 @@ $('saveProfilePhoto').onclick=async()=>{if(!currentUser||!selectedProfileFile){s
 function closeOwnProfile(){guanHideProfileFullscreen('myProfileSheet');document.body.style.overflow='';const home=$('homePage');if(home){home.classList.add('active');home.style.removeProperty('pointer-events')}const list=$('chatListArea');if(list)list.style.display='block';if(typeof updateNav==='function')updateNav();if(typeof updateAddFab==='function')updateAddFab()}$('closeMyProfileBottom').onclick=closeOwnProfile;document.getElementById('bottomNav').addEventListener('click',()=>{const profile=$('myProfileSheet');if(profile?.classList.contains('open'))guanHideProfileFullscreen('myProfileSheet');const chat=$('chatScreen');if(chat?.classList.contains('open')){chat.classList.remove('open');chat.style.removeProperty('display');chat.style.removeProperty('pointer-events');if(chatLastSeenTimer)clearInterval(chatLastSeenTimer);chatLastSeenTimer=null;activeConversation=null;activePerson=null;if(messageSubscription){supabase.removeChannel(messageSubscription);messageSubscription=null}}document.body.style.overflow='';$('homePage').classList.add('active');updateNav();if(typeof updateAddFab==='function')updateAddFab();if(typeof loadInbox==='function')loadInbox().catch(e=>console.warn('GUAN inbox refresh:',e))},true);
 async function requestGuanCallPermissions(){if(!window.Capacitor?.isNativePlatform?.())return;const api=window.CapacitorPushNotifications?.PushNotifications;if(!api){console.warn('GUAN notification permission plugin is unavailable in this build.');return}try{let permission=await api.checkPermissions();if(permission.receive!=='granted')permission=await api.requestPermissions();window.guanCallNotificationsAllowed=permission.receive==='granted';if(!window.guanCallNotificationsAllowed)console.warn('GUAN call notifications were not allowed by the device.')}catch(error){console.warn('GUAN notification permission request:',error)}}
 async function showAccount(session){currentUser=session.user;requestGuanCallPermissions().catch(e=>console.warn('GUAN notification permission:',e));applyGuanTheme();go('homePage');$('chatListArea').style.display='block';$('accountPanel').style.display='none';$('accountEmail').textContent=currentUser.email||'Your account';$('profileButton').textContent=(currentUser.email||'G')[0].toUpperCase();paintOwnAvatar();if(lastSeenTimer)clearInterval(lastSeenTimer);lastSeenTimer=setInterval(()=>{if(currentUser&&!document.hidden)updateMyLastSeen()},30000);document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)updateMyLastSeen()});subscribeToInboxChanges();subscribeToReadChanges();subscribeToStatuses();subscribeToCallSessions().catch(e=>console.warn('Call setup:',e));subscribeToGroupInvites().catch(e=>console.warn('Group call invites:',e));const startupTasks=[loadMyProfilePhoto(),updateMyLastSeen(),startPresence(),loadContacts().then(()=>loadStatusFeed()),loadInbox()];Promise.allSettled(startupTasks).then(results=>results.forEach((result,index)=>{if(result.status==='rejected')console.warn('GUAN startup task '+index+' failed:',result.reason)}))}
-async function startPresence(){if(presenceChannel)await supabase.removeChannel(presenceChannel);presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}}});presenceChannel.on('presence',{event:'sync'},()=>{onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));renderInbox();refreshChatLastSeen();if(profilePerson&&$('profileSheet').classList.contains('open'))refreshProfileLastSeen(profilePerson.id)});presenceChannel.subscribe(async s=>{if(s==='SUBSCRIBED')await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})})}
+function updateFounderDashboardPresence(){const el=$('founderOnlineNowCount');if(el)el.textContent=Number(onlineUsers.size||0).toLocaleString()}
+async function startPresence(){if(presenceChannel)await supabase.removeChannel(presenceChannel);presenceChannel=supabase.channel('guan-online-users',{config:{presence:{key:currentUser.id}}});presenceChannel.on('presence',{event:'sync'},()=>{onlineUsers=new Set(Object.keys(presenceChannel.presenceState()));updateFounderDashboardPresence();renderInbox();refreshChatLastSeen();if(profilePerson&&$('profileSheet').classList.contains('open'))refreshProfileLastSeen(profilePerson.id)});presenceChannel.subscribe(async s=>{if(s==='SUBSCRIBED')await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})})}
 async function loadContacts(){let{data,error}=await supabase.from('contacts').select('id,contact_id,profiles!contacts_contact_id_fkey(id,username,avatar_path)').eq('user_id',currentUser.id);if(error){say('appMessage','Could not load contacts: '+error.message,'error');return}contacts=data||[];renderInbox()}
 async function getReadRow(cid,uid){let{data,error}=await supabase.from('conversation_reads').select('last_read_at,last_delivered_at').eq('conversation_id',cid).eq('user_id',uid).maybeSingle();if(error)throw error;return data||null}
 async function setReadRow(cid,fields){let{error}=await supabase.from('conversation_reads').upsert({conversation_id:cid,user_id:currentUser.id,...fields},{onConflict:'conversation_id,user_id'});if(error)throw error}
@@ -1702,7 +1731,28 @@ else if(category==='notifications'){
 }
 $('settingsDetailContent').innerHTML=html;
 const changeEmailForm=$('changeEmailForm');if(changeEmailForm)changeEmailForm.addEventListener('submit',async e=>{e.preventDefault();const field=$('newAccountEmail'),button=$('changeEmailButton'),message=$('changeEmailMessage');const email=field.value.trim().toLowerCase();if(!currentUser){message.textContent='Please log in again before changing your email.';return}if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){message.textContent='Enter a valid email address.';return}if(email.toLowerCase()===String(currentUser.email||'').toLowerCase()){message.textContent='That is already your account email.';return}button.disabled=true;button.textContent='Sending…';message.textContent='';try{const{data,error}=await supabase.auth.updateUser({email},{emailRedirectTo:location.origin+location.pathname});if(error)throw error;message.textContent='Confirmation requested. Check the inbox for '+email+' and follow the confirmation instructions. Your current login email stays active until verification is complete.';field.value='';console.info('GUAN email change requested:',data?.user?.new_email||email)}catch(err){console.error('GUAN email change:',err);message.textContent=err?.message||'Could not request an email change. Please try again.'}finally{button.disabled=false;button.textContent='Send confirmation'}});
-const founderButton=$('loadFounderDashboard');if(founderButton)founderButton.onclick=async()=>{const out=$('founderDashboardStats');out.innerHTML='<p class="settingsNote">Loading founder statistics…</p>';founderButton.disabled=true;try{const{data,error}=await supabase.rpc('guan_founder_dashboard_stats');if(error)throw error;const d=Array.isArray(data)?data[0]:data||{};out.innerHTML='<div class="settingsInfo"><strong>Total registered users</strong><p>'+Number(d.total_users||0).toLocaleString()+'</p></div><p class="settingsNote">Private messages are not visible in this dashboard.</p>'}catch(e){out.textContent='Dashboard could not load: '+e.message}finally{founderButton.disabled=false}};
+const founderButton=$('loadFounderDashboard');if(founderButton)founderButton.onclick=async()=>{
+ const out=$('founderDashboardStats');
+ out.innerHTML='<p class="settingsNote">Loading founder statistics…</p>';
+ founderButton.disabled=true;
+ try{
+  const{data,error}=await supabase.rpc('guan_founder_dashboard_stats');
+  if(error)throw error;
+  const d=Array.isArray(data)?data[0]:data||{};
+  const metric=(label,value,id='')=>'<div class="guanFounderMetric"><span>'+label+'</span><strong'+(id?' id="'+id+'"':'')+'>'+Number(value||0).toLocaleString()+'</strong></div>';
+  out.innerHTML='<div class="guanFounderGrid">'+
+   metric('Total registered users',d.total_users)+
+   metric('Total reports',d.total_reports)+
+   metric('Active in the last 24 hours',d.active_users_24h)+
+   metric('Logged in today',d.logged_in_today)+
+   metric('Current users online',onlineUsers.size,'founderOnlineNowCount')+
+   '</div><p class="settingsNote">Live online count uses realtime presence. Daily logins use the latest successful sign-in recorded by Supabase. Private messages are never accessed or displayed.</p>';
+  updateFounderDashboardPresence();
+ }catch(e){
+  console.error('GUAN founder dashboard:',e);
+  out.textContent='Dashboard could not load: '+(e?.message||'Please try again.');
+ }finally{founderButton.disabled=false}
+};
 $('settingsDetailContent').querySelectorAll('[data-pref]').forEach(el=>el.addEventListener('change',()=>{const prefs=settingsPrefs();prefs[el.dataset.pref]=el.checked;saveSettingsPrefs(prefs);if(el.dataset.pref==='showPreviews')renderInbox()}));
 const soundSelect=$('guanNotificationSound');if(soundSelect)soundSelect.addEventListener('change',()=>{const prefs=settingsPrefs();prefs.notificationSound=soundSelect.value;saveSettingsPrefs(prefs)});
 const testSound=$('testGuanNotificationSound');if(testSound)testSound.onclick=()=>playGuanNotificationSound(soundSelect?.value||GUAN_SOUND_NAMES[0]);
