@@ -47,7 +47,7 @@ public class GuanCallService extends Service {
             .setContentIntent(content)
             .build();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             int serviceTypes = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
             if (video && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 serviceTypes |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
