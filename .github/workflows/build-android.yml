@@ -68,6 +68,36 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Configure Firebase for GUAN Android
+        run: |
+          set -euo pipefail
+          test -f google-services.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("google-services.json").read_text())
+          clients = config.get("client", [])
+          if not any(c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.guan.messaging" for c in clients):
+              raise SystemExit("Firebase config does not contain Android package com.guan.messaging")
+          app_gradle = Path("android/app/build.gradle")
+          root_gradle = Path("android/build.gradle")
+          if not app_gradle.exists() or not root_gradle.exists():
+              raise SystemExit("Expected generated Gradle files were not found")
+          Path("android/app/google-services.json").write_text(Path("google-services.json").read_text())
+          root = root_gradle.read_text()
+          if "com.google.gms:google-services" not in root:
+              needle = "dependencies {"
+              if needle not in root:
+                  raise SystemExit("Could not find root Gradle dependencies block")
+              root = root.replace(needle, needle + "\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
+              root_gradle.write_text(root)
+          app = app_gradle.read_text()
+          if "com.google.gms.google-services" not in app:
+              app = "apply plugin: 'com.google.gms.google-services'\n" + app
+              app_gradle.write_text(app)
+          print("Firebase Android configuration installed for com.guan.messaging")
+          PY
+
       - name: Generate GUAN launcher icons
         run: |
           node --input-type=module <<'NODE'
