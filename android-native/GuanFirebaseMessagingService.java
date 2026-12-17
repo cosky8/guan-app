@@ -9,16 +9,17 @@ import android.os.Build;
 import android.text.TextUtils;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.RemoteInput;
-import com.google.firebase.messaging.FirebaseMessagingService;
+import com.capacitorjs.plugins.pushnotifications.MessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import java.util.Map;
 
-public class GuanFirebaseMessagingService extends FirebaseMessagingService {
+public class GuanFirebaseMessagingService extends MessagingService {
     private static final String MESSAGE_CHANNEL = "guan_messages";
     private static final String CALL_CHANNEL = "guan_calls";
 
     @Override
     public void onMessageReceived(RemoteMessage message) {
+        super.onMessageReceived(message);
         Map<String, String> data = message.getData();
         String type = data.get("type");
         if (!"message".equals(type) && !"call".equals(type)) return;
