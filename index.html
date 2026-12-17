@@ -1887,63 +1887,36 @@ body[data-guan-theme] #addButton.visible,
 })();
 </script>
 
+<style id="guan-premium-chat-bubble-styles">
+/* Three additional selectable bubble treatments and a rich liquid-emerald chat surface. */
+.chatWallpaper[data-wallpaper="liquid-green"]{background-image:radial-gradient(ellipse at 16% 18%,#63f6b866 0%,transparent 38%),radial-gradient(ellipse at 86% 78%,#0aa77a66 0%,transparent 42%),radial-gradient(ellipse at 52% 48%,#1fbd8a22 0%,transparent 60%),linear-gradient(145deg,#052b25 0%,#061b1c 48%,#071018 100%)!important}
+.wallpaperChoice[data-wallpaper="liquid-green"]{background:radial-gradient(ellipse at 22% 20%,#9affd5,#1d9c77 42%,#052d28 100%)}
+body[data-guan-theme] #chatScreen .bubble[data-message-style="glass"]{border-radius:20px 20px 20px 7px!important;background:linear-gradient(145deg,#ffffff2b,#ffffff0b 48%,#ffffff18)!important;border:1px solid #ffffff42!important;box-shadow:inset 0 1px 1px #ffffff70,inset 0 -8px 18px #ffffff08,0 8px 22px #0004!important;backdrop-filter:blur(16px) saturate(145%)!important;-webkit-backdrop-filter:blur(16px) saturate(145%)!important}
+body[data-guan-theme] #chatScreen .bubble.mine[data-message-style="glass"]{border-radius:20px 20px 7px 20px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--g-glow) 58%,#ffffff24),color-mix(in srgb,var(--g-base) 78%,#ffffff0b))!important;border-color:color-mix(in srgb,var(--g-edge) 75%,#ffffff55)!important}
+body[data-guan-theme] #chatScreen .bubble[data-message-style="soft"]{border-radius:15px!important;background:linear-gradient(145deg,#ffffff1b,#ffffff08)!important;border:1px solid #ffffff20!important;box-shadow:0 4px 14px #0003!important}
+body[data-guan-theme] #chatScreen .bubble.mine[data-message-style="soft"]{background:linear-gradient(145deg,color-mix(in srgb,var(--g-glow) 40%,#ffffff18),color-mix(in srgb,var(--g-mid) 70%,#080b16))!important}
+body[data-guan-theme] #chatScreen .bubble[data-message-style="capsule"]{border-radius:999px!important;padding:10px 17px!important;background:linear-gradient(135deg,#ffffff20,#ffffff08)!important;border:1px solid #ffffff2b!important;box-shadow:inset 0 1px #ffffff45,0 5px 15px #0003!important}
+body[data-guan-theme] #chatScreen .bubble.mine[data-message-style="capsule"]{background:linear-gradient(135deg,color-mix(in srgb,var(--g-glow) 62%,#ffffff20),color-mix(in srgb,var(--g-mid) 78%,#080b16))!important}
+.guanBubbleStylePreview{display:flex;flex-direction:column;gap:9px;padding:14px;margin:12px 0 4px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#071d1a,#101526)}.guanPreviewBubble{align-self:flex-start;max-width:85%;padding:10px 14px;border-radius:18px 18px 18px 7px;background:linear-gradient(145deg,#ffffff20,#ffffff09);border:1px solid #ffffff25;color:#fff;font-size:12px}.guanPreviewBubble.mine{align-self:flex-end;border-radius:18px 18px 7px 18px;background:linear-gradient(145deg,#087d68,#075044)}
+.guanPreviewBubble[data-message-style="box"]{border-radius:8px!important}.guanPreviewBubble[data-message-style="bubble"]{border-radius:25px 25px 25px 8px!important}.guanPreviewBubble[data-message-style="glass"]{border-radius:20px 20px 20px 7px!important;background:linear-gradient(145deg,#ffffff3b,#ffffff08)!important;backdrop-filter:blur(12px);box-shadow:inset 0 1px #ffffff75,0 5px 16px #0005}.guanPreviewBubble.mine[data-message-style="glass"]{background:linear-gradient(145deg,#1aa98c99,#08745c88)!important}.guanPreviewBubble[data-message-style="soft"]{border-radius:15px!important}.guanPreviewBubble[data-message-style="capsule"]{border-radius:999px!important}
+</style>
+
+<style id="guan-core-screen-and-chat-styles">
+/* Full-screen profile screens are owned by the app's original open/close handlers. */
+html body #profileSheet,html body #myProfileSheet{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:0!important;z-index:2147483000!important;overflow:hidden!important;box-sizing:border-box!important;align-items:stretch!important;justify-content:stretch!important}
+html body #profileSheet.open,html body #myProfileSheet.open{display:flex!important}
+html body #profileSheet:not(.open),html body #myProfileSheet:not(.open){display:none!important}
+html body #profileSheet>.profileCard,html body #myProfileSheet>.myProfileCard{position:relative!important;inset:auto!important;display:block!important;width:100%!important;max-width:none!important;height:100%!important;min-height:100%!important;max-height:100%!important;margin:0!important;border:0!important;border-radius:0!important;transform:none!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+html body #profileSheet>.profileCard{padding:calc(22px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
+html body #myProfileSheet>.myProfileCard{padding:calc(66px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))!important}
+html body #chatScreen .chatMessages .bubble,html body #chatScreen #chatMessages .bubble{padding:8px 11px!important;font-size:13px!important;line-height:1.38!important;max-width:78%!important;border-radius:16px 16px 16px 6px!important}
+html body #chatScreen .chatMessages .bubble.mine,html body #chatScreen #chatMessages .bubble.mine{border-radius:16px 16px 6px 16px!important}
+html body #chatScreen .bubble .time{margin-top:3px!important;font-size:9px!important;line-height:1.2!important}
+html body #chatScreen .bubble[data-message-style="capsule"]{padding:8px 13px!important}
+.guanReportDialog{position:fixed!important;inset:0!important;z-index:2147483600!important;display:flex;align-items:center;justify-content:center;padding:20px;background:#05030bd9;backdrop-filter:blur(12px)}
+.guanReportCard{width:min(100%,430px);max-height:90dvh;overflow:auto;padding:22px;border:1px solid #ffffff35;border-radius:25px;background:linear-gradient(150deg,#28203d,#100c1c);box-shadow:0 25px 80px #000b;color:#fff}
+.guanReportCard h3{margin:0 0 8px;font-size:20px}.guanReportCard p{font-size:13px;color:#cbbfda;line-height:1.5}.guanReportCard label{display:block;margin:16px 0 4px;font-size:12px;color:#e5d9f2}.guanReportCard textarea{width:100%;min-height:115px;padding:13px;border:1px solid #ffffff30;border-radius:14px;background:#0c0915;color:#fff;resize:vertical}.guanReportActions{display:flex;gap:10px;margin-top:17px}.guanReportActions button{flex:1;padding:12px;border:1px solid #ffffff30;border-radius:13px;background:#ffffff13;color:#fff}.guanReportActions .guanReportSubmit{background:linear-gradient(135deg,#6658c9,#8248c4);font-weight:700}.guanReportActions button:disabled{opacity:.55}.guanReportFeedback{min-height:18px;margin-top:12px;color:#cdbde0;font-size:12px}
+
+</style>
 </body>
 </html>
-
-
-<!-- GUAN corrective patch: dedicated Status tab, bottom-right Add Contact, safe photo viewer -->
-<style id="guan-corrective-layout">
-/* Status content must live only inside the dedicated Status tab. */
-#homePage .homeStatusSection{display:none!important}
-#addPanel .status,.connectStatus,.connectStatusSection,.statusSettings,.settingsStatus{display:none!important}
-/* Override older fixed-position rules that displaced the add button. */
-body[data-guan-theme] #addButton.visible,
-#homePage #addButton.visible,
-#addButton.visible{
- position:fixed!important;left:auto!important;right:max(18px,calc((100vw - 480px)/2 + 18px))!important;
- bottom:calc(94px + env(safe-area-inset-bottom))!important;z-index:100!important;
- width:58px!important;height:58px!important;border-radius:19px!important;
-}
-#addButton.visible{display:grid!important;place-items:center!important}
-@media(max-width:560px){
- body[data-guan-theme] #addButton.visible,#homePage #addButton.visible,#addButton.visible{
-  right:18px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;
- }
-}
-</style>
-<script id="guan-corrective-layout-js">
-(function(){
- 'use strict';
- /* The module exposes its original viewer function on window above. */
- /* Remove the duplicated Chats status strip from the DOM; the Status tab remains intact. */
- document.querySelector('#homePage .homeStatusSection')?.remove();
- /* Notifications may still cover messages and calls, but Status is managed only in its tab. */
- document.querySelectorAll('#settingsCategories .settingsOption').forEach(function(option){
-  const title=option.querySelector('strong')?.textContent?.trim().toLowerCase();
-  if(title==='status')option.remove();
-  const small=option.querySelector('small');
-  if(small&&/status/i.test(small.textContent))small.textContent='Messages and calls';
- });
- /* Keep the plus button at the bottom-right whenever Chats is active. */
- function placeAddContact(){
-  const button=document.getElementById('addButton');
-  const chats=document.getElementById('navChats')?.classList.contains('active');
-  const home=document.getElementById('homePage')?.classList.contains('active');
-  const chatOpen=document.getElementById('chatScreen')?.classList.contains('open');
-  if(button&&chats&&home&&!chatOpen){
-   button.classList.add('visible');
-   const wanted={position:'fixed',left:'auto',right:'18px',bottom:'calc(92px + env(safe-area-inset-bottom))','z-index':'100'};
-   Object.entries(wanted).forEach(function(entry){
-    if(button.style.getPropertyValue(entry[0])!==entry[1]||button.style.getPropertyPriority(entry[0])!=='important'){
-     button.style.setProperty(entry[0],entry[1],'important');
-    }
-   });
-  }
- }
- ['navChats','navStatus','navConnect','navSettings','backToHome'].forEach(function(id){
-  document.getElementById(id)?.addEventListener('click',function(){setTimeout(placeAddContact,80)});
- });
- new MutationObserver(placeAddContact).observe(document.getElementById('homePage')||document.body,{attributes:true,subtree:true,attributeFilter:['class','style']});
- placeAddContact();
-})();
-</script>
