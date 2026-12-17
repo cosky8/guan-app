@@ -1940,6 +1940,90 @@ html body #myProfileSheet>.myProfileCard{padding-top:calc(66px + env(safe-area-i
 })();
 </script>
 
+
+<style id="guan-profile-overlay-final-fix">
+/* Profile pages are independent viewport screens, never chat children or bottom sheets. */
+html body #profileSheet,html body #myProfileSheet{
+ position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-height:100dvh!important;max-height:100dvh!important;
+ margin:0!important;padding:0!important;transform:none!important;
+ border:0!important;border-radius:0!important;z-index:2147483646!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+ align-items:stretch!important;justify-content:stretch!important;
+}
+html body #profileSheet.open,html body #myProfileSheet.open{display:flex!important}
+html body #profileSheet:not(.open),html body #myProfileSheet:not(.open){display:none!important}
+html body #profileSheet>.profileCard,html body #myProfileSheet>.myProfileCard{
+ position:relative!important;inset:auto!important;display:block!important;
+ width:100%!important;max-width:none!important;height:100%!important;
+ min-height:100%!important;max-height:100%!important;margin:0!important;
+ border:0!important;border-radius:0!important;transform:none!important;
+ box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+html body #profileSheet>.profileCard{padding:calc(22px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
+html body #myProfileSheet>.myProfileCard{padding:calc(66px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))!important}
+</style>
+<script id="guan-profile-overlay-final-controller">
+(function(){
+ const ids=['profileSheet','myProfileSheet'];
+ function putOnViewport(id){
+  const layer=document.getElementById(id);if(!layer)return null;
+  if(layer.parentElement!==document.body)document.body.appendChild(layer);
+  const open=layer.classList.contains('open');
+  const set=(el,k,v)=>{if(el&&el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v,'important')};
+  set(layer,'position','fixed');set(layer,'inset','0');set(layer,'top','0');set(layer,'right','0');set(layer,'bottom','0');set(layer,'left','0');
+  set(layer,'width','100vw');set(layer,'height','100dvh');set(layer,'min-height','100dvh');set(layer,'max-height','100dvh');
+  set(layer,'margin','0');set(layer,'padding','0');set(layer,'transform','none');set(layer,'border-radius','0');
+  set(layer,'z-index','2147483646');set(layer,'overflow','hidden');
+  set(layer,'align-items','stretch');set(layer,'justify-content','stretch');
+  set(layer,'display',open?'flex':'none');
+  const card=layer.querySelector(':scope > .profileCard,:scope > .myProfileCard');
+  if(card){
+   set(card,'position','relative');set(card,'inset','auto');set(card,'display','block');
+   set(card,'width','100%');set(card,'max-width','none');set(card,'height','100%');
+   set(card,'min-height','100%');set(card,'max-height','100%');set(card,'margin','0');
+   set(card,'border-radius','0');set(card,'transform','none');set(card,'overflow-x','hidden');
+   set(card,'overflow-y','auto');set(card,'overscroll-behavior','contain');
+   set(card,'box-sizing','border-box');
+  }
+  return layer;
+ }
+ function enforce(){ids.forEach(putOnViewport)}
+ const originalOpen=window.openUserProfile;
+ if(typeof originalOpen==='function'&&!window.__guanProfileOpenWrapped){
+  window.openUserProfile=async function(person){
+   enforce();
+   const layer=putOnViewport('profileSheet');
+   if(layer)layer.classList.add('open');
+   enforce();
+   const result=await originalOpen.apply(this,arguments);
+   enforce();
+   return result;
+  };
+  window.__guanProfileOpenWrapped=true;
+ }
+ const profileButton=document.getElementById('profileButton');
+ if(profileButton&&!profileButton.__guanViewportHandler){
+  profileButton.__guanViewportHandler=true;
+  profileButton.addEventListener('click',function(){
+   const layer=putOnViewport('myProfileSheet');
+   if(layer){layer.classList.add('open');enforce()}
+  },true);
+ }
+ document.addEventListener('click',function(e){
+  if(e.target.closest('#closeUserProfile,#closeMyProfileBottom')){
+   requestAnimationFrame(enforce);
+  }
+ },true);
+ enforce();
+ new MutationObserver(()=>{ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==document.body)document.body.appendChild(el)})})
+  .observe(document.body,{childList:true,subtree:true});
+ window.__GUAN_ENFORCE_PROFILE_VIEWPORT__=enforce;
+})();
+</script>
+
 </body>
 </html>
 
