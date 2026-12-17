@@ -93,7 +93,10 @@ jobs:
               root_gradle.write_text(root)
           app = app_gradle.read_text()
           if "com.google.gms.google-services" not in app:
-              app = "apply plugin: 'com.google.gms.google-services'\n" + app
+              app_plugin = "apply plugin: 'com.android.application'"
+              if app_plugin not in app:
+                  raise SystemExit("Could not find Android application plugin declaration")
+              app = app.replace(app_plugin, app_plugin + "\\napply plugin: 'com.google.gms.google-services'", 1)
               app_gradle.write_text(app)
           print("Firebase Android configuration installed for com.guan.messaging")
           PY
