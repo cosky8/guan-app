@@ -12,7 +12,7 @@ import com.getcapacitor.JSObject;
 public class GuanNativeActionsPlugin extends Plugin {
     @PluginMethod
     public void startCallService(PluginCall call) {
-        String type = call.getString("callType", "voice");
+        String type = call.getData().optString("callType", "voice");
         Intent intent = new Intent(getContext(), GuanCallService.class);
         intent.putExtra("call_type", "video".equals(type) ? "video" : "voice");
         try {
