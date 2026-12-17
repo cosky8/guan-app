@@ -135,7 +135,16 @@ jobs:
       - name: Add Android runtime permissions
         run: |
           python3 - <<'PY'
+          import re
           from pathlib import Path
+          app_gradle = Path("android/app/build.gradle")
+          gradle_text = app_gradle.read_text()
+          if "com.google.firebase:firebase-messaging" not in gradle_text:
+              match = re.search(r"dependencies\\s*\\{", gradle_text)
+              if not match:
+                  raise SystemExit("Could not find Android app dependencies block")
+              gradle_text = gradle_text[:match.end()] + "\\n    implementation 'com.google.firebase:firebase-messaging:25.0.1'" + gradle_text[match.end():]
+              app_gradle.write_text(gradle_text)
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
           marker = "<application"
