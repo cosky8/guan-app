@@ -85,18 +85,24 @@ jobs:
               raise SystemExit("Expected generated Gradle files were not found")
           Path("android/app/google-services.json").write_text(Path("google-services.json").read_text())
           root = root_gradle.read_text()
-          if "com.google.gms:google-services" not in root:
-              needle = "dependencies {"
-              if needle not in root:
-                  raise SystemExit("Could not find root Gradle dependencies block")
-              root = root.replace(needle, needle + "\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
-              root_gradle.write_text(root)
+          import re
+          root = root_gradle.read_text()
           app = app_gradle.read_text()
+          # Capacitor 7 generates Gradle plugins DSL files. Add Google Services
+          # to the root plugin catalog and apply it in the app module.
+          if "com.google.gms.google-services" not in root:
+              match = re.search(r"plugins\\s*\\{", root)
+              if match:
+                  root = root[:match.end()] + "\\n    id 'com.google.gms.google-services' version '4.4.2' apply false" + root[match.end():]
+              else:
+                  root += "\\n buildscript { dependencies { classpath 'com.google.gms:google-services:4.4.2' } }\\n"
+              root_gradle.write_text(root)
           if "com.google.gms.google-services" not in app:
-              app_plugin = "apply plugin: 'com.android.application'"
-              if app_plugin not in app:
-                  raise SystemExit("Could not find Android application plugin declaration")
-              app = app.replace(app_plugin, app_plugin + "\\napply plugin: 'com.google.gms.google-services'", 1)
+              match = re.search(r"plugins\\s*\\{", app)
+              if match:
+                  app = app[:match.end()] + "\\n    id 'com.google.gms.google-services'" + app[match.end():]
+              else:
+                  app = app.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\\napply plugin: 'com.google.gms.google-services'", 1)
               app_gradle.write_text(app)
           print("Firebase Android configuration installed for com.guan.messaging")
           PY
