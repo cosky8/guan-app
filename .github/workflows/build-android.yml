@@ -176,19 +176,32 @@ jobs:
           cp android-native/MainActivity.java "$JAVA_DIR/MainActivity.java"
           cp android-native/GuanNativeActionsPlugin.java "$JAVA_DIR/GuanNativeActionsPlugin.java"
           cp android-native/GuanCallService.java "$JAVA_DIR/GuanCallService.java"
+          cp android-native/GuanNotificationActionReceiver.java "$JAVA_DIR/GuanNotificationActionReceiver.java"
+          cp android-native/GuanFirebaseMessagingService.java "$JAVA_DIR/GuanFirebaseMessagingService.java"
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
+          if 'xmlns:tools=' not in s:
+              s = s.replace('xmlns:android="http://schemas.android.com/apk/res/android"', 'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"', 1)
+          # Replace Capacitor's default FCM service with GUAN's subclass so
+          # token registration and Capacitor events remain intact.
+          if 'com.capacitorjs.plugins.pushnotifications.MessagingService' in s and 'tools:node="remove"' not in s:
+              s = s.replace('<application', '<application', 1)
+              s = s.replace('</application>', '''
+                  <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+          </application>''', 1)
           if 'android:name=".GuanCallService"' not in s:
-              service = '''
-                  <service
-                      android:name=".GuanCallService"
-                      android:enabled="true"
-                      android:exported="false"
-                      android:foregroundServiceType="microphone|camera" />
-          '''
-              s = s.replace("</application>", service + "\n</application>", 1)
+              s = s.replace("</application>", '''
+                  <service android:name=".GuanCallService" android:enabled="true" android:exported="false" android:foregroundServiceType="microphone|camera" />
+          </application>''', 1)
+          if 'android:name=".GuanFirebaseMessagingService"' not in s:
+              s = s.replace("</application>", '''
+                  <service android:name=".GuanFirebaseMessagingService" android:exported="false">
+                      <intent-filter android:priority="1000"><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+                  </service>
+                  <receiver android:name=".GuanNotificationActionReceiver" android:enabled="true" android:exported="false" />
+          </application>''', 1)
           p.write_text(s)
           print("Installed GUAN native foreground call service and Capacitor plugin.")
           PY
