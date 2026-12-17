@@ -984,11 +984,6 @@ body.guan-auth-register #homePage,body.guan-auth-register #addPanel,body.guan-au
 </div>
 <section id="homePage" class="page home">
 <header class="header"><button class="profile" id="profileButton">G</button><div class="homeLogo"><svg class="guanHeaderMark" viewBox="0 0 120 120" role="img" aria-label="GUAN logo"><path d="M23 57c0-19 15-34 34-34h13c17 0 30 13 30 30v7c0 18-14 32-32 32H53l-20 13 4-21C28 77 23 68 23 57Z" fill="none" stroke="#d9b2ff" stroke-width="6" stroke-linejoin="round"/><circle cx="47" cy="57" r="8" fill="#fff"/><circle cx="73" cy="57" r="8" fill="#fff"/><path d="M34 79c3-9 10-13 18-13s15 4 18 13M59 79c3-9 10-13 18-13s15 4 18 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span>GUAN</span></div><button type="button" class="headerSearchButton" id="toggleChatSearch" aria-label="Search conversations" title="Search conversations">⌕</button></header>
-<section class="homeStatusSection" aria-label="GUAN Status">
-  <div class="homeStatusHeading">GUAN Status</div>
-  <button type="button" class="homeStatusComposer" id="homeStatusComposer"><span class="homeStatusComposerText">Status update</span><span class="homeStatusComposerAction" aria-hidden="true">＋</span></button>
-  <div id="homeFriendsStatusBar" class="statusBar homeFriendsStatusBar" aria-label="Your status and friends' recent status updates"></div>
-</section>
 <div id="addPanel" class="panelExtra">
 <h3>Connect on GUAN</h3><p>Start a group call with people you choose.</p>
 <div class="connectCallChoices"><button type="button" id="publicVoiceCallButton"><span>☎</span><b>Community</b><small>Group voice call · Invite GUAN contacts</small></button><button type="button" id="publicVideoCallButton"><span>▣</span><b>Video Call Community</b><small>Group video call · Invite GUAN contacts</small></button></div>
@@ -1489,7 +1484,10 @@ function statusError(msg){say('statusMessage',msg,'error')}
 function resetPhoto(){selectedPhoto=null;if(photoPreviewUrl){URL.revokeObjectURL(photoPreviewUrl);photoPreviewUrl=null}$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('videoPreview').pause();$('videoPreview').removeAttribute('src');$('videoPreview').load();$('videoPreview').style.display='none';$('statusUploadInfo').textContent='';$('cameraInput').value='';$('galleryInput').value='';$('photoCaption').value='';$('postPhotoStatusButton').textContent='Post photo or video'}
 function openComposer(){$('statusComposerCard').classList.add('open');$('statusComposerLauncher').style.display='none';$('statusMessage').textContent=''}
 function closeComposer(){$('statusComposerCard').classList.remove('open');$('statusComposerLauncher').style.display='flex'}
-$('openStatusComposer').onclick=openComposer;$('homeStatusComposer').onclick=openComposer;$('closeStatusComposer').onclick=closeComposer;
+const openStatusComposerButton=$('openStatusComposer');
+const closeStatusComposerButton=$('closeStatusComposer');
+if(openStatusComposerButton)openStatusComposerButton.addEventListener('click',openComposer);
+if(closeStatusComposerButton)closeStatusComposerButton.addEventListener('click',closeComposer);
 function setComposerMode(mode){composerMode=mode;$('textComposer').style.display=mode==='text'?'block':'none';$('photoComposer').style.display=mode==='photo'?'block':'none';$('textModeButton').classList.toggle('active',mode==='text');$('photoModeButton').classList.toggle('active',mode==='photo');say('statusMessage','')}
 $('textModeButton').onclick=()=>setComposerMode('text');$('photoModeButton').onclick=()=>setComposerMode('photo');
 $('statusColors').querySelectorAll('.colorPick').forEach(b=>b.onclick=()=>{statusBackground=b.dataset.color;$('statusColors').querySelectorAll('.colorPick').forEach(x=>x.classList.toggle('selected',x===b));updateTextPreview()});
@@ -1497,7 +1495,7 @@ function updateTextPreview(){let text=$('statusContent').value.trim();$('textSta
 $('statusContent').addEventListener('input',updateTextPreview);$('cameraButton').onclick=()=>$('cameraInput').click();$('galleryButton').onclick=()=>$('galleryInput').click();
 
 let guanEditorImage=null,guanEditorSource=null,guanEditorTarget=null,guanEditorTool='crop',guanEditorZoom=1,guanEditorDrawing=false,guanEditorLast=null,guanEditorUndo=[];
-const guanEditorCanvas=$('photoEditorCanvas'),guanEditorCtx=guanEditorCanvas.getContext('2d');
+const guanEditorCanvas=$('photoEditorCanvas'),guanEditorCtx=guanEditorCanvas?.getContext('2d')||null;
 function guanEditorSnapshot(){try{guanEditorUndo.push(guanEditorCanvas.toDataURL('image/png'));if(guanEditorUndo.length>12)guanEditorUndo.shift()}catch(e){}}
 function guanEditorRender(){if(!guanEditorImage)return;const scale=Math.min(1,1600/Math.max(guanEditorImage.naturalWidth,guanEditorImage.naturalHeight)),w=Math.round(guanEditorImage.naturalWidth*scale),h=Math.round(guanEditorImage.naturalHeight*scale);guanEditorCanvas.width=w;guanEditorCanvas.height=h;const cover=Math.max(w/guanEditorImage.naturalWidth,h/guanEditorImage.naturalHeight),dw=guanEditorImage.naturalWidth*cover*guanEditorZoom*scale,dh=guanEditorImage.naturalHeight*cover*guanEditorZoom*scale;guanEditorCtx.clearRect(0,0,w,h);guanEditorCtx.drawImage(guanEditorImage,(w-dw)/2,(h-dh)/2,dw,dh)}
 function guanEditorOpen(file,target){if(!file||!file.type.startsWith('image/'))return;guanEditorSource=file;guanEditorTarget=target;guanEditorImage=new Image();guanEditorImage.onload=()=>{guanEditorZoom=1;guanEditorUndo=[];$('photoEditorZoom').value='1';guanEditorRender();$('guanPhotoEditor').classList.add('open');$('guanPhotoEditor').setAttribute('aria-hidden','false');guanEditorSetTool('crop')};guanEditorImage.onerror=()=>target==='chat'?say('chatError','Could not open this photo.','error'):statusError('Could not open this photo.');guanEditorImage.src=URL.createObjectURL(file)}
