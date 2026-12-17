@@ -61,8 +61,8 @@ public class GuanFirebaseMessagingService extends MessagingService {
             RemoteInput remoteInput = new RemoteInput.Builder(GuanNotificationActionReceiver.KEY_TEXT_REPLY)
                 .setLabel("Write a reply").build();
             Intent reply = actionIntent("reply", conversationId, null, null);
-            PendingIntent replyPending = PendingIntent.getBroadcast(this, notificationId + 4, reply,
-                PendingIntent.FLAG_UPDATE_CURRENT | immutableFlag());
+            int replyFlags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            PendingIntent replyPending = PendingIntent.getBroadcast(this, notificationId + 4, reply, replyFlags);
             builder.addAction(new NotificationCompat.Action.Builder(0, "Reply", replyPending)
                 .addRemoteInput(remoteInput).setAllowGeneratedReplies(true).build());
             builder.addAction(0, "Open", content);
