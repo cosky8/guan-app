@@ -56,7 +56,10 @@ jobs:
             const attrs = scripts[i][1];
             const code = scripts[i][2];
             if (/\bsrc\s*=/.test(attrs)) continue;
-            const isModule = /\btype\s*=\s*["']module["']/i.test(attrs);
+            const typeMatch = attrs.match(/\btype\s*=\s*["']([^"']+)["']/i);
+            const scriptType = typeMatch?.[1]?.toLowerCase();
+            if (scriptType && !['text/javascript','application/javascript','module'].includes(scriptType)) continue;
+            const isModule = scriptType === 'module';
             await transform(code, { loader: 'js', target: 'es2022', format: isModule ? 'esm' : 'iife' });
             checked++;
           }
