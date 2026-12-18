@@ -20,6 +20,14 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         saveNotificationAction(intent);
+        dispatchNotificationActionToWeb();
+    }
+
+    private void dispatchNotificationActionToWeb() {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(
+            "window.dispatchEvent(new Event('guan-native-notification-action'))", null
+        ));
     }
 
     private void saveNotificationAction(Intent intent) {
