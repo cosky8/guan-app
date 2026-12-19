@@ -1,4 +1,5 @@
 name: Build GUAN Beta 2 Experimental Android APK
+# Branch-only build; never publishes to the Beta 1 release channel.
 
 on:
   push:
