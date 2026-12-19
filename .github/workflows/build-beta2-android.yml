@@ -71,6 +71,21 @@ jobs:
           console.log('Validated ' + checked + ' inline scripts and ' + ids.length + ' unique HTML IDs.');
           NODE
 
+      - name: Validate isolated Beta 2 face-swap page
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          import { transform } from 'esbuild';
+          const html = await readFile('www/beta2-face-swap.html', 'utf8');
+          const open = '<script type="module">';
+          const start = html.indexOf(open);
+          const end = html.indexOf('</script>', start);
+          if (start < 0 || end < 0) throw new Error('Beta 2 module script not found');
+          const source = html.slice(start + open.length, end);
+          await transform(source, { loader: 'js', target: 'es2022', format: 'esm' });
+          console.log('Beta 2 face-swap page JavaScript syntax passed.');
+          NODE
+
       - name: Generate Android project
         run: npx cap add android
 
