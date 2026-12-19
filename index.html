@@ -1194,6 +1194,7 @@ body.whiteLiquidGlass[data-guan-theme] .bubble::before{
 <button class="settingsOption" data-setting="account"><span class="settingsOptionIcon">♙</span><span class="settingsOptionText"><strong>Account</strong><small>Email and account access</small></span><span class="settingsChevron">›</span></button>
 <button class="settingsOption" data-setting="privacy"><span class="settingsOptionIcon">▣</span><span class="settingsOptionText"><strong>Privacy</strong><small>Visibility and personal controls</small></span><span class="settingsChevron">›</span></button>
 <button class="settingsOption" data-setting="notifications"><span class="settingsOptionIcon">♧</span><span class="settingsOptionText"><strong>Notifications</strong><small>Messages, calls and status alerts</small></span><span class="settingsChevron">›</span></button>
+<button class="settingsOption" id="beta2FaceSwapOption" type="button"><span class="settingsOptionIcon">◉</span><span class="settingsOptionText"><strong>Face Swap Lab · Beta 2</strong><small>Experimental camera test — not part of calls yet</small></span><span class="settingsChevron">›</span></button>
 </div>
 <div id="settingsDetail" style="display:none">
 <button class="settingsBack" id="settingsBack">‹ <span>All settings</span></button>
@@ -2031,6 +2032,7 @@ $('settingsDetailContent').querySelectorAll('[data-glass-pref]').forEach(el=>el.
 const defaultWallpaper=$('openDefaultWallpaper');if(defaultWallpaper)defaultWallpaper.onclick=()=>openChatWallpaperPicker('guan_wallpaper_default');const blockedList=$('settingsBlockedList');if(blockedList){const blocked=[...readSet('blocked')];if(blocked.length){let names={};contacts.forEach(c=>{if(c.profiles)names[c.profiles.id]=c.profiles.username});inbox.forEach(x=>names[x.person.id]=x.person.username);blocked.forEach(id=>{const row=document.createElement('div');row.className='settingsBlockedRow';const label=document.createElement('span');label.textContent='@'+(names[id]||'GUAN user');const btn=document.createElement('button');btn.textContent='Unblock';btn.onclick=()=>{const set=readSet('blocked');set.delete(id);writeSet('blocked',set);renderInbox();openSettingsCategory('privacy')};row.append(label,btn);blockedList.append(row)})}}}
 function closeSettingsCategory(){$('settingsDetail').style.display='none';$('settingsCategories').style.display='flex';$('logoutButton').style.display='none'}
 $('settingsCategories').querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>openSettingsCategory(b.dataset.setting)));$('settingsBack').onclick=closeSettingsCategory;
+$('beta2FaceSwapOption').onclick=()=>{window.location.href='beta2-face-swap.html'};
 applyGuanTheme();
 $('attachPhotoButton').onclick=()=>{if(!activeConversation){say('chatError','Open a conversation first.','error');return}$('chatPhotoChoice').classList.add('open');$('chatPhotoChoice').setAttribute('aria-hidden','false')};
 function closeChatPhotoChoice(){$('chatPhotoChoice').classList.remove('open');$('chatPhotoChoice').setAttribute('aria-hidden','true')}
