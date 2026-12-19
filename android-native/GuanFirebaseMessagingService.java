@@ -6,6 +6,8 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Build;
+import android.provider.Settings;
+import android.media.AudioAttributes;
 import android.text.TextUtils;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.RemoteInput;
@@ -56,7 +58,17 @@ public class GuanFirebaseMessagingService extends MessagingService {
                 PendingIntent.FLAG_UPDATE_CURRENT | immutableFlag()));
             builder.addAction(0, "Decline", PendingIntent.getBroadcast(this, notificationId + 3, decline,
                 PendingIntent.FLAG_UPDATE_CURRENT | immutableFlag()));
-            builder.setFullScreenIntent(content, true);
+            Intent fullScreenIntent = getPackageManager().getLaunchIntentForPackage(getPackageName());
+            if (fullScreenIntent != null) {
+                fullScreenIntent.setClass(this, MainActivity.class);
+                fullScreenIntent.setAction(GuanNotificationActionReceiver.ACTION);
+                fullScreenIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                fullScreenIntent.putExtra("guan_action", "open");
+                fullScreenIntent.putExtra("call_id", callId);
+                PendingIntent fullScreen = PendingIntent.getActivity(this, notificationId + 5, fullScreenIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | immutableFlag());
+                builder.setFullScreenIntent(fullScreen, true);
+            }
         } else {
             RemoteInput remoteInput = new RemoteInput.Builder(GuanNotificationActionReceiver.KEY_TEXT_REPLY)
                 .setLabel("Write a reply").build();
@@ -92,6 +104,12 @@ public class GuanFirebaseMessagingService extends MessagingService {
             call ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(call ? "Incoming GUAN voice and video calls" : "New GUAN chat messages");
         channel.enableVibration(true);
+        if (call) {
+            channel.setSound(Settings.System.DEFAULT_RINGTONE_URI,
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            channel.setVibrationPattern(new long[]{0, 700, 500, 700, 500, 700});
+        }
         channel.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
         manager.createNotificationChannel(channel);
     }
