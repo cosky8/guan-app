@@ -1,0 +1,240 @@
+name: Build GUAN Beta 2 Experimental Android APK
+
+on:
+  push:
+    branches: ["beta-2-face-swap"]
+    paths:
+      - "index.html"
+      - "beta2-face-swap.html"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-android.yml"
+      - ".github/workflows/build-beta2-android.yml"
+      - "android-native/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guan-beta2-android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GUAN
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare offline app files and bundled Supabase SDK
+        run: npm run build:web
+
+      - name: Validate inline JavaScript and HTML IDs
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          import { transform } from 'esbuild';
+          const html = await readFile('www/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+          for (let i = 0; i < scripts.length; i++) {
+            const attrs = scripts[i][1];
+            const code = scripts[i][2];
+            if (/\bsrc\s*=/.test(attrs)) continue;
+            const typeMatch = attrs.match(/\btype\s*=\s*["']([^"']+)["']/i);
+            const scriptType = typeMatch?.[1]?.toLowerCase();
+            if (scriptType && !['text/javascript','application/javascript','module'].includes(scriptType)) continue;
+            const isModule = scriptType === 'module';
+            await transform(code, { loader: 'js', target: 'es2022', format: isModule ? 'esm' : 'iife' });
+            checked++;
+          }
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+          const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + duplicates.join(', '));
+          console.log('Validated ' + checked + ' inline scripts and ' + ids.length + ' unique HTML IDs.');
+          NODE
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Configure Firebase for GUAN Android
+        run: |
+          set -euo pipefail
+          test -f google-services.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("google-services.json").read_text())
+          clients = config.get("client", [])
+          if not any(c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.guan.messaging" for c in clients):
+              raise SystemExit("Firebase config does not contain Android package com.guan.messaging")
+          app_gradle = Path("android/app/build.gradle")
+          root_gradle = Path("android/build.gradle")
+          if not app_gradle.exists() or not root_gradle.exists():
+              raise SystemExit("Expected generated Gradle files were not found")
+          Path("android/app/google-services.json").write_text(Path("google-services.json").read_text())
+          import re
+          root = root_gradle.read_text()
+          app = app_gradle.read_text()
+          # Capacitor 7 generates Gradle plugins DSL files. Add Google Services
+          # to the root plugin catalog and apply it in the app module.
+          if "com.google.gms.google-services" not in root:
+              match = re.search(r"plugins\s*\{", root)
+              if match:
+                  root = root[:match.end()] + "\n    id 'com.google.gms.google-services' version '4.4.2' apply false" + root[match.end():]
+              else:
+                  root += "\nbuildscript { dependencies { classpath 'com.google.gms:google-services:4.4.2' } }\n"
+              root_gradle.write_text(root)
+          if "com.google.gms.google-services" not in app:
+              match = re.search(r"plugins\s*\{", app)
+              if match:
+                  app = app[:match.end()] + "\n    id 'com.google.gms.google-services'" + app[match.end():]
+              else:
+                  app = app.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'", 1)
+              app_gradle.write_text(app)
+          print("Firebase Android configuration installed for com.guan.messaging")
+          PY
+
+      - name: Generate GUAN launcher icons
+        run: |
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import { readFile, mkdir } from 'node:fs/promises';
+          const svg = await readFile('assets/guan-app-icon.svg');
+          const sizes = { 'mdpi':48, 'hdpi':72, 'xhdpi':96, 'xxhdpi':144, 'xxxhdpi':192 };
+          for (const [density,size] of Object.entries(sizes)) {
+            const dir = `android/app/src/main/res/mipmap-${density}`;
+            await mkdir(dir,{recursive:true});
+            const png = await sharp(svg).resize(size,size).png().toBuffer();
+            await sharp(png).toFile(`${dir}/ic_launcher.png`);
+            await sharp(png).toFile(`${dir}/ic_launcher_round.png`);
+          }
+          const adaptive = 'android/app/src/main/res/mipmap-anydpi-v26';
+          await mkdir(adaptive,{recursive:true});
+          const fs = await import('node:fs/promises');
+          await fs.writeFile(`${adaptive}/ic_launcher.xml`, '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/guan_icon_background"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>');
+          await fs.writeFile(`${adaptive}/ic_launcher_round.xml`, '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/guan_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_round"/></adaptive-icon>');
+          const colors = 'android/app/src/main/res/values/guan_icon_colors.xml';
+          await fs.writeFile(colors, '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="guan_icon_background">#180B2C</color></resources>');
+          NODE
+      - name: Sync GUAN into Android
+        run: npx cap sync android
+
+      - name: Add Android runtime permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          app_gradle = Path("android/app/build.gradle")
+          gradle_text = app_gradle.read_text()
+          if "com.google.firebase:firebase-messaging" not in gradle_text:
+              marker = "dependencies {"
+              position = gradle_text.find(marker)
+              if position < 0:
+                  raise SystemExit("Could not find Android app dependencies block")
+              position += len(marker)
+              gradle_text = gradle_text[:position] + "\n    implementation 'com.google.firebase:firebase-messaging:25.0.1'" + gradle_text[position:]
+              app_gradle.write_text(gradle_text)
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = "<application"
+          permissions = [
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+              "android.permission.CAMERA",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.VIBRATE",
+              "android.permission.WAKE_LOCK",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.USE_FULL_SCREEN_INTENT",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+              "android.permission.FOREGROUND_SERVICE_CAMERA",
+          ]
+          if marker not in s:
+              raise SystemExit("Android manifest application tag not found")
+          existing = set()
+          for permission in permissions:
+              if f'android:name="{permission}"' not in s:
+                  existing.add(permission)
+          if existing:
+              block = "\n".join(
+                  f'    <uses-permission android:name="{permission}" />'
+                  for permission in permissions if permission in existing
+              )
+              s = s.replace(marker, block + "\n    " + marker, 1)
+          p.write_text(s)
+          PY
+
+      - name: Install GUAN native Android call service
+        run: |
+          set -euo pipefail
+          JAVA_DIR="android/app/src/main/java/com/guan/messaging"
+          mkdir -p "$JAVA_DIR"
+          cp android-native/MainActivity.java "$JAVA_DIR/MainActivity.java"
+          cp android-native/GuanNativeActionsPlugin.java "$JAVA_DIR/GuanNativeActionsPlugin.java"
+          cp android-native/GuanCallService.java "$JAVA_DIR/GuanCallService.java"
+          cp android-native/GuanNotificationActionReceiver.java "$JAVA_DIR/GuanNotificationActionReceiver.java"
+          cp android-native/GuanFirebaseMessagingService.java "$JAVA_DIR/GuanFirebaseMessagingService.java"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          if 'xmlns:tools=' not in s:
+              s = s.replace('xmlns:android="http://schemas.android.com/apk/res/android"', 'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"', 1)
+          # Replace Capacitor's default FCM service with GUAN's subclass so
+          # token registration and Capacitor events remain intact.
+          if 'tools:node="remove"' not in s:
+              # The Capacitor service comes from a library manifest, so it is
+              # not present in this app manifest before Gradle merging.
+              s = s.replace("</application>", '''
+                  <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+          </application>''', 1)
+          if 'android:name=".GuanCallService"' not in s:
+              s = s.replace("</application>", '''
+                  <service android:name=".GuanCallService" android:enabled="true" android:exported="false" android:foregroundServiceType="microphone|camera" />
+          </application>''', 1)
+          if 'android:name=".GuanFirebaseMessagingService"' not in s:
+              s = s.replace("</application>", '''
+                  <service android:name=".GuanFirebaseMessagingService" android:exported="false">
+                      <intent-filter android:priority="1000"><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+                  </service>
+                  <receiver android:name=".GuanNotificationActionReceiver" android:enabled="true" android:exported="false" />
+          </application>''', 1)
+          p.write_text(s)
+          print("Installed GUAN native foreground call service and Capacitor plugin.")
+          PY
+
+      - name: Build installable debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GUAN-Beta-2-Face-Swap-Experimental.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GUAN-Beta-2-Face-Swap-Experimental
+          path: GUAN-Beta-2-Face-Swap-Experimental.apk
+          retention-days: 30
+
