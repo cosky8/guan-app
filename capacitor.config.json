@@ -1,6 +1,6 @@
 {
   "appId": "com.guan.messaging",
-  "appName": "GUAN",
+  "appName": "GUAN Beta 2",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
