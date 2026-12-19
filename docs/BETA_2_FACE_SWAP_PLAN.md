@@ -37,3 +37,7 @@ Do not integrate `browser-inswapper` or InsightFace `inswapper` / ArcFace weight
 - Audio quality and call connection behavior are unchanged.
 - If processing drops below the minimum tested frame rate, overheats, or runs out of memory, the effect automatically disables and restores the camera.
 - Beta 1 remains byte-for-byte and branch-head unchanged.
+
+
+## Installing Beta 2 beside Beta 1
+The current Android package ID remains `com.guan.messaging` because the Firebase Android registration is currently configured for that package. Installing this APK in the same Android user profile would replace the existing GUAN app. To keep both installed on a Samsung device, install Beta 2 inside Samsung Secure Folder (a separate Android profile), or use a second device. Do not install over Beta 1 in the normal profile. A future fully side-by-side package ID requires a separate Firebase Android app registration and its matching `google-services.json`.
