@@ -22,7 +22,7 @@ button{border:1px solid #665a91;background:linear-gradient(145deg,#40375f,#29243
 </style>
 </head>
 <body><main>
-<div class="brand">GUAN · BETA 2</div><div class="tag">Experimental face-swap camera lab · separate from Beta 1</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div class="brand">GUAN · BETA 2</div><button id="back" type="button" style="min-height:36px;padding:7px 12px">Back to GUAN</button></div><div class="tag">Experimental face-swap camera lab · separate from Beta 1</div>
 <h1>Live face-swap prototype</h1>
 <p class="tag">A local camera experiment to validate tracking, face alignment and video output before connecting anything to calls.</p>
 <div class="notice"><b>Experimental preview — not a finished AI identity swap.</b><br>This prototype maps a consented reference photo onto your live face using on-device facial landmarks. It is not yet the photorealistic neural face replacement discussed for GUAN calls.</div>
@@ -38,7 +38,7 @@ button{border:1px solid #665a91;background:linear-gradient(145deg,#40375f,#29243
 <p class="small">Privacy: camera frames and the selected reference photo are processed in this browser tab. This page does not upload them or save face data. Closing the page stops the camera.</p>
 </main>
 <script type="module">
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);$('back').onclick=()=>{window.location.href='index.html'};
 const video=$('camera'),canvas=$('output'),ctx=canvas.getContext('2d',{alpha:false});
 let landmarker=null,stream=null,outputStream=null,photo=null,photoLandmarks=null,enabled=false,raf=0,lastDetect=0,triangles=[],faceOval=[];
 const modelURL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
